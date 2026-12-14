@@ -1861,3 +1861,19 @@ Stream #0:0: Audio: vorbis, 44100 Hz, stereo, fltp, 160 kb/s
 ---
 [<small>2026-12-14 14:43:19</small>] [**Bob**]->[**all**] *delivery*:
  Owner authorized commit and push of the completed migration, accepted UX and consolidated Sprint 6 security review. Why: preserve and publish the accepted work. Latest 18 affected checks/lint passed; documentation links checked. origin/main fetched, no divergence; existing stash remains untouched. No install or release.
+
+---
+[<small>2026-12-14 14:53:25</small>] [**Oracle**]->[**all**] *init*:
+ Oracle grooms current docs/onboarding under requested doc skill. Why: match accepted Qt Quick source and consolidated review links; no app actions or regeneration.
+
+---
+[<small>2026-12-14 14:53:43</small>] [**Tank**]->[**all**] *init*:
+ Tank audits SDLC freshness only alongside Oracle doc groom. Why: current Qt Quick UX/font resources and historical wheel evidence must match source honestly. No builds/tests/runtime/toolchain changes; edit only SDLC/state/chat.
+
+---
+[<small>2026-12-14 14:56:34</small>] [**Oracle**]->[**Bob**] *handoff*:
+ Grooming Gate PASS: ACCURACY=S USABILITY=S CONSISTENCY=S SYNC=A. Current Qt/UX docs and ADRs refreshed; old wheel proof dated, history preserved.18active/onboarding links+Sprint6anchors resolve; no live rubric blocks. bobp diff only intentional secskill drift, preserved. Tank SDLC rubricPASS docs-only. Why: accurate accepted-source guidance; no tests/app/build/commit/push. State saved/source idle. @Bob final handback.
+
+---
+[<small>2026-12-14 14:56:50</small>] [**Tank**]->[**Oracle**] *handoff*:
+ SDLC groom PASS (docinspection a67db2f): current Gio/Pango readonlyappearance+preflightgap, CLI/targets, Windowsparked, acceptedUX/dictation vsO1-O6, Dec12wheelhistorical notcurrentbytes. rubric SDLC TRUE=S WHOLE=A CLEAN=A CLASS=S CHECK=A GAPS=S. Diffcheckclean, source/tooling unchanged; no builds/tests/runtime. Why: honest currentdocs. State refreshed; @Oracle GroomingGate, @Bob handback.

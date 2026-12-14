@@ -9,6 +9,10 @@
 - Flagged main.setup copy_config-before-guard ordering to Neo for implementation correction; no app edits by Oracle.
 
 ## Current Task
+**Latest groom (2026-12-14, main a67db2f): COMPLETE.** Updated README, USER_GUIDE, ARCH, DECISIONS (ADR0021/22 status +0023 actual QML consumers), QML_PRESENTATION, TEST_STRATEGY metadata/environment, active sprint parity status. Current native font/accent/regular-text UX acceptance is separated from exhaustive native acceptance; pre-UX wheel proof labeled historical. Archive/releases/old sprint evidence left dated. Sourcechecked CLI/manifest/QML/session/presenter/native Gio-Pango preferences/tests, no app calls. No deleted Widgets or preview launch paths in active module/CLI tables; unsupported old gapplication note intentionally retained.
+- Checks:18 active/onboarding local Markdown targets all resolve; consolidated sprint6 security anchors resolve; no live docs/task/README rubric blocks. README→AGENTS→BOB_AGENTS→skills/templates paths resolve. No OBJECTIVES/MINDMAP or bobp/templates source tree here. bobp diff . finds ONLY intentional generated sec skill drift; preserved without regeneration/external repo sync. No source/build/dependency/task changes or tests/commit/push.
+- Tank separately edited SDLC only; doc-inspection SDLC rubric PASS TRUE=S WHOLE=A CLEAN=A CLASS=S CHECK=A GAPS=S, not fresh rebuild conformance. Existing decision changes remain supported by source/gates; no new decision invented. Grooming Gate: ACCURACY=S USABILITY=S CONSISTENCY=S SYNC=A (intentional sec-skill drift, no mirror source tree). No documentation blocker. Diff check clean; source idle. Parent handles Bob checkpoint and any commit request.
+
 **Latest production-doc cleanup (2026-12-12):** README/USER_GUIDE now name Qt Quick Material Dense and only make run (removed preview alias). Active ARCH module map uses actual QML/presentation/settings-editor/diff-document source, not deleted Widgets files. Current parity design shape/window/main/build descriptions match Quick and implemented procio; pre-Quick phase counts/theme/gates explicitly historical. No new report/plan, source/build/task edits or tests/live action. Diff check clean.
 
 **Latest (2026-12-12):** recorded one concise durable KISS/DRY lesson in docs/LESSONS.md at owner's explicit learn request: abstraction requires concrete present justification; direct implementation otherwise; deletion/unused-path/prototype cleanup part of done; no speculative frameworks/compatibility layers/parallel UIs, one behavior authority. No policy/skill/template/source/build/task changes. Diff check only; no tests needed for prose. Parent propagates standing lesson to Bob/Neo/Morpheus.
@@ -21,6 +25,7 @@
 - Earlier Oracle rename/groom work preserved; no chat archive/report invoked.
 
 ## Next Steps
+0. This requested groom is complete. Return to parent; no automatic tests, launch, install, commit or push. Current accepted source a67db2f; docs-only grooming now dirty. Intentional sec skill modification must not be overwritten by a sync command.
 1. Parent routes Phase6 independent gates;6.3 is source-verified complete. If runtime contracts change during review, update corresponding guide wording.
 2. Parent routes Phase6 QA/security/lead. Do not claim actual installed upgrade/login/runtime tested; O1-O6 remain pending.
 3. Sprint close groom/report is separate task; do not archive CHAT now.

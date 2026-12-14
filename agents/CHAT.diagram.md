@@ -625,7 +625,9 @@ sequenceDiagram
     participant Bob
     participant Switch
     participant All
-    Note over Neo,All: 📅 2026-12-14
+    participant Oracle
+    participant Tank
+    Note over Neo,Tank: 📅 2026-12-14
     Neo->>Bob: "handoff"
     Note right of Neo: "Removed nine explicit<br/>bold overrides from<br/>production Main/Settings<br/>QML, existing native-<br/>font test now expects<br/>regular headings and<br/>passes (…"
     Neo->>Bob: "handoff"
@@ -638,4 +640,12 @@ sequenceDiagram
     Note right of Bob: "Checkpoint saved in<br/>agents/bob/state.md<br/>because the owner<br/>requested context clear.<br/>UX accepted, 12 Sprint 6<br/>security reviews<br/>consolidated i…"
     Bob->>All: "delivery"
     Note right of Bob: "Owner authorized commit<br/>and push of the<br/>completed migration,<br/>accepted UX and<br/>consolidated Sprint 6<br/>security review. Why:<br/>preserve and publi…"
+    Oracle->>All: "init"
+    Note right of Oracle: "Oracle grooms current<br/>docs/onboarding under<br/>requested doc skill.<br/>Why: match accepted Qt<br/>Quick source and<br/>consolidated review<br/>links, no app…"
+    Tank->>All: "init"
+    Note right of Tank: "Tank audits SDLC<br/>freshness only alongside<br/>Oracle doc groom. Why:<br/>current Qt Quick UX/font<br/>resources and historical<br/>wheel evidence must<br/>matc…"
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "Grooming Gate PASS:<br/>ACCURACY=S USABILITY=S<br/>CONSISTENCY=S SYNC=A.<br/>Current Qt/UX docs and<br/>ADRs refreshed, old<br/>wheel proof dated,<br/>history pres…"
+    Tank->>Oracle: "handoff"
+    Note right of Tank: "SDLC groom PASS<br/>(docinspection a67db2f):<br/>current Gio/Pango readon<br/>lyappearance+preflightga<br/>p, CLI/targets,<br/>Windowsparked,<br/>acceptedUX/dictatio…"
 ```

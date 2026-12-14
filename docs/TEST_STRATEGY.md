@@ -2,9 +2,11 @@
 
 - **Lead SDET:** Trin
 - **Status:** Active strategy; execution/acceptance results tracked separately
-- **Updated:** 2026-12-02
+- **Updated:** 2026-12-14 (current environment note; earlier scenarios/evidence retain their dates)
 - **Environments:** existing developer venv in Fedora toolbox, owner desktop
-  session for isolated source GTK/IBus probes, installed `agy` with synthetic data.
+  session for explicitly requested native acceptance; ordinary Qt Quick tests run
+  offscreen with fake services. Earlier isolated GTK/IBus probes below are historical
+  evidence, not the current frontend. Real-model probes remain explicit and opt-in.
 
 ## 1. Principles
 

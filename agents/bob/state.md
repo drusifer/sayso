@@ -16,185 +16,13 @@
 - **Rendering pitfall:** Offscreen software lacks desktop icon paths and Material shadow effects, yielding missing mic/card and transparent-looking dialog captures. Native Wayland/OpenGL fixture renders proved the actual appearance; temporary render/export toggles were deleted. Smith compared native captures against GTK references; source-only review is not visual acceptance.
 - **Test isolation:** Never trigger real mic/provider/clipboard/input-method changes for fixtures. Earlier tests could spawn IBus restore helpers; historical effect was UNKNOWN and disclosed. Popen barriers now isolate controller/field replacement fixtures. No compensating owner input-method changes.
 - **Protocol:** Main is conductor; delegate persona implementation/review work, no nesting. Init done this session; on fresh session follow AGENTS.md, agents/BOB_AGENTS.md and init skill. via unavailable; use rg/read. Routine/trivial build decisions delegated to Tank; no trivial permission questions.
-- **Workspace:** main, large uncommitted migration plus pre-existing work. No commit/push/install/release authorized. Preserve every unrelated change and stash@{0}: “On main: Output text shows only the latest dictation (not committed)”. No checkout/reset/stash application inferred. Exact git-status snapshot at checkpoint (169 entries; untracked directories shown as Git reports them):
-
-```text
- M Makefile
- M README.md
- M Taskfile.yml
- M agents/CHAT.diagram.md
- M agents/CHAT.md
- M agents/bob/state.md
- M agents/cypher/state.md
- M agents/morpheus/state.md
- M agents/mouse/sprint_log.md
- M agents/mouse/state.md
- M agents/neo/state.md
- M agents/oracle/state.md
- M agents/smith/state.md
- M agents/switch/findings/2026-12-05-python-deps-unaudited.md
- M agents/switch/state.md
- M agents/tank/state.md
- M agents/trin/state.md
- M docs/ARCH.md
- M docs/DECISIONS.md
- M docs/LESSONS.md
- M docs/SDLC.md
- M docs/USER_GUIDE.md
- M pyproject.toml
- M sayso/__init__.py
- M sayso/acp_transport.py
- D sayso/actions.py
- D sayso/app.py
- M sayso/audio_level.py
- M sayso/cleanup.py
- M sayso/cleanup_mode.py
- M sayso/codex_server.py
- D sayso/compare_pane.py
- M sayso/comparison.py
- M sayso/data/io.github.drusifer.SaySo.desktop
- D sayso/data/io.github.drusifer.SaySo.service
- D sayso/desktop_setup.py
- D sayso/diff_view.py
- D sayso/field_replace.py
- D sayso/fields.py
- M sayso/fix_delivery.py
- D sayso/former_name.py
- D sayso/ibus_engine.py
- D sayso/ibus_restore.py
- D sayso/level_meter.py
- M sayso/main.py
- D sayso/mic_name.py
- M sayso/model_names.py
- M sayso/names.py
- M sayso/other_models.py
- D sayso/portal_shortcut.py
- D sayso/restart.py
- M sayso/rules_file.py
- M sayso/server_config.py
- D sayso/settings_window.py
- D sayso/shortcut.py
- D sayso/sounds.py
- M sayso/stt_stream.py
- M sayso/talk_mode.py
- D sayso/text_box.py
- M sayso/text_diff.py
- D sayso/transcript_view.py
- D sayso/window.py
- M task.md
- M tests/conftest.py
- M tests/fakes.py
- M tests/test_actions.py
- D tests/test_app_lifecycle.py
- M tests/test_best_cleanup.py
- M tests/test_box_feed.py
- M tests/test_cleanup_mode.py
- D tests/test_cleanup_window.py
- M tests/test_codex_server.py
- M tests/test_command_italics.py
- M tests/test_comparison.py
- M tests/test_desktop_setup.py
- M tests/test_field_replace.py
- M tests/test_fix_bare_uat.py
- M tests/test_fix_session.py
- M tests/test_fix_uat.py
- M tests/test_former_name.py
- M tests/test_ibus_engine.py
- M tests/test_main.py
- D tests/test_mic_name.py
- M tests/test_names.py
- D tests/test_restart.py
- M tests/test_settings.py
- M tests/test_shortcut.py
- D tests/test_sounds.py
- M tests/test_stt_stream.py
- M tests/test_talk_mode.py
-?? agents/morpheus/review_sprint6_parity_phase1.md
-?? agents/morpheus/review_sprint6_parity_phase2a_q.md
-?? agents/morpheus/review_sprint6_parity_phase2b.md
-?? agents/neo/phase1_parity.md
-?? agents/neo/phase2a_qt_cutover.md
-?? agents/neo/phase2b_commands.md
-?? agents/neo/phase3_seams.md
-?? agents/neo/phase4_main_window.md
-?? agents/neo/phase5_settings_meter.md
-?? agents/neo/phase6_desktop_source.md
-?? agents/neo/phase7_retirement.md
-?? agents/smith/review_sprint6_parity.md
-?? agents/switch/findings/2026-12-10-win-late-words-follow-focus.md
-?? agents/switch/findings/2026-12-10-win-password-probe-silence.md
-?? agents/switch/reviews/sprint6.md
-?? agents/trin/gtk_retirement_mapping.md
-?? agents/trin/test_pyramid_sprint6.md
-?? docs/architecture/
-?? docs/sprints/ARCH_SPRINT6.md
-?? docs/sprints/ARCH_SPRINT6_PARITY.md
-?? docs/sprints/TASK_SPRINT5.md
-?? docs/sprints/TASK_SPRINT6_WINDOWS_PARKED.md
-?? docs/sprints/UAT_PLAN_SPRINT6.md
-?? docs/sprints/UAT_PLAN_SPRINT6_PARITY.md
-?? docs/sprints/USER_STORIES_SPRINT6.md
-?? sayso/capture_buffer.py
-?? sayso/cleanup_view.py
-?? sayso/cli.py
-?? sayso/command_protocol.py
-?? sayso/controller.py
-?? sayso/cue_queue.py
-?? sayso/linux/
-?? sayso/notification_text.py
-?? sayso/presentation.py
-?? sayso/replacement.py
-?? sayso/runtime.py
-?? sayso/settings.py
-?? sayso/sound_cues.py
-?? sayso/startup_error.py
-?? sayso/system/
-?? sayso/ui/
-?? sayso/win/
-?? spikes/
-?? tests/fake_windows.py
-?? tests/quick_helpers.py
-?? tests/test_activation.py
-?? tests/test_capture_buffer.py
-?? tests/test_cleanup_ports.py
-?? tests/test_cleanup_view.py
-?? tests/test_cli.py
-?? tests/test_command_protocol.py
-?? tests/test_controller.py
-?? tests/test_controller_flow.py
-?? tests/test_dev_run.py
-?? tests/test_import_boundaries.py
-?? tests/test_instance.py
-?? tests/test_instance_owner.py
-?? tests/test_launch.py
-?? tests/test_notifications.py
-?? tests/test_parity_imports.py
-?? tests/test_paths.py
-?? tests/test_presentation.py
-?? tests/test_procio.py
-?? tests/test_qt_app.py
-?? tests/test_qt_audio.py
-?? tests/test_qt_cleanup.py
-?? tests/test_qt_desktop_upgrade.py
-?? tests/test_qt_layout.py
-?? tests/test_qt_meter_theme.py
-?? tests/test_qt_preferences_geometry.py
-?? tests/test_qt_presentation.py
-?? tests/test_qt_settings.py
-?? tests/test_qt_sounds.py
-?? tests/test_quick_ui.py
-?? tests/test_settings_draft.py
-?? tests/test_startup_guard.py
-?? tests/test_win_imports.py
-?? tests/test_win_keys.py
-?? tests/test_win_native.py
-```
+- **Workspace:** main, migration/accepted UX/review consolidation committed and pushed as a67db2f on2026-12-14. Pre-commit file listing removed because git show a67db2f records it exactly. Current documentation grooming introduces new uncommitted edits; do not treat prior commit authorization as a release/install request. Preserve stash@{0}: “On main: Output text shows only the latest dictation (not committed)”.
 
 ## Current Task
-- **Status:** Complete; UX accepted and Sprint6 security reviews consolidated. Checkpoint saved for context clear.
-- **Assigned to:** Bob (conductor); Neo and Switch completed their tasks and are idle.
-- **Started:** 2026-12-10; final accepted UI corrections 2026-12-14.
-- **Description:** Linux Qt parity/accepted GTK-reference UX, followed by owner-requested review consolidation and context-clear checkpoint.
+- **Status:** Complete — documentation grooming passed after a67db2f commit/push.
+- **Assigned to:** Bob (conductor); Oracle and Tank completed their documentation tasks and are idle.
+- **Started:** 2026-12-14 (documentation grooming); accepted migration completed beforehand.
+- **Description:** Groom active documentation against committed a67db2f, accepted UX, real CLI/dependencies and current links; preserve historical evidence and native-acceptance limits.
 - **Progress:**
   - [x] Production Material frontend and shared presentation/core boundary.
   - [x] Remove superseded UI/prototype code.
@@ -205,8 +33,13 @@
   - [x] Fix actual label-to-border gap29.5→6px: compact stock headers grow with font; tight Output header/body grouping; topInset0 on externally labelled read-only TextAreas. Preserve waiting/result/copy shown/hidden geometry.
   - [x] Owner acceptance: “great it looks good.”
   - [x] Consolidate12 Sprint6 reviews into one chronological Markdown; verify preserved bodies/verdicts/anchors, remove oldfiles and update active references. No application tests needed for this documentation move.
-  - [x] Persist append-per-sprint rule and refresh exact dirty-worktree checkpoint.
-- **Latest validation:** 18 affected geometry/Quick UI tests passed in10.95s; lint passed2026-12-14 14:30:08; diff check clean. Existing tests/test_qt_preferences_geometry.py checks actual background-border gaps, regular normal-state fit, DPR2/fonts12/18/narrow/wide/short windows and long recovery reachability. tests/test_quick_ui.py protects native font/diff/Settings/control interactions.
+  - [x] Persist append-per-sprint rule and checkpoint; commit/push a67db2f completed, hook clean.
+  - [x] Oracle: active docs freshness, onboarding links, mirrors and rubric hygiene.
+  - [x] Tank: SDLC prerequisites/evidence corrections only.
+  - [x] Final documentation diff checked; Grooming Gate PASS. No app retests for documentation-only edits.
+- **Grooming validation (2026-12-14):** Seven current docs plus SDLC refreshed for accepted Qt UX, actual APIs/CLI, parked Windows and historical wheel evidence.18 active/onboarding links plus consolidated Sprint6 anchors resolve; rubric hygiene/diff check pass. bobp diff . shows only intentional ignored sec-skill drift, preserved; no packaged bobp/templates or MINDMAP/OBJECTIVES files in this app. Grooming Gate ACCURACY=S, USABILITY=S, CONSISTENCY=S, SYNC=A. No source/tooling/build/test/runtime actions; these new documentation/state changes are uncommitted.
+- **Known prerequisite gap documented:** Startup imports Pango1.0 but check-system-deps checks only IBus. No fresh OS prerequisite validation or mechanism change during grooming.
+- **Earlier application validation:** 18 affected geometry/Quick UI tests passed in10.95s; lint passed2026-12-14 14:30:08; diff check clean. Existing tests/test_qt_preferences_geometry.py checks actual background-border gaps, regular normal-state fit, DPR2/fonts12/18/narrow/wide/short windows and long recovery reachability. tests/test_quick_ui.py protects native font/diff/Settings/control interactions.
 - **Earlier evidence (historical):** Full migration regression892 passed/1 skipped/17 subtests in24.86s; later72 affected checks passed before final focused changes. IPC deferred-delete crash fixed by disconnecting callbacks before deleteLater. QA/security/architecture reviews passed at migration stage. Do not present old full-suite/package results as exact latest UI validation.
 - **Package:** /tmp/sayso-material-final.2UB34P/build/package/sayso-0.7.0-py3-none-any.whl predates subsequent UI/font/spacing changes and is stale. No package rebuild/install requested.
 - **Last actual launch:** bobp make run2026-12-14 14:30:39, PID53269/session85350; portal bound14:30:40, no QML startup errors. Owner then dictated; logs show model completion, Jev selection and cleanup applied successfully. Command later exited0. Checkpoint process check found no sayso.main process, and no root command session remains active. Do not automatically restart.
@@ -216,14 +49,14 @@
 
 ## Next Steps
 1. On cold start, read AGENTS.md, .agents/skills/init/SKILL.md, agents/BOB_AGENTS.md, this file and the last10–20 messages of agents/CHAT.md. Complete init once; do not run tests merely to resume.
-2. **Immediate next action:** None; wait for the owner's next request. Preserve the accepted UX baseline. Do not reopen styling/toolkit investigations, start Windows work, rebuild packages or relaunch automatically.
+2. **Immediate next action:** None; await the owner's next task. Grooming is complete and its doc/state edits remain uncommitted. Preserve accepted UX; no automatic source changes, package rebuild, install or launch.
 3. For a reported UI issue, inspect the owner's screenshot and relevant Main.qml/Settings.qml/DiffView.qml first; make the smallest production fix with Neo. Inspect actual rendered appearance when meaningful. No broad redesign, custom controls or extra abstraction.
 4. Validate only changed behavior. Relevant command when changes justify it: bobp make test ARGS="-q tests/test_qt_preferences_geometry.py tests/test_quick_ui.py". Run bobp make lint when appropriate. Do not repeat the historical full suite without integration changes or unresolved concern.
 5. If live launch is requested/appropriate to a new UI task, use bobp make run, inspect build/build.out and actual process/portal startup. Do not rename an active wrapper log. Do not trigger mic/provider calls or alter native settings yourself.
-6. Inspect git status and stash before any source operation; the169-entry snapshot above is intentionally uncommitted. No commit/push/install/release until requested.
+6. Inspect git status/stash before operations. a67db2f is already on origin/main; new grooming changes remain uncommitted unless authorized. No install/release requested.
 7. For future Switch sprint work, append to agents/switch/reviews/sprint<N>.md using dated sections; do not create separate phase documents. Current Sprint6 anchors are linked from task.md.
-- **Waiting on:** Owner's next task.
+- **Waiting on:** Owner's next request.
 - **Planned work:** None.
 
 ---
-*Last updated: 2026-12-14, prep-clear after owner acceptance and Sprint6 review consolidation.*
+*Last updated: 2026-12-14, documentation grooming complete after a67db2f push.*

@@ -6,8 +6,10 @@ QSS/custom painting and fake preview/code/tests/targets are removed. Main/Settin
 and required adapters are the sole UI. Comparison model preserves selection; settings wrapper
 uses one SettingsDraft; literal document formatter has real consumers. No speculative framework
 or parallel product. Actual app launch loaded without QML errors; dictation/native acceptance
-is not established. Tank's final hardened wheel byte-matches all78 Python and3 QML files,
-135600 bytes/89 entries, excluding superseded UI/prototype paths.
+is not exhaustively established. The owner accepted the running UX on 2026-12-14 after
+native font/accent, layout and spacing corrections. Tank's 2026-12-12 wheel proof
+(78 Python/3 QML files, 135600 bytes/89 entries) predates those UX changes; it is
+historical packaging evidence, not a byte-match proof for the current source.
 
 ## Three parts
 
@@ -23,9 +25,14 @@ it is not a new name for the entire application architecture.
 | Python presentation | Plain immutable published state and explicit action methods; Qt adapter translates properties/signals/slots and model roles |
 | Existing Python core | Dictation/jobs, settings validation, privacy, result decisions, persistence/services |
 
+The Linux host reads GNOME font and accent preferences through Gio/Pango. Qt uses the
+desktop font family/size/style with regular weight and the native accent; QML follows
+`Material.System`. Compact spacing, stable answer placeholders and independent comparison
+scrolling are the accepted production layout, not a second renderer or custom control set.
+
 One plain `AppPresentation` in `sayso/presentation.py` and one `QtAppPresentation(QObject)` in
 `sayso/ui/presentation.py`. The implemented Qt API is one read-only `state` QVariantMap copied
-from the frozen plain snapshot plus `level`, with stateChanged/meterChanged and explicit slots.
+from the frozen plain snapshot plus a `meter` QVariantMap, with stateChanged/meterChanged and explicit slots.
 This keeps the binding small; no scalar-property boilerplate until a real screen needs it.
 `SettingsEditor(QObject)` wraps the active draft and `ComparisonModel(QAbstractListModel)`
 maintains stable comparison delegates; both now have actual QML consumers.
@@ -34,7 +41,7 @@ No per-button/cell view-models, generic framework, event bus or service locator.
 ## Reuse and state ownership
 
 Retain `DictationController`, `state_view`, `notice`, `cleanup_view`, `SettingsDraft`, Comparison,
-Transcript and native/service ports. Move the widget-independent bindings in `ui/app.py` once
+Transcript and native/service ports. Widget-independent bindings were moved once from `ui/app.py`
 into plain AppPresentation. Domain/session state stays in those existing objects. A small frozen
 `PresentationState` dataclass contains the current published projection, not another session/job
 store. Replace it when values change; host adapters consume that same state. No duplicate

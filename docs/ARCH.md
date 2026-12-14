@@ -3,6 +3,10 @@
 Current source is one Qt Quick app using Material Dense controls. The [Linux parity architecture](sprints/ARCH_SPRINT6_PARITY.md)
 and [task board](../task.md) track built source and outstanding desktop acceptance.
 Earlier GTK client evidence below is historical input-method evidence, not Qt desktop acceptance.
+The owner accepted the running appearance on 2026-12-14. The Linux host reads GNOME
+font/accent preferences through Gio/Pango; QML uses that font family/size, regular text,
+system light/dark and native accent without importing Gtk/Adw. This visual acceptance
+does not close every native input, hardware, accessibility or upgrade check.
 
 | Module | Role |
 |---|---|
@@ -146,7 +150,7 @@ set-up model, and the cleanup worker reads answers as they arrive.
   answers instead, so no model is called twice.
 - Group boxes are built on the Qt main thread when the 250 ms poll reads them. Each built
   box is cached until its answer changes; the first character diff of each still costs
-  GTK-thread time that grows faster than the text (backlog).
+  main-thread time that grows faster than the text (backlog).
 
 ### Settings and failures
 

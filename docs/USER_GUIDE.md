@@ -27,7 +27,8 @@ sayso
 ```
 
 The production app uses Qt Quick with Material Dense controls and follows the system's
-light/dark choice. It enters words through an IBus input method that it switches
+light/dark choice. On GNOME it reads the desktop font family/size and accent; text stays
+regular-weight, with helper text slightly smaller. It enters words through an IBus input method that it switches
 on while you dictate and switches off afterwards. There is nothing to add in Settings.
 Run `sayso setup` once after installing; see [Keyboard shortcut](#keyboard-shortcut).
 
@@ -47,10 +48,10 @@ audio. Check the mic state or wait for the ready sound. Invalid commands and sta
 or response failures return a nonzero exit status. The old `gapplication action`
 commands are no longer supported.
 
-The Qt source has automated core/offscreen verification. Real desktop hotkeys,
-typing/focus, clipboard, audio/device changes, theme/scaling/screen reader, and actual
-upgrade/login checks remain pending; these instructions describe intended behavior,
-not a claim that every desktop case has been tried.
+The Qt source has automated core/offscreen verification, and the owner accepted the
+running appearance on 2026-12-14. That does not certify every native hotkey,
+typing/focus, clipboard, device change, scaling/screen-reader or upgrade/login case;
+the remaining desktop acceptance checks stay explicit in the sprint evidence.
 
 ## Using it
 

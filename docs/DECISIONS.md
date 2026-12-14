@@ -656,7 +656,7 @@ Context: there is no input method to ask about the field or to bind text to it. 
 
 ## ADR-0021: One PySide6 app on a shared core, with three per-OS ports
 
-*   **Status**: Proposed
+*   **Status**: Accepted and implemented, as amended by the Qt-only correction below. Source gates are retained in [Sprint 6 reviews](../agents/switch/reviews/sprint6.md); visual acceptance is distinct from exhaustive native acceptance.
 *   **Deciders**: Morpheus
 *   **Date**: 2026-12-10
 *   **Related**: `docs/sprints/ARCH_SPRINT6_PARITY.md`; supersedes ADR-0018
@@ -683,7 +683,7 @@ implementation in the app; it does not waive runtime DRY acceptance.
 
 ## ADR-0022: Neutral packages for audio, sounds, notifications, instance and paths
 
-*   **Status**: Proposed
+*   **Status**: Accepted and implemented. Synthetic/source gates are retained in [Sprint 6 reviews](../agents/switch/reviews/sprint6.md#linux-phase-2a-q); real backend/device checks remain separately scoped.
 *   **Deciders**: Morpheus
 *   **Date**: 2026-12-10
 *   **Related**: `docs/sprints/ARCH_SPRINT6_PARITY.md` section 5.2
@@ -728,10 +728,10 @@ Keep pure/presentation tests and replace meaningful UI interactions; safe test f
 another product. Preserve main-thread sync, staged Save, literal text, private/stale rejection and
 QML packaging. Actual running checks establish UX; install/commit/push retain current authorization.
 
-**Implemented boundary, 2026-12-12:** frozen plain state/actions and core identity/private/choice
-queries are shared by current Widgets through one thin Qt adapter. Qt exposes read-only copied
-state as QVariantMap plus level/NOTIFY/slots, avoiding unnecessary per-field wrappers. No generic
-framework or new frontend was added. Future Settings/list-model adapters remain deferred until
-their actual QML screens. QA/core/real-QML synthetic tests and security/architecture gates passed;
-Material-preview status here is historical; the direct-production correction above supersedes
-the preview workflow. Visual/native acceptance is not established by the seam gate.
+**Implemented boundary, updated 2026-12-14:** frozen plain state/actions and core identity/private/
+choice queries feed the sole production QML frontend through one thin Qt adapter. Qt exposes
+read-only copied state/NOTIFY/slots; SettingsEditor and ComparisonModel have actual Settings/
+comparison consumers. Widgets and preview entry/targets are removed. QA/core/real-QML synthetic
+and security/architecture gates passed; the owner subsequently accepted the running UX.
+That visual acceptance does not certify all native desktop or installation behavior. Earlier
+seam/preview evidence remains historical; no generic framework or parallel frontend is added.

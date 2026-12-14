@@ -59,10 +59,10 @@ SaySo D-Bus activation service and rewrites the desktop shortcut/autostart comma
 Existing `~/.config/sayso` settings keep their formats and permissions; no keys need
 to be re-entered. Qt's runtime adds roughly 400 MB to the environment.
 
-This source migration has automated core/offscreen checks; real desktop typing,
-hotkeys, audio/device switching, theme/accessibility and upgrade/login acceptance
-remain to be verified. Installing a published release does not necessarily install
-these unreleased checkout changes.
+The owner accepted the running Qt Quick appearance on 2026-12-14. Automated
+core/offscreen checks and that visual acceptance do not certify every native typing,
+hotkey, device-switching, screen-reader or upgrade/login case. Installing a published
+release does not necessarily install these checkout changes.
 
 ### From Nerd-Dock
 

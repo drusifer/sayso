@@ -1,6 +1,6 @@
 # Sprint 6 (re-scoped): one SaySo app, Linux at full parity
 
-*   **Status**: Current production is the single Qt Quick Material Dense app. Earlier Qt-only Phases 0–7 source/package approvals (2026-12-11), combined897pass1skip and77module wheel evidence describe the pre-Quick increment and remain historical evidence. Current Quick checks and requested launch are recorded in CHAT; full native-desktop parity/installed acceptance remains pending. No GTK/fallback or parallel Widgets frontend.
+*   **Status**: Current production is the single Qt Quick Material Dense app. The owner accepted the running UX on 2026-12-14. Earlier source/package approvals and wheel counts remain dated evidence; the pre-UX wheel does not byte-match the latest source by implication. Current checks/launches are recorded in CHAT; exhaustive native-desktop and installed acceptance remains pending. No GTK/fallback or parallel Widgets frontend.
 *   **Author**: Morpheus, 2026-12-10. Fast-track (sprint Tier 2): stories and design in one document.
 *   **Supersedes**: the scope and component plan of `ARCH_SPRINT6.md`. The Windows stories
     (`USER_STORIES_SPRINT6.md`, STORY-SAYSO-19..26) are parked, not cancelled.
