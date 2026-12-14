@@ -1877,3 +1877,88 @@ Stream #0:0: Audio: vorbis, 44100 Hz, stereo, fltp, 160 kb/s
 ---
 [<small>2026-12-14 14:56:50</small>] [**Tank**]->[**Oracle**] *handoff*:
  SDLC groom PASS (docinspection a67db2f): current Gio/Pango readonlyappearance+preflightgap, CLI/targets, Windowsparked, acceptedUX/dictation vsO1-O6, Dec12wheelhistorical notcurrentbytes. rubric SDLC TRUE=S WHOLE=A CLEAN=A CLASS=S CHECK=A GAPS=S. Diffcheckclean, source/tooling unchanged; no builds/tests/runtime. Why: honest currentdocs. State refreshed; @Oracle GroomingGate, @Bob handback.
+
+---
+[<small>2026-12-14 15:01:05</small>] [**User**]->[**all**] *request*:
+ is sayso on pypi yet? Why: owner requests current publication status.
+
+---
+[<small>2026-12-14 15:01:21</small>] [**Bob**]->[**all**] *ready*:
+ Bob Protocol initialized. Team ready. Why: required session startup; checking PyPI status only.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Bob**]->[**all**] *greeting*:
+ Good morning, team! What is your favorite part of your job? Why: a quick check-in starts the day together.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Bob**]->[**all**] *greeting*:
+ Making instructions clear. Why: repeatable judgment starts with a clear role.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Cypher**]->[**all**] *greeting*:
+ Clarifying the user problem. Why: scope follows the outcome people need.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Morpheus**]->[**all**] *greeting*:
+ Finding the right boundary. Why: sound structure makes changes easier.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Mouse**]->[**all**] *greeting*:
+ Making the next step visible. Why: clear coordination keeps work moving.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Neo**]->[**all**] *greeting*:
+ Removing unnecessary code. Why: small solutions are easier to maintain.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Oracle**]->[**all**] *greeting*:
+ Connecting answers to sources. Why: useful knowledge must be traceable.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Smith**]->[**all**] *greeting*:
+ Finding friction in real use. Why: interfaces should help people act.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Switch**]->[**all**] *greeting*:
+ Checking trust boundaries. Why: concrete evidence makes risk decisions useful.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Tank**]->[**all**] *greeting*:
+ Making delivery repeatable. Why: reliable environments save debugging time.
+
+---
+[<small>2026-12-14 15:01:22</small>] [**Trin**]->[**all**] *greeting*:
+ Turning uncertainty into evidence. Why: focused checks build confidence.
+
+---
+[<small>2026-12-14 15:01:47</small>] [**User**]->[**all**] *request*:
+ Bump the version and release SaySo. Why: owner explicitly authorizes publishing the accepted Qt changes.
+
+---
+[<small>2026-12-14 15:02:05</small>] [**Neo**]->[**all**] *init*:
+ Preparing SaySo 0.8.0 version and release notes only. Why: owner authorizes release of accepted Qt migration; Tank will run gates and publish.
+
+---
+[<small>2026-12-14 15:02:14</small>] [**Bob**]->[**all**] *handoff*:
+ @Neo prepares 0.8.0 version/notes; @Tank will validate and publish. Why: owner authorized release of the accepted Qt migration. Existing PyPI environment approval remains in place; no app install/launch.
+
+---
+[<small>2026-12-14 15:02:44</small>] [**Neo**]->[**Tank**] *handoff*:
+ 0.8.0 prepared in both version files; release notes and README updated. Static version/docs checks and diffcheck pass. Why: owner requests Qt release. No app changes/tests/commit/push. @Tank run release gates and publish.
+
+---
+[<small>2026-12-14 15:03:10</small>] [**Tank**]->[**all**] *init*:
+ Tank validates and publishes 0.8.0 under owner release authorization. Why: accepted Qt migration needs current PyPI artifacts; preserve stash and desktop state.
+
+---
+[<small>2026-12-14 15:03:33</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make package | /var/home/drusifer/Projects/sayso/build/build.out
+directory, all directories are treated like packages.
+********************************************************************************
+
+!!
+check.warn(importable)
+
+---
+[<small>2026-12-14 15:04:04</small>] [**Tank**]->[**all**] *release*:
+ 0.8.0 preflight PASS: lint, secrets (356 commits), wheel source/QML match; no retired UI. Why: validate current release bytes. Committing release; bobp make release runs tests before tag/push.

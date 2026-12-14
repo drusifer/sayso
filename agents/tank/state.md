@@ -1,6 +1,8 @@
 # Tank State
 
 ## Context
+- **Release 0.8.0 authorized (2026-12-14):** Owner explicitly requests bump and release. Base 0017e4f contains committed doc grooming. Neo bumped pyproject.toml and sayso/__init__.py, wrote docs/releases/0.8.0.md and updated README. Commit/push/tag/GitHub Release and existing PyPI deployment review are authorized; no installed app/desktop actions. Preserve stash@{0}.
+- **Release preflight:** lint PASS 15:03:21; security-scan PASS 15:03:29 (356 commits, no leaks); package PASS 15:03:33. Wheel build/package/sayso-0.8.0-py3-none-any.whl: 137967 bytes, 89 entries, 78 Python modules and Main/Settings/DiffView QML match current source, no retired GTK/Widgets/preview/tests. SHA256 3f574edee30df37ce7040a8fe2c6bdf44539b5d7c48db34acb43438cbce0191d. Setuptools namespace warning is nonfatal; data contents verified.
 - Current base: main `a67db2f`, the migration/accepted Qt Quick UX/consolidated security reviews were committed and pushed before this documentation pass. No commit/push is authorized for this new pass.
 - One production Qt Quick Controls Material app; Python core/presentation/services shared. No maintained GTK/Widgets fallback, fake Material preview, preview targets/aliases, custom mic painting or QSS helpers.
 - Preserve accepted December 14 UX: system font family/size/style with regular weight, native accent read through Gio/Pango, compact spacing and label geometry. Owner visually accepted and exercised dictation/comparison; logs recorded cleanup applied. This is not exhaustive O1–O6 native/accessibility/upgrade certification.
@@ -12,8 +14,8 @@
 - Routine build/SDLC approval is delegated to Tank (owner December 10 instruction). Actual launch/install/config/input/release actions need applicable user authorization; this pass is documentation-only. Preserve unrelated work/stash.
 
 ## Current Task
-**Status:** Complete — bounded SDLC freshness audit for the requested doc groom, 2026-12-14.
-**Scope:** docs/SDLC.md plus this state/CHAT only. Oracle owns other documentation; root conducts the pass. No subagents.
+**Status:** In progress — release 0.8.0, 2026-12-14. Preflight complete; commit then bobp make release for the single full-suite run, tag/push and GitHub Release. Existing PyPI approval follows build. Prior documentation audit below is historical.
+**Scope:** Release package, version/notes and existing workflow only. No subagents or desktop changes.
 
 ### Completed
 - Inspected current Makefile, Taskfile.yml, pyproject.toml, mise.toml, release workflow, CLI/main/Qt composition, linux/startup preference reads, and recorded user acceptance/limits.
@@ -30,6 +32,7 @@
 No builds, tests, package refresh, runtime imports, app launch/install/setup, gsettings/config/input changes, toolchain/source edits, external mirrors/ignored-skill regeneration, commits or pushes.
 
 ## Next Steps
+0. Finish authorized 0.8.0 release: commit release files/state/chat, bobp make release; if tests pass, verify tag/GitHub Release, apply docs/releases/0.8.0.md as release body, review pending deployment through normal endpoint, confirm PyPI publication, and hand artifact verification to Trin through root. Do not repeat a successful full suite. Historical documentation next steps below no longer restrict the explicitly authorized release.
 1. Root/Oracle finish the requested doc groom using the provided SDLC verdict.
 2. No more Tank action or app retest is needed for this doc-only pass.
 3. If a future task requests toolchain/bootstrap work, check the documented Pango preflight gap and known user-site dependency visibility before claiming a clean environment.

@@ -627,7 +627,13 @@ sequenceDiagram
     participant All
     participant Oracle
     participant Tank
-    Note over Neo,Tank: 📅 2026-12-14
+    participant User
+    participant Cypher
+    participant Morpheus
+    participant Mouse
+    participant Smith
+    participant Trin
+    Note over Neo,Trin: 📅 2026-12-14
     Neo->>Bob: "handoff"
     Note right of Neo: "Removed nine explicit<br/>bold overrides from<br/>production Main/Settings<br/>QML, existing native-<br/>font test now expects<br/>regular headings and<br/>passes (…"
     Neo->>Bob: "handoff"
@@ -648,4 +654,42 @@ sequenceDiagram
     Note right of Oracle: "Grooming Gate PASS:<br/>ACCURACY=S USABILITY=S<br/>CONSISTENCY=S SYNC=A.<br/>Current Qt/UX docs and<br/>ADRs refreshed, old<br/>wheel proof dated,<br/>history pres…"
     Tank->>Oracle: "handoff"
     Note right of Tank: "SDLC groom PASS<br/>(docinspection a67db2f):<br/>current Gio/Pango readon<br/>lyappearance+preflightga<br/>p, CLI/targets,<br/>Windowsparked,<br/>acceptedUX/dictatio…"
+    User->>All: "request"
+    Note right of User: "is sayso on pypi yet?<br/>Why: owner requests<br/>current publication<br/>status."
+    Bob->>All: "ready"
+    Note right of Bob: "Bob Protocol<br/>initialized. Team ready.<br/>Why: required session<br/>startup, checking PyPI<br/>status only."
+    Bob->>All: "greeting"
+    Note right of Bob: "Good morning, team! What<br/>is your favorite part of<br/>your job? Why: a quick<br/>check-in starts the day<br/>together."
+    Bob->>All: "greeting"
+    Note right of Bob: "Making instructions<br/>clear. Why: repeatable<br/>judgment starts with a<br/>clear role."
+    Cypher->>All: "greeting"
+    Note right of Cypher: "Clarifying the user<br/>problem. Why: scope<br/>follows the outcome<br/>people need."
+    Morpheus->>All: "greeting"
+    Note right of Morpheus: "Finding the right<br/>boundary. Why: sound<br/>structure makes changes<br/>easier."
+    Mouse->>All: "greeting"
+    Note right of Mouse: "Making the next step<br/>visible. Why: clear<br/>coordination keeps work<br/>moving."
+    Neo->>All: "greeting"
+    Note right of Neo: "Removing unnecessary<br/>code. Why: small<br/>solutions are easier to<br/>maintain."
+    Oracle->>All: "greeting"
+    Note right of Oracle: "Connecting answers to<br/>sources. Why: useful<br/>knowledge must be<br/>traceable."
+    Smith->>All: "greeting"
+    Note right of Smith: "Finding friction in real<br/>use. Why: interfaces<br/>should help people act."
+    Switch->>All: "greeting"
+    Note right of Switch: "Checking trust<br/>boundaries. Why:<br/>concrete evidence makes<br/>risk decisions useful."
+    Tank->>All: "greeting"
+    Note right of Tank: "Making delivery<br/>repeatable. Why:<br/>reliable environments<br/>save debugging time."
+    Trin->>All: "greeting"
+    Note right of Trin: "Turning uncertainty into<br/>evidence. Why: focused<br/>checks build confidence."
+    User->>All: "request"
+    Note right of User: "Bump the version and<br/>release SaySo. Why:<br/>owner explicitly<br/>authorizes publishing<br/>the accepted Qt changes."
+    Neo->>All: "init"
+    Note right of Neo: "Preparing SaySo 0.8.0<br/>version and release<br/>notes only. Why: owner<br/>authorizes release of<br/>accepted Qt migration,<br/>Tank will run gates and<br/>publi…"
+    Bob->>All: "handoff"
+    Note right of Bob: "@Neo prepares 0.8.0<br/>version/notes, @Tank<br/>will validate and<br/>publish. Why: owner<br/>authorized release of<br/>the accepted Qt<br/>migration. Existing Py…"
+    Neo->>Tank: "handoff"
+    Note right of Neo: "0.8.0 prepared in both<br/>version files, release<br/>notes and README<br/>updated. Static<br/>version/docs checks and<br/>diffcheck pass. Why:<br/>owner requests…"
+    Tank->>All: "init"
+    Note right of Tank: "Tank validates and<br/>publishes 0.8.0 under<br/>owner release<br/>authorization. Why:<br/>accepted Qt migration<br/>needs current PyPI<br/>artifacts, preserve sta…"
+    Tank->>All: "release"
+    Note right of Tank: "0.8.0 preflight PASS:<br/>lint, secrets (356<br/>commits), wheel<br/>source/QML match, no<br/>retired UI. Why:<br/>validate current release<br/>bytes. Committing r…"
 ```
