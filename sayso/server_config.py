@@ -11,8 +11,11 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from sayso.env_file import read_value, write_values
+from sayso.system.paths import config_file
 
-CONFIG_FILE = "~/.config/sayso/stt.env"
+__all__ = ["check", "load", "save"]  # public file API for Qt settings (Phase 5)
+
+CONFIG_FILE = config_file("stt.env")
 LEGACY_FILE = "~/.config/pi-patch/stt.env"
 LEGACY_URL = "http://superman.pi-patch.lan:8001"
 URL_VAR = "STT_SERVER_URL"

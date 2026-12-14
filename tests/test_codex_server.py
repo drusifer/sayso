@@ -52,12 +52,10 @@ class TestCodexCleaner(unittest.TestCase):
 
     def test_attempted_action_is_rejected_and_the_server_discarded(self):
         cleaner = self.cleaner(item("commandExecution"))
-        with (
-            patch("sayso.codex_server.os.killpg") as kill,
-            self.assertRaises(CleanupError),
-        ):
+        connection = cleaner._connection
+        with self.assertRaises(CleanupError):
             cleaner.clean("one")
-        kill.assert_called_once()
+        connection.close.assert_called_once()
         self.assertIsNone(cleaner._process)
 
     def test_tools_and_configured_servers_are_switched_off(self):
@@ -131,12 +129,10 @@ class TestCodexCleaner(unittest.TestCase):
             "params": {},
         }
         cleaner = self.cleaner(server_req)
-        with (
-            patch("sayso.codex_server.os.killpg") as kill,
-            self.assertRaisesRegex(CleanupError, "action"),
-        ):
+        connection = cleaner._connection
+        with self.assertRaisesRegex(CleanupError, "action"):
             cleaner.clean("one", mode=PROMPT)
-        kill.assert_called_once()
+        connection.close.assert_called_once()
         self.assertIsNone(cleaner._process)
 
     def test_mismatched_or_missing_thread_id_notifications_are_ignored(self):
@@ -161,13 +157,13 @@ class TestCodexCleaner(unittest.TestCase):
             for _ in range(5)
         ]
         cleaner = self.cleaner(*chunks, DONE)
+        connection = cleaner._connection
         with (
             patch.object(codex_server, "MAX_BYTES", 500),
-            patch("sayso.codex_server.os.killpg") as kill,
             self.assertRaisesRegex(CleanupError, "large"),
         ):
             cleaner.clean("one")
-        kill.assert_called_once()
+        connection.close.assert_called_once()
         self.assertIsNone(cleaner._process)
 
     def test_prevalidates_mode_and_names_before_start_and_bounds_io_lock(self):

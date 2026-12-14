@@ -1,8 +1,10 @@
 """A fake Kyutai server and microphone for tests."""
 
+import subprocess
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 import msgpack
 from websockets.sync.server import serve
@@ -16,6 +18,16 @@ FAKE_MIC = [
     " sys.stdout.buffer.write(b'\\x00\\x10' * 1920); sys.stdout.buffer.flush(); "
     "time.sleep(0.08)",
 ]
+
+
+def capture_process(command=FAKE_MIC):
+    """Synthetic capture adapter; production capture has no subprocess path."""
+    process = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    )
+    return SimpleNamespace(
+        read=process.stdout.read, kill=process.kill, wait=process.wait
+    )
 
 
 class FakeKyutai:

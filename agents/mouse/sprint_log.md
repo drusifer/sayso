@@ -72,3 +72,27 @@ Retro 2026-12-08 (`docs/sprints/RETRO_SPRINT5.md`): 3 phases, 8 build tasks (3 L
 
 - Owner asked for `fix OLD to NEW` as a local find and replace (no model). Phase 4 added to `task.md` (3 build tasks, gates Trin, Switch, Morpheus), then Stage 3b re-close (Tank, Oracle, Smith, Mouse retro, Cypher launch, Oracle report).
 - Model-based fix tasks 1.1, 1.3, 1.4, 1.5, 2.1 marked superseded, not deleted. Replacement stays off.
+
+## Sprint 6: SaySo on Windows (planned 2026-12-10; now parked)
+
+- Tier 1. Gates passed: Smith 1 and 2, Switch design (no blocking findings; SEC-014, SEC-015 before Phase 2a). Prior board preserved unchanged in `docs/sprints/TASK_SPRINT5.md`.
+- ARCH phase 2 split into 2a (typing rules) and 2b (minimal app) to keep phases at 1-3 build tasks plus gates.
+- Owner tries are explicit and non-blocking; without them the result is "built, not verified on Windows".
+
+| Phase | Owner | Scope | Stories / Findings |
+|---|---|---|---|
+| Pre | Morpheus, Cypher | Design and story amendments | SEC-014, SEC-015, SEC-007 |
+| 0 | Tank | Dependencies, test run, SDLC | SAYSO-25, 26 |
+| 1 | Neo | Trial: keys, native, trial | SAYSO-19 |
+| 2a | Neo | Delivery, password, late words | SAYSO-20, 22; SEC-014, 015 |
+| 2b | Neo | Capture, talk toggle, app, minimal window | SAYSO-20 |
+| 3 | Neo | Hold, lock | SAYSO-21 |
+| 4 | Neo | Settings, look, accessibility | SAYSO-23, 24 |
+| 5 | Neo | Start menu, one instance, guide | SAYSO-25 |
+
+## Sprint 6 re-scope: Linux parity (2026-12-10)
+
+- Owner chose full Linux parity on shared cross-platform modules, DRY; Windows work parked. Completed Windows Phase 0–1 evidence and unchecked follow-ups preserved in `docs/sprints/TASK_SPRINT6_WINDOWS_PARKED.md`.
+- Smith planning gates 1/2 approved and Switch design clear. Root `task.md` now follows architecture phases 0–7, splitting services into 2a/2b; 1–3 build tasks per phase plus explicit Trin/Switch/Morpheus gates.
+- Owner mechanism approval and Morpheus plan review pending; Tank prepared dependencies/preview/SDLC, help/setup and Qt smoke passed. No Linux phase implementation is claimed.
+- Owner checks O1–O6 preserve unverified desktop outcomes; Phase 7 removal waits for explicit Qt adoption. Plan flags the empty-ledger requirement versus parked Windows trial for Morpheus resolution.

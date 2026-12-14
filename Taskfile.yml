@@ -1,5 +1,5 @@
 # ==============================================================================
-# SaySo: GNOME tray indicator that controls streaming dictation
+# SaySo: shared Qt dictation app with Linux IBus integration
 #
 # Quickstart:
 #   mise install               # pinned task + gitleaks
@@ -32,12 +32,12 @@ tasks:
   # --- Setup & Hooks ---
 
   check-system-deps:
-    desc: Fail fast when the OS packages (gi, GTK 4, libadwaita, IBus) are missing
+    desc: Fail fast when the Linux IBus bindings are missing
     internal: true
     silent: true
     preconditions:
-      - sh: python3 -c "import gi; gi.require_version('Gtk','4.0'); gi.require_version('Adw','1'); gi.require_version('IBus','1.0')"
-        msg: "GTK 4 / libadwaita / IBus bindings missing. Run 'make install-system-deps'."
+      - sh: python3 -c "import gi; gi.require_version('IBus','1.0')"
+        msg: "Linux IBus bindings missing. Run 'make install-system-deps'."
 
   setup:
     desc: Create the venv (system site packages, needed for gi) and install dev deps
@@ -74,13 +74,13 @@ tasks:
       # Old build output would otherwise ship modules that have since been deleted.
       - rm -rf build/lib build/bdist.* sayso.egg-info
       - pipx install . --system-site-packages --force
-      # Desktop file, icon, D-Bus service and Super+Z.
+      # Desktop setup remains an explicit installed-app action.
       - '"{{.HOME}}/.local/bin/sayso" setup'
 
   install-shortcut:
-    desc: Bind Super+Z to SaySo's toggle in GNOME (removes any other custom shortcut on it)
+    desc: Bind Super+Z to the Qt toggle command in GNOME (explicit desktop action)
     cmds:
-      - PYTHONPATH=. python3 -m sayso.shortcut
+      - PYTHONPATH=. {{.PY}} -m sayso.linux.shortcut
 
   # --- Quality Gates ---
 
@@ -88,7 +88,8 @@ tasks:
     desc: Run unit tests with coverage (extra args via ARGS="..." or -- <args>)
     deps: [setup]
     cmds:
-      - PYTHONPATH=. {{.PY}} -m pytest tests/ --cov=sayso --cov-report=term-missing {{.CLI_ARGS}}
+      # pytest's configured testpaths supplies tests/ only when no files are named.
+      - PYTHONPATH=. {{.PY}} -m pytest --cov=sayso --cov-report=term-missing {{.CLI_ARGS}}
 
   lint:
     desc: Static analysis (ruff, radon, vulture, bandit, pylint duplicate-code)
@@ -97,7 +98,7 @@ tasks:
       - '{{.PY}} -m ruff check sayso tests'
       - '{{.PY}} -m ruff format --check sayso tests'
       - '{{.PY}} -m radon cc -s -nb sayso'
-      - '{{.PY}} -m vulture sayso'
+      - '{{.PY}} -m vulture sayso spikes/windows_trial/trial.py'
       - '{{.PY}} -m bandit -q -r sayso'
       - '{{.PY}} -m pylint --disable=all --enable=duplicate-code sayso'
 
@@ -123,6 +124,11 @@ tasks:
 
   # --- Release ---
 
+  package:
+    desc: Build a wheel for inspection without installing or resolving dependencies
+    cmds:
+      - '{{.PY}} -m pip wheel --no-deps --wheel-dir build/package .'
+
   release:
     desc: Tag v<version> and publish it to PyPI through a GitHub Release
     vars:
@@ -139,12 +145,11 @@ tasks:
   # --- Run & Cleanup ---
 
   run:
-    desc: Stop the running app, install current source, then launch it
+    desc: Gracefully stop existing SaySo, then launch the production Qt app (no install)
     deps: [setup]
     cmds:
-      - PYTHONPATH=. {{.PY}} -m sayso.restart
-      - task: install
-      - PYTHONPATH=. {{.PY}} -m sayso.main
+      - PYTHONPATH=. {{.PY}} -m sayso.linux.dev_run
+      - PYTHONPATH=. {{.PY}} -m sayso.main {{.CLI_ARGS}}
 
   clean:
     desc: Remove caches and build outputs (keeps the venv)

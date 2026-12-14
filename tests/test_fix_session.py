@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from sayso import field_replace, fix_delivery
+from sayso import fix_delivery
 from sayso.box_memory import Source
 from sayso.cleanup_mode import CleanupMode
 from sayso.fix_match import Edit
@@ -25,17 +25,12 @@ NOT_READ = (
 )
 
 
-@pytest.fixture(autouse=True)
-def _replacement_off(monkeypatch):
-    """These expect delivery by paste: off must delete nothing and hold nothing."""
-    monkeypatch.setattr(field_replace, "ENABLED", False)
-
-
 class Run:
     """A controller with a real box memory and a mocked entry and model."""
 
     def __init__(self, tmp_path, answer="the session ended.") -> None:
         self.entry = MagicMock(private_field=False)
+        self.entry.commit_passage.return_value = True
         self.entry.begin_passage.side_effect = lambda: SimpleNamespace(
             sensitive=False, context="field context", landed="", abandoned=False
         )

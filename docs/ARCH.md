@@ -1,30 +1,36 @@
 # Architecture
 
+Current source is one Qt Quick app using Material Dense controls. The [Linux parity architecture](sprints/ARCH_SPRINT6_PARITY.md)
+and [task board](../task.md) track built source and outstanding desktop acceptance.
+Earlier GTK client evidence below is historical input-method evidence, not Qt desktop acceptance.
+
 | Module | Role |
 |---|---|
-| `main.py` | Entry point: logging and wiring |
-| `app.py` | `Adw.Application`: one instance, notifications, timer, signals |
-| `actions.py` | The `toggle` and `hold-to-talk` D-Bus actions |
+| `main.py`, `cli.py`, `runtime.py` | Qt entry, fixed CLI commands and shared resource wiring |
+| `ui/application.py`, `ui/app.py` | Qt application/session lifecycle, command handling, timers and signals |
+| `system/instance.py`, `command_protocol.py` | Private bounded Qt local command channel and fixed verbs |
 | `talk_mode.py` | Toggle or hold: saved choice, who owns Super+Z, start at login |
-| `portal_shortcut.py` | GlobalShortcuts portal: Super+Z press and release. The input method also reports Super or z coming up, because GNOME sends no release when Super is let go first |
-| `shortcut.py` | Binds Super+Z to `toggle`; drops the Nerd-Dock entry |
-| `desktop_setup.py` | `sayso setup`: writes the desktop entry, icon and D-Bus service from `sayso/data/` for the installed executable, removes the Nerd-Dock ones, binds the shortcut. No GTK |
+| `linux/portal_shortcut.py` | GlobalShortcuts portal: Super+Z press and release. The input method also reports Super or z coming up, because GNOME sends no release when Super is let go first |
+| `linux/shortcut.py` | Binds Super+Z to `toggle`; drops the Nerd-Dock entry |
+| `linux/desktop_setup.py` | Explicit setup: desktop/icon, fixed command shortcut and saved-hold login entry; refuses existing owners before writes and removes obsolete activation service |
 | `server_config.py` | Server address and key from `~/.config/sayso/stt.env`, else the older `~/.config/pi-patch/stt.env`, whose key goes only to its own server. Read for each dictation; a missing or unusable setting is the reason the mic does not open. `save()` writes only edited values to the first file |
 | `model_names.py` | Each provider's built-in model and the owner's changes in `~/.config/sayso/models.env`; read for every request. Only a plain model name is used or saved |
 | `env_file.py` | Read and change `NAME=value` lines of the settings and key files; other lines are kept, an unreadable file is never replaced |
-| `former_name.py` | What is left from the old name: copies `~/.config/nerd-dock` once, whole or not at all, never changing it; the old desktop files and shortcut path |
-| `window.py` | The window: mic state, name and level; Hold to talk, Cleanup, Cleanup model and Compare controls; change view, copy, settings errors, Quit; hosts the compare pane |
+| `linux/former_name.py` | What is left from the old name: copies `~/.config/nerd-dock` once, whole or not at all, never changing it; the old desktop files and shortcut path |
+| `ui/qml/Main.qml`, `Settings.qml`, `DiffView.qml` | The production Material Dense mic/cleanup/comparison/settings views; no parallel Widgets frontend |
+| `presentation.py`, `ui/presentation.py`, `ui/comparison_model.py` | Shared state/actions, Qt properties/slots and comparison rows consumed by QML |
+| `ui/diff_document.py` | Literal QTextDocument formatting for QML change views; no HTML parsing |
 | `stt_stream.py` | One stream: microphone capture, WebSocket protocol, flush |
 | `dictation.py` | The mic switch: a new stream per mic-on; input method activated before, restored after |
-| `ibus_engine.py` | IBus input method: activate, commit words, restore. Passes every key through; keys are only compared (releases with Super and z; presses with modifiers and the shortcut, to know the box may have changed) |
-| `ibus_restore.py` | Short-lived helper that sets the previous engine after SaySo exits |
-| `restart.py` | Asks a running instance to quit and waits, before `make run` reinstalls |
+| `linux/ibus_engine.py` | IBus input method: activate, commit words, restore. Passes every key through; keys are only compared (releases with Super and z; presses with modifiers and the shortcut, to know the box may have changed) |
+| `linux/ibus_restore.py` | Short-lived helper that sets the previous engine after SaySo exits |
+| `system/launch.py`, `system/activation.py` | Fixed background launch and opaque show activation token; source launch never stops an old app |
 
 ## State
 
 The user sees mic on and mic off, and while on, whether the server is connected.
 `Dictation.mic_on`, `connected` and `last_error` are the truth; the app polls them every
-250 ms on the GTK thread, so a failure shows up without cross-thread calls. An error stays
+250 ms on the Qt main thread, so a failure shows up without cross-thread calls. An error stays
 after the mic goes off, until the next start.
 
 A `StreamingSTT` is one mic-on period with its own server connection: `RECORDING`, then
@@ -44,19 +50,19 @@ then waits for the server to echo it (about 2 s).
 ## Optional after-stop cleanup and prompt command (ADR-0007 to ADR-0015)
 
 The window adds a remembered, default-off **Cleanup** preference, independent of
-toggle versus hold-to-talk. `app.py` owns the stateful `cleanup`, `cleanup-model`,
-`compare` and `model-on` actions and updates processing, recovery and settings-error
-display. `main.py` wires these additions:
+toggle versus hold-to-talk. The Qt panels forward preference, choice and comparison
+changes to the existing core. `runtime.py` wires the adapters and `ui/app.py` updates
+processing, recovery and settings-error display:
 
 | Module | Added responsibility |
 |---|---|
-| `cleanup_mode.py` | Snapshot the preference per session, drain live words on GTK, parse prompt commands, schedule bounded cleanup/prompt work, reject stale results, retain recovery text in memory |
+| `cleanup_mode.py` | Snapshot the preference per session, drain live words on the main thread, parse prompt commands, schedule bounded cleanup/prompt work, reject stale results, retain recovery text in memory |
 | `voice_command.py` | Modes (`CLEANUP`, `PROMPT`, `FIX`), fail-closed `validate_mode()` (a model may be given `CLEANUP` or `PROMPT` only, never `FIX`), which modes send context, and anchored linear-time `parse_command()` |
 | `prompt_command.py` | Static tool-less `PROMPT_INSTRUCTIONS` |
 | `fix_match.py` | `fix OLD to NEW`, standard library only and pure: `parse_request()`, `find_replace()` returning an `Edit(start, end, new)` (`difflib` ratio at least 0.75, words under 4 characters exact, 1 to 3 word runs, best score then nearest the end then shorter, 32,000-character cap) |
 | `box_memory.py` | In memory only: what SaySo typed, the app's report and the last dictation; picks what a `fix` searches; after a replacement, `kept_before()` puts the untouched text before the edit back in front of what was typed |
 | `fix_delivery.py` | One outcome per `fix`, computed at once: `decide()` returns the `Edit` or why the words are kept (bare, no request, old over three words, case only, no match, nothing to fix); `deliver()` settles an edit as sent, uncertain or pasted |
-| `field_replace.py` | The only code that removes committed text and holds the input method for it. BackSpace runs only from the cursor back to the match start (`removed = text[start:]`), then waits and commits `typed = new + text[end:]`; refusals look at that stretch only. On: `ENABLED = True` (owner's acceptance in `agents/switch/accepted-risks.json`) |
+| `linux/field_replace.py` | The only code that removes committed text and holds the input method for it. BackSpace runs only from the cursor back to the match start (`removed = text[start:]`), then waits and commits `typed = new + text[end:]`; refusals look at that stretch only. On: `ENABLED = True` (owner's acceptance in `agents/switch/accepted-risks.json`) |
 | `text_diff.py` | Character-level changes between original and cleaned text |
 | `other_models.py` | Tool-less one-shot Claude CLI call |
 | `cleanup_error.py` | `CleanupError`, the user-visible reason any cleanup step raises (`cleanup.py` re-exports it) |
@@ -71,13 +77,11 @@ display. `main.py` wires these additions:
 | `model_switches.py` | Saved set of unchecked models; unreadable means none is checked and nothing is overwritten |
 | `rubric.py` | The built-in ranked cleanup rules, shared by the cleanup models and Jev |
 | `rules_file.py` | The rules in use: the owner's `~/.config/sayso/rules.txt`, else `rubric.py`; the data and no-tools guards stay outside it |
-| `settings_window.py` | **Settings**: edit the speech server, models, rules and names |
-| `fields.py` | Grid of labelled one-line settings that reports only what was edited |
+| `settings.py`, `ui/settings_editor.py` | One staged draft validates/preflights edits before writes; QML settings forward through Qt bindings and lock unreadable groups |
 | `text_file.py` | Read settings files whole; write them atomically and owner-only |
-| `text_box.py` | The framed, scrolling text view used by **Output text** and **Settings** |
 | `names.py` | The owner's names list from `~/.config/sayso/names.txt`, sent with every cleanup request; only a missing file means no names |
 | `keyed_client.py` | Shared key lookup, lazy construction and close for the Inkling and Jev clients |
-| `mic_name.py` | Name of the system default microphone |
+| `system/audio.py`, `capture_buffer.py` | Qt default microphone capture/name and bounded PCM buffer |
 | `transcript.py` | Dictated text kept in memory for copying; `CleanupMode` fills it as words are drained, skipping private fields |
 | `transcript_view.py` | **Output text**: titled read-only box with a copy icon |
 | `audio_level.py` | Microphone loudness on a decibel scale |
@@ -86,9 +90,9 @@ display. `main.py` wires these additions:
 | `compare_pane.py` | Two-column grid of model results beside the controls |
 | `cleanup.py` | The shared instructions, request (`request_text`) and output validation; and the Gemini adapter, which keeps one ACP server warm with a fresh session per passage |
 | `acp_transport.py` | Serialize bounded JSON-RPC, match request IDs, reject permission/filesystem/terminal requests and enforce deadlines |
-| `ibus_engine.py` | Own a native preedit composition for live preview, then finalize the owned raw or corrected passage once without deleting committed text |
+| `linux/ibus_engine.py` | Own a native preedit composition for live preview, then finalize the owned raw or corrected passage once without deleting committed text |
 | `dictation.py` | Finish cleanup only after the stream's final words; keep the input method active until pending work completes |
-| `sounds.py` | Play one desktop sound per status, asynchronously without interrupting dictation |
+| `system/sounds.py`, `cue_queue.py` | Shared Qt sound playback and bounded cue queue |
 
 With Cleanup off, each session queues raw words for immediate main-thread commit.
 With Cleanup on, a supported client displays them as an owned inline preedit;
@@ -140,7 +144,7 @@ set-up model, and the cleanup worker reads answers as they arrive.
 - With **Compare models** on and a single model chosen, `comparison.py` starts its own
   thread for each other checked model. With `Best` or `First` it reads the group's
   answers instead, so no model is called twice.
-- Group boxes are built on the GTK thread when the 250 ms poll reads them. Each built
+- Group boxes are built on the Qt main thread when the 250 ms poll reads them. Each built
   box is cached until its answer changes; the first character diff of each still costs
   GTK-thread time that grows faster than the text (backlog).
 

@@ -15,8 +15,8 @@ import pytest
 gi.require_version("IBus", "1.0")
 from gi.repository import IBus
 
-from sayso import field_replace
-from sayso.ibus_engine import TERMINAL_PURPOSE, SaySoEngine
+from sayso.linux import field_replace
+from sayso.linux.ibus_engine import TERMINAL_PURPOSE, SaySoEngine
 from tests.test_field_replace import RELEASED, SENT, Box
 from tests.test_fix_uat import SURROUNDING
 

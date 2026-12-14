@@ -24,8 +24,7 @@ install-tools: ## Install mise (user-level, no sudo) and the tools pinned in mis
 
 # The only target that uses sudo: OS packages cannot come from mise (see docs/SDLC.md).
 install-system-deps: ## Install Fedora system packages via dnf (requires sudo)
-	sudo dnf install -y python3-gobject gtk4 libadwaita ibus-libs \
-		pulseaudio-utils git curl pipx
+	sudo dnf install -y python3-gobject ibus-libs git curl pipx
 
 help: _check-task
 	@$(TASK) --list

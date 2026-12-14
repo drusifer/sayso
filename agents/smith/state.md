@@ -14,6 +14,37 @@ Agents *must* use this for keeping their `state.md` file organized. One file, th
   recovery, and compact window layout remain the UX foundation.
 
 ## Current Task
+**2026-12-12 latest owner waiting/result screenshots:** Previous source-ready review did not establish state-aware visual acceptance. Waiting bodies vanish because comparison DiffView visibility requires nonempty segments; recommend stable enabled-model answer body (~190 logical height) across waiting/working/error/result, placeholder inside single native border, Copy only for real text; off models may stay compact. Helpers need one smaller relative point-size/secondary-color role distinct from control labels/transcript, preserving text scale/DPR and clear errors. Latest left cleanup status/recovery clipped at ~1000x740 logical viewport: recommend status/relevant action before tall text body and obvious overflow; independent wide-mode left/right scrolling avoids moving comparisons to reach recovery. Sent conductor/Neo recommendations only, no source edits/tests/live actions or extra reports. Criteria: enabled answer bounds don't jump by state; normal body text remains readable at configured font/DPR2; status/recovery visible or clearly reachable without losing comparison context.
+
+**2026-12-12 Material layout source re-check:** READY for relaunch/owner look, no critical findings. Current Main.qml now has uniform comparison widths/equal width hints/top alignment, one checkbox identity and native text-area boundary, bounded 380-logical controls plus margins, and tighter spacing with redundant GroupBoxes deleted. No new theme/components or behavior changes identified. Conductor reports 30 affected tests green including DPR2/font12/18 layouts. No tests or live rendering run by Smith; final appearance remains owner feedback.
+
+**2026-12-12 actual Material screenshot guidance only:** Inspected owner image and `ui/qml/Main.qml`, `DiffView.qml`, `Settings.qml`; no app/source changes. Main defects: comparison GridLayout uses implicit-content column sizing (no uniformCellWidths) and cards lack top alignment, creating uneven widths and vertically centered Off card; GroupBox.title duplicates checkbox model name; nested card/text outlines add clutter. Recommend equal columns/top-aligned rows, one model header, one visual boundary; bound control column roughly 400–420 logical units in wide mode and give remainder to answers, tighten hero/form vertical spacing so Output arrives sooner. Current whole-content ScrollView can scroll hero/comparison heading out of view; do not infer absent labels from screenshot alone. Diff highlights remain semantically intact; postpone matching changes. Settings source-only concern: errors at bottom of scrolled form should stay visible beside fixed Save/Cancel. Acceptance: equal comparison columns within rounding, aligned row tops, one name per card, readable/no horizontal overflow at owner font/DPR2 and narrow layout; preserve selection/copy/choice/recovery behavior. User requests guidance, not implementation or another redesign.
+
+**2026-12-11 theme investigation stopped on user steering:** No installation or UI implementation performed. Primary-source findings only: pip PySide bundles Qt and does not automatically consume host style plugins; Adwaita-Qt archived July 2026; qt-material 2.17 released April 2025 with last repo commit June 2025, no verified Qt 6.12 compatibility; QDarkStyle 3.2.3 released November 2023 and warns about Qt6 instability; pyqtdarktheme-fork 2.3.6 released March 2026 but requires Python <3.15, while project venv is Python 3.15.2. No theme selected or recommended. User is considering native platform toolkits; pause styling and defer to Morpheus shared-core/native-UI assessment. No further theme research unless requested.
+
+**2026-12-11 direct UX consultation:** User clarified the concern is the whole UX, not fonts. Read-only source comparison found Qt's flat stack loses GTK grouping/hierarchy: recovery before Output, scrolling header, missing row subtitles, full-width output-copy action, empty comparison waiting state. Sent Neo/conductor exact old flow: fixed header → centered status/mic/meter/hint/pill → preferences group → Output header+copy/body → changes/recovery/status. No source edits/screenshots/live app runs. Secondary harmless no-visible-window font diagnostic: GNOME Noto Sans Bold 12 @wght=700, scale 1; fresh Qt Wayland Noto Sans 12 weight400/Fusion, logical DPI96/DPR2; QSS title20px/800 caption12px/buttons700. Family matches; typography overrides and weight mismatch are secondary to structural UX loss. Next: Neo restores existing GTK interaction hierarchy; review whole workflow against owner feedback, not font-only polish.
+
+**Latest — 2026-12-10, re-scoped Linux parity:** Gates 1 and 2 APPROVE for planning only. Review evidence: `agents/smith/review_sprint6_parity.md`. STORIES OUT/TEST/FAIL/SCOPE/SIZE/DESIGN all PASS; ARCH BOUND/FLOW/FAIL/USER/DECS/FEAS all PASS. No live runs, no build acceptance. Preserve P1–P34, DRY R1–R7, owner-switch gate before deleting GTK. Nonblocking carry-forwards: command help/errors/timeouts, preview interruption/shared-settings disclosure and exact rollback, prototype focus/Enter/Escape issues, mid-session default microphone switch and notification replace/withdraw. Next: Switch threat gate, then Mouse replan; old Windows Phase 2a remains parked.
+
+**Status:** Sprint 6 Gate 2 (`ARCH_SPRINT6.md`): APPROVE, 2026-12-10 (document review only). Handed to @Switch `*sec threat sprint-6`.
+- `rubric ARCH: BOUND=S FLOW=S FAIL=A USER=A DECS=S FEAS=A`
+- ADR-0019 (ctypes, not pynput) accepted on user grounds; owner should be told, since they asked for neutral packages.
+- Non-blocking, check at build/Close: admin-window message (20.9) and password vs cannot-tell wording; silent pythonw import failure (25.5); default key taken from all apps; owner steps (new terminal, copy without venv/build, stt.env before Settings, update step); mic consent silence (20.6); capture error wording.
+- Next for Smith: Sprint 6 Close `*user test`.
+
+**Previous:** Sprint 6 Gate 1 (`USER_STORIES_SPRINT6.md`, Windows/Qt): APPROVE on re-check, 2026-12-10 (document review only, revision of 16:47:38).
+- `rubric STORIES: OUT=A TEST=A FAIL=A SCOPE=A SIZE=S DESIGN=A`
+- All five reject points resolved (20.9, 21.4, 22.3/22.5, key wording, 24.10). Handed to @Morpheus.
+- Check at Gate 2: lock/user switch turns the mic off in toggle mode too; 20.9 retention and failure sound covered by tests here.
+- Owner has not said whether they have Windows or need Cleanup there; nothing run on Windows.
+- Next for Smith: Gate 2 UX review of the Sprint 6 architecture.
+
+**Status:** Qt look spike (`spikes/qt_look/`) `*user review`: APPROVE for judging the look only, 2026-12-09. Not a pass for accessibility or Windows.
+- Evidence: 18 PNGs, code, offscreen probes (no visible window). Recommend styled, with native title bar, following system light/dark.
+- Port blockers to carry into any Qt story: unnamed switches/fields; no focus ring on Start/model/close; Esc/Enter close Settings; Adwaita icons missing on Windows; Win+Z clash (knowledge, untested).
+- Next: owner's look verdict.
+
+### Open: Settings panel
 **Status:** Settings panel (server, key, models) `*user test`: REJECT, 2026-12-09 (code only, not run; owner rule).
 - Blocking: `server_config.py:41-52` problems name STT_ variables and a file beside the Address/API key boxes. Proposed wording in CHAT.md; Neo also updates test_server_config, test_settings:143, guide:612.
 - Optional: plainer MODELS_NOTE and model-name error; SERVER_NOTE "A new server needs its own API key."
@@ -148,6 +179,9 @@ None
 None yet
 
 ## Next Steps
+1. Conductor sends `@Switch *sec threat docs/sprints/ARCH_SPRINT6_PARITY.md`, then Mouse replaces old Windows phases with Linux phases 0–7. No additional user decision needed for this planning gate.
+2. At screen phase reviews use `agents/smith/review_sprint6_parity.md` carry-forwards. Do not approve owner-only desktop checks without evidence or run live tests without authorization.
+
 ### Immediate Next Action
 None for Sprint 5; re-test if replacement is ever enabled.
 

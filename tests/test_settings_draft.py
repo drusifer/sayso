@@ -1,0 +1,136 @@
+"""Whole-form validation uses temporary files and the existing file formats."""
+
+# ruff: noqa: S101
+import re
+import stat
+
+import pytest
+
+from sayso import names, rules_file, server_config
+from sayso.rubric import RULES
+from sayso.settings import SettingsDraft
+
+
+def save(draft, **changes):
+    values = {
+        "server": draft.server,
+        "models": draft.models,
+        "rules": draft.rules,
+        "names": draft.names,
+    }
+    draft.save(**(values | changes))
+
+
+def test_open_and_unchanged_save_create_no_files(settings_files):
+    draft = SettingsDraft()
+    save(draft)
+    assert list(settings_files.iterdir()) == []
+
+
+def test_every_value_is_checked_before_any_file_is_written(settings_files):
+    draft = SettingsDraft()
+    with pytest.raises(ValueError, match="Names and terms"):
+        save(
+            draft,
+            server={
+                server_config.URL_VAR: "https://speech.example",
+                server_config.KEY_VAR: "secret",
+            },
+            rules="Correct typos.",
+            names="x" * (names.MAX_CHARS + 1),
+        )
+    assert list(settings_files.iterdir()) == []
+    with pytest.raises(ValueError, match="model name"):
+        save(draft, rules="Correct typos.", models=draft.models | {"Codex": "--unsafe"})
+    assert list(settings_files.iterdir()) == []
+
+
+def test_saves_only_edited_files_privately_and_restore_removes_override(settings_files):
+    draft = SettingsDraft()
+    save(
+        draft,
+        rules="Only typos.",
+        names="SaySo\n",
+        models=draft.models | {"Codex": "model-2"},
+    )
+    assert not (settings_files / "stt.env").exists()
+    assert "CODEX_MODEL=model-2" in (settings_files / "models.env").read_text()
+    for path in settings_files.iterdir():
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    draft = SettingsDraft()
+    draft.restore_rules()
+    assert (settings_files / "rules.txt").exists()  # only Save changes disk
+    save(draft)
+    assert not (settings_files / "rules.txt").exists()
+    assert rules_file.current_rules() == RULES
+
+
+@pytest.mark.parametrize(
+    ("filename", "group"),
+    [
+        ("stt.env", "server"),
+        ("models.env", "models"),
+        ("rules.txt", "rules"),
+        ("names.txt", "names"),
+    ],
+)
+def test_unreadable_group_is_locked_and_not_overwritten(
+    settings_files, filename, group
+):
+    path = settings_files / filename
+    path.write_bytes(b"\xff")
+    draft = SettingsDraft()
+    assert group in draft.locked
+    assert filename in draft.warning
+    save(draft)
+    assert path.read_bytes() == b"\xff"
+
+
+@pytest.mark.parametrize(
+    "filename", ["stt.env", "models.env", "rules.txt", "names.txt"]
+)
+def test_edit_to_locked_group_blocks_every_other_write(settings_files, filename):
+    path = settings_files / filename
+    path.write_bytes(b"\xff")
+    draft = SettingsDraft()
+    before = {item.name: item.read_bytes() for item in settings_files.iterdir()}
+    with pytest.raises(ValueError, match=re.escape(filename)):
+        save(
+            draft,
+            server=draft.server | {server_config.URL_VAR: "https://new.example"},
+            models=draft.models | {"Codex": "model-2"},
+            rules="Only typos.",
+            names="SaySo\n",
+        )
+    assert {item.name: item.read_bytes() for item in settings_files.iterdir()} == before
+
+
+def test_legacy_key_is_not_copied_when_only_address_changes(settings_files):
+    (settings_files / "legacy.env").write_text("STT_API_KEY=old-secret\n")
+    draft = SettingsDraft()
+    assert draft.server[server_config.KEY_VAR] == "old-secret"
+    save(draft, server=draft.server | {server_config.URL_VAR: "https://new.example"})
+    assert (
+        settings_files / "stt.env"
+    ).read_text() == "STT_SERVER_URL=https://new.example\n"
+
+
+def test_invalid_saved_server_is_explained_without_echoing_secret(settings_files):
+    (settings_files / "stt.env").write_text(
+        "STT_SERVER_URL=https://user:secret@example.test\n"
+    )
+    draft = SettingsDraft()
+    assert "saved server address cannot be used" in draft.warning
+    assert "secret" not in draft.warning
+
+
+def test_file_becoming_unreadable_after_open_blocks_all_edits(settings_files):
+    draft = SettingsDraft()
+    (settings_files / "models.env").write_bytes(b"\xff")
+    with pytest.raises(ValueError, match=r"models\.env"):
+        save(
+            draft,
+            server=draft.server | {server_config.URL_VAR: "https://new.example"},
+            models=draft.models | {"Codex": "model-2"},
+        )
+    assert not (settings_files / "stt.env").exists()

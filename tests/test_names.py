@@ -85,6 +85,7 @@ class TestNames(unittest.TestCase):
         cleaner = MagicMock(available=True)
         cleaner.clean.side_effect = request_text
         entry = MagicMock()
+        entry.commit_passage.return_value = True
         entry.begin_passage.return_value = MagicMock(
             sensitive=False, abandoned=False, context=""
         )

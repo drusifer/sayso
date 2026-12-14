@@ -19,7 +19,7 @@ from sayso.stt_stream import (
     audio_message,
     pcm16_to_floats,
 )
-from tests.fakes import FAKE_MIC, FakeKyutai, wait_for
+from tests.fakes import FakeKyutai, capture_process, wait_for
 
 
 class TestHelpers(unittest.TestCase):
@@ -55,7 +55,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             "key123",
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
         )
 
     def tearDown(self) -> None:
@@ -88,7 +88,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             None,
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
             on_open=lambda: events.append("open"),
             on_close=lambda: events.append("closed"),
         )
@@ -112,7 +112,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             None,
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
             on_open=broken,
             on_close=broken,
         )
@@ -128,7 +128,7 @@ class TestStream(unittest.TestCase):
 
     def test_unreachable_server_is_reported_while_the_level_still_moves(self) -> None:
         stt = StreamingSTT(
-            "http://127.0.0.1:1", None, self.typed.append, capture_cmd=FAKE_MIC
+            "http://127.0.0.1:1", None, self.typed.append, open_capture=capture_process
         )
         try:
             self.assertTrue(stt.start())
@@ -145,7 +145,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             None,
             self.typed.append,
-            capture_cmd=[sys.executable, "-c", ""],
+            open_capture=lambda: capture_process([sys.executable, "-c", ""]),
         )
         self.assertTrue(stt.start())
         self.assertTrue(wait_for(lambda: stt.state == STATE_STOPPED))
@@ -162,7 +162,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{srv.socket.getsockname()[1]}",
             "bad",
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
             on_open=lambda: events.append("open"),
             on_close=lambda: events.append("closed"),
             on_fail=lambda: events.append("failed"),
@@ -179,7 +179,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             None,
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
             on_open=lambda: events.append("open"),
             on_close=lambda: events.append("closed"),
             on_fail=lambda: events.append("failed"),
@@ -201,7 +201,7 @@ class TestStream(unittest.TestCase):
             f"http://127.0.0.1:{self.server.port}",
             None,
             self.typed.append,
-            capture_cmd=FAKE_MIC,
+            open_capture=capture_process,
             on_open=lambda: events.append("open"),
             on_close=lambda: events.append("closed"),
             on_fail=lambda: events.append("failed"),

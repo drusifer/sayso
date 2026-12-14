@@ -1,0 +1,144 @@
+"""Qt microphone capture; hardware calls stay on the owning main thread."""
+
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtMultimedia import QAudioFormat, QAudioSource, QMediaDevices, QtAudio
+
+from sayso.capture_buffer import CAPACITY, CaptureBuffer
+from sayso.stt_stream import FRAME_BYTES, SAMPLE_RATE
+
+
+def pcm_format() -> QAudioFormat:
+    format_ = QAudioFormat()
+    format_.setSampleRate(SAMPLE_RATE)
+    format_.setChannelCount(1)
+    format_.setSampleFormat(QAudioFormat.SampleFormat.Int16)
+    return format_
+
+
+class AudioCapture(QObject):
+    """Popen-shaped reader for StreamingSTT; kill never waits on the UI thread."""
+
+    stop_requested = Signal()
+
+    def __init__(self, service) -> None:
+        super().__init__(service)
+        self.buffer = CaptureBuffer()
+        self._service = service
+        self._source = self._io = None
+        self.stop_requested.connect(self.stop_source)
+        self.change_device(service.device)
+
+    def change_device(self, device) -> None:
+        self.stop_source()
+        self.buffer.clear()
+        if self.buffer.closed:
+            return
+        format_ = pcm_format()
+        if device.isNull() or not device.isFormatSupported(format_):
+            self.buffer.close()
+            raise OSError("No microphone supporting 24 kHz mono PCM16 is available.")
+        self._source = self._service.source_factory(device, format_)
+        self._source.setBufferSize(CAPACITY)
+        self._io = self._source.start()
+        if self._io is None or self._source.error() != QtAudio.Error.NoError:
+            self.buffer.close()
+            self.stop_source()
+            raise OSError("The microphone could not be opened.")
+        self._io.readyRead.connect(self.drain)
+        self._source.stateChanged.connect(self.state_changed)
+
+    @Slot()
+    def drain(self) -> None:
+        # Bound each allocation and callback; let Qt process Quit/device changes
+        # even when a backend reports a much larger burst of available audio.
+        for _ in range(32):
+            if self._io is None or self.buffer.closed:
+                return
+            count = min(FRAME_BYTES, self._io.bytesAvailable())
+            if count <= 0:
+                return
+            data = bytes(self._io.read(count))
+            if not data:
+                return
+            self.buffer.feed(data)
+        QTimer.singleShot(0, self.drain)
+
+    def state_changed(self, _state) -> None:
+        if self._source and self._source.error() != QtAudio.Error.NoError:
+            self.kill()
+
+    def read(self, size: int) -> bytes:
+        return self.buffer.read(size)
+
+    def kill(self) -> None:
+        self.buffer.close()
+        self.stop_requested.emit()
+
+    def wait(self) -> int:
+        # A closed buffer already unblocks stream readers. Waiting for a queued
+        # owner-thread stop here would deadlock Quit on that same thread.
+        return 0
+
+    @Slot()
+    def stop_source(self) -> None:
+        source, self._source = self._source, None
+        self._io = None
+        if source is not None:
+            source.stop()
+            source.deleteLater()
+
+
+class AudioService(QObject):
+    """Track the system default input and reopen active sources on a change."""
+
+    def __init__(self, *, devices=None, source_factory=None) -> None:
+        super().__init__()
+        self.devices = devices if devices is not None else QMediaDevices(self)
+        self.source_factory = source_factory or (
+            lambda device, format_: QAudioSource(device, format_, self)
+        )
+        self.device = self.devices.defaultAudioInput()
+        self.name = self.device.description() if not self.device.isNull() else ""
+        self._captures = []
+        self._closed = False
+        self.devices.audioInputsChanged.connect(self.refresh)
+        self._timer = QTimer(self)
+        self._timer.setInterval(2000)
+        self._timer.timeout.connect(self.refresh)
+        self._timer.start()
+
+    def open_capture(self) -> AudioCapture:
+        if self._closed:
+            raise OSError("Microphone capture is closed.")
+        self.refresh()
+        capture = AudioCapture(self)
+        self._captures.append(capture)
+        return capture
+
+    def refresh(self) -> None:
+        if self._closed:
+            return
+        device = self.devices.defaultAudioInput()
+        changed = device.id() != self.device.id()
+        self.device = device
+        self.name = device.description() if not device.isNull() else ""
+        live = []
+        for capture in self._captures:
+            if capture.buffer.closed:
+                capture.stop_source()
+                capture.deleteLater()
+                continue
+            live.append(capture)
+            if changed:
+                try:
+                    capture.change_device(device)
+                except OSError:
+                    capture.kill()
+        self._captures = live
+
+    def close(self) -> None:
+        self._closed = True
+        self._timer.stop()
+        for capture in self._captures:
+            capture.kill()
+        self._captures.clear()

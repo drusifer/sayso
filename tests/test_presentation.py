@@ -1,0 +1,127 @@
+"""Plain presentation actions need no toolkit or desktop services."""
+
+# ruff: noqa: S101
+from dataclasses import FrozenInstanceError
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+from sayso.comparison import Result
+from sayso.presentation import AppPresentation
+from sayso.text_diff import ADDED
+
+
+def resources():
+    cleanup = SimpleNamespace(
+        enabled=True,
+        models=("A",),
+        model="A",
+        result="answer",
+        diff=((ADDED, "answer"),),
+        chosen="",
+        comparison=None,
+        mode="cleanup",
+        said="said",
+        old_text="old",
+        unsent="",
+        error=None,
+        settings_error=None,
+        processing=False,
+        status="",
+        transcript=SimpleNamespace(text="words", streamed=True),
+        command_heard=False,
+        presentation_key=1,
+        presentation_private=False,
+        can_choose=True,
+        set_enabled=MagicMock(),
+        set_model=MagicMock(),
+        choose=MagicMock(),
+    )
+    return SimpleNamespace(
+        cleanup=cleanup,
+        dictation=MagicMock(mic_on=False, last_error=None, connected=False, level=None),
+        talk_mode=MagicMock(hold=False),
+        audio=SimpleNamespace(name="Test mic"),
+        notifications=MagicMock(),
+        close=MagicMock(),
+    )
+
+
+def test_snapshot_is_frozen_and_refresh_does_not_invent_user_actions():
+    core = resources()
+    app = AppPresentation(core)
+    state = app.refresh()
+    assert state.microphone.title == "Mic off"
+    assert state.transcript == "words"
+    assert state.cleanup.view.said == "said"
+    with pytest.raises(FrozenInstanceError):
+        state.transcript = "changed"
+    core.cleanup.set_enabled.assert_not_called()
+    core.cleanup.set_model.assert_not_called()
+
+
+def test_copy_and_choice_resolve_current_core_text_and_refuse_stale_passage():
+    core = resources()
+    app = AppPresentation(core)
+    revision = app.state.revision
+    assert app.copy_result("", revision).text == "answer"
+    assert app.choose_result("", revision).text == "answer"
+    core.cleanup.choose.assert_called_once_with("", "answer")
+    core.cleanup.presentation_key = 2  # even identical words belong to a new passage
+    assert app.copy_result("", revision) is None
+    assert app.choose_result("", revision) is None
+    assert app.copy_recovery("old", app.state.revision).text == "old"
+    assert app.copy_recovery("arbitrary", app.state.revision) is None
+
+
+def test_private_transition_and_close_revoke_text_actions_and_late_correction():
+    core = resources()
+    copied = []
+    app = AppPresentation(core, copied.append)
+    revision = app.state.revision
+    core.cleanup.presentation_private = True
+    assert app.copy_result("", revision) is None
+    assert app.state.transcript == ""
+    assert app.state.cleanup.diff == ()
+    core.cleanup.on_correction("private answer")
+    assert copied == []
+    app.close()
+    app.close()
+    app.toggle_mic()
+    core.cleanup.on_correction("late")
+    core.close.assert_called_once()
+    core.dictation.toggle.assert_not_called()
+    assert app.state.transcript == ""
+    assert copied == []
+
+
+def test_automatic_correction_is_a_host_intent_and_notice_errors_are_deduplicated():
+    core = resources()
+    copied = []
+    app = AppPresentation(core, copied.append)
+    core.cleanup.on_correction("  correction \n")
+    assert copied[0].text == "  correction \n"
+    core.notifications.reset_mock()
+    core.dictation.last_error = "unavailable"
+    app.refresh()
+    app.refresh()
+    core.notifications.notify.assert_called_once_with(
+        "unavailable", "problem", high=True
+    )
+
+
+def test_comparison_ids_resolve_only_current_results_and_core_guards_choices():
+    core = resources()
+    core.cleanup.comparison = SimpleNamespace(
+        enabled=True, results=(Result("Other", "", ((ADDED, "trusted answer"),)),)
+    )
+    app = AppPresentation(core)
+    revision = app.state.revision
+    assert app.copy_result("Other", revision).text == "trusted answer"
+    assert app.copy_result("missing", revision) is None
+    core.cleanup.can_choose = False  # fix/replacement eligibility belongs to core
+    assert app.choose_result("Other", revision) is None
+    core.cleanup.choose.assert_not_called()
+    core.cleanup.comparison.results = (Result("Other", "still working"),)
+    assert app.copy_result("Other", revision) is None

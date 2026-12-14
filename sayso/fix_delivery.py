@@ -8,8 +8,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from sayso.box_memory import Source
-from sayso.field_replace import FieldReplacer, Replacement
 from sayso.fix_match import Edit, Unparsed, find_replace, parse_request
+from sayso.replacement import Replacement
 
 NOT_REPLACED = "Not replaced. Delete the old text, then paste."
 NOT_READ = (
@@ -65,7 +65,7 @@ def deliver(
     source: Source,
     edit: Edit,
     private: bool,
-    replacer: FieldReplacer,
+    replacer,
     settle: Callable[[Outcome], None],
 ) -> None:
     """Settle a found edit: replace it in the box, or offer it to paste."""
@@ -88,3 +88,18 @@ def deliver(
         settle(outcome)
 
     replacer.replace_box(token, source, edit, replaced)
+
+
+def prepare(session, memory, entry, replacer, is_private, settle) -> None:
+    """Settle a fix once when dictation ends, without asking a model."""
+    landed = getattr(session.token, "landed", "")
+    source = memory.source(landed or session.text, landed)
+    session.source = source
+    decision = decide(session.input_text, source)
+    if isinstance(decision, Edit):
+        deliver(entry, session.token, source, decision, is_private(), replacer, settle)
+        return
+    if session.input_text and not source.text:
+        memory.remember(session.text)
+    entry.invalidate_passage(session.token)
+    settle(decision)

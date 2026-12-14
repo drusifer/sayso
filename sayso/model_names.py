@@ -7,8 +7,11 @@ change applies to the next one.
 import re
 
 from sayso.env_file import read_value, write_values
+from sayso.system.paths import config_file
 
-MODELS_FILE = "~/.config/sayso/models.env"
+__all__ = ["check", "current", "save"]  # public file API for Qt settings (Phase 5)
+
+MODELS_FILE = config_file("models.env")
 # provider: (name in the file, built-in model)
 DEFAULTS = {
     "Gemini": ("GEMINI_MODEL", "gemini-4-hydrogen-low"),  # ends in the thinking level

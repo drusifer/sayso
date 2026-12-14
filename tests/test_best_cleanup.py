@@ -246,8 +246,8 @@ class TestComparisonBoxes(Case):
         a, b = comparison.results
         self.assertEqual((a.name, b.name, self.jobs), ("A", "B", []))
         self.assertIn("Jev 10%", a.summary)
-        self.assertIn("\N{WHITE MEDIUM STAR} Jev 90%", b.summary)
-        self.assertNotIn("\N{WHITE MEDIUM STAR}", a.summary)
+        self.assertIn("\N{BLACK STAR} Jev 90%", b.summary)
+        self.assertNotIn("\N{BLACK STAR}", a.summary)
         self.assertNotIn("picked", b.summary)
         self.assertEqual((a.picked, b.picked), (False, True))
         self.a.clean.assert_called_once()
@@ -270,7 +270,7 @@ class TestComparisonBoxes(Case):
         self.assertEqual(b.diff, ((SAME, "Two."),))
         self.assertNotIn("No changes", a.summary)
         self.assertIn("Jev 10%", a.summary)
-        self.assertIn("\N{WHITE MEDIUM STAR} Jev 90%", b.summary)
+        self.assertIn("\N{BLACK STAR} Jev 90%", b.summary)
         self.assertEqual((a.picked, b.picked), (False, True))
         self.a.clean.assert_called_once_with("One.", "", mode=PROMPT)
         self.b.clean.assert_called_once_with("One.", "", mode=PROMPT)
@@ -374,6 +374,7 @@ class TestCleanupModeWithBest(Case):
     def mode(self):
         self.judge.pick.return_value = (0, [0.7, 0.3])
         entry = MagicMock()
+        entry.commit_passage.return_value = True
         entry.begin_passage.return_value = MagicMock(
             sensitive=False, abandoned=False, context=""
         )

@@ -9,7 +9,7 @@ import gi
 gi.require_version("IBus", "1.0")
 from gi.repository import IBus
 
-from sayso.ibus_engine import IBusTextEntry, SaySoEngine
+from sayso.linux.ibus_engine import IBusTextEntry, SaySoEngine
 
 RELEASED = 1 << 30
 CONTROL = int(IBus.ModifierType.CONTROL_MASK)

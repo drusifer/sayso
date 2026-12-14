@@ -1,6 +1,11 @@
 """Tests use the built-in rules, never the owner's edited copy."""
 
+import os
+
 import pytest
+
+# Qt tests never open a window on the desktop, whatever the shell has set.
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 
 @pytest.fixture(autouse=True)
@@ -20,7 +25,9 @@ def no_owner_models(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def no_owner_config_copy(monkeypatch, tmp_path):
     """Starting the app in a test never copies the owner's old settings."""
-    monkeypatch.setattr("sayso.former_name.config_roots", lambda: [tmp_path / "cfg"])
+    monkeypatch.setattr(
+        "sayso.linux.former_name.config_roots", lambda: [tmp_path / "cfg"]
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -33,3 +40,17 @@ def no_owner_names(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def no_owner_rules(monkeypatch, tmp_path):
     monkeypatch.setattr("sayso.rules_file.RULES_FILE", str(tmp_path / "rules.txt"))
+
+
+@pytest.fixture
+def settings_files(tmp_path, monkeypatch):
+    """Readable names for whole-form Qt/core settings tests, all in one sandbox."""
+    for target, filename in (
+        ("sayso.server_config.CONFIG_FILE", "stt.env"),
+        ("sayso.server_config.LEGACY_FILE", "legacy.env"),
+        ("sayso.model_names.MODELS_FILE", "models.env"),
+        ("sayso.rules_file.RULES_FILE", "rules.txt"),
+        ("sayso.names.NAMES_FILE", "names.txt"),
+    ):
+        monkeypatch.setattr(target, str(tmp_path / filename))
+    return tmp_path

@@ -26,9 +26,31 @@ server.
 sayso
 ```
 
-`sayso` takes no options. It enters words through an IBus input method that it switches
+The production app uses Qt Quick with Material Dense controls and follows the system's
+light/dark choice. It enters words through an IBus input method that it switches
 on while you dictate and switches off afterwards. There is nothing to add in Settings.
 Run `sayso setup` once after installing; see [Keyboard shortcut](#keyboard-shortcut).
+
+Commands use the same single instance:
+
+| Command | Action |
+|---|---|
+| `sayso` or `sayso show` | Show the window; start it if needed |
+| `sayso toggle` | Toggle dictation; start in the background if needed |
+| `sayso hold-to-talk` | Toggle the remembered hold-to-talk choice |
+| `sayso --background` | Start without a window |
+| `sayso quit` | Quit a running Qt instance; do not start one |
+| `sayso --help` | Show command help |
+
+Command success means the app accepted the request, not that the server is receiving
+audio. Check the mic state or wait for the ready sound. Invalid commands and startup
+or response failures return a nonzero exit status. The old `gapplication action`
+commands are no longer supported.
+
+The Qt source has automated core/offscreen verification. Real desktop hotkeys,
+typing/focus, clipboard, audio/device changes, theme/scaling/screen reader, and actual
+upgrade/login checks remain pending; these instructions describe intended behavior,
+not a claim that every desktop case has been tried.
 
 ## Using it
 
@@ -155,7 +177,7 @@ the desktop's own sounds:
 | Volume change (`audio-volume-change`) | Cleanup improved the text. If nothing changed, the underline just disappears, silently. After a [`fix`](#replacing-in-the-box): the change was sent, check it |
 | Attention (`window-attention`) | Something failed: mic did not open, connection failed or dropped (once per outage), released before ready, final words not confirmed, cleanup not applied, or a `fix` correction waiting for you to paste |
 
-The app bundles no sounds; if a system file or `paplay` is missing, it stays silent. A
+The app bundles no sounds; if a system file or Qt playback backend is unavailable, it stays silent. A
 cue that fails to play, say while a headset changes modes, does not stop later ones.
 Playback is asynchronous and uses the normal output volume; unavailable audio playback
 does not interrupt dictation. Reconnection can produce a new open/close pair for the
@@ -196,7 +218,7 @@ and use manual-copy recovery for the cleaned result. Support is not promised for
 every editor, terminal or Electron application. Password/private input contexts
 reported by IBus skip cleanup.
 
-Native user navigation and focus changes were verified in GTK. An application
+The Qt app's real desktop navigation/focus checks remain pending. An application
 that moves its cursor programmatically may move its native composition instead
 of cancelling it; SaySo cannot promise every such move cancels cleanup.
 It still never deletes existing document text.
@@ -472,7 +494,7 @@ Jev follow the same ranked list, in `sayso/rubric.py`:
 4. Fix grammar, capitalization and punctuation, with no other rewriting.
 
 The list ends with paired GOOD and BAD examples. To change a behavior, add or edit a
-pair there, then run `make run` from a source checkout, which reinstalls and restarts SaySo.
+pair there, quit the current instance, then run `make run` from a source checkout.
 Without a checkout, change the rules in [Settings](#settings).
 
 #### Names and terms
@@ -564,10 +586,13 @@ any provider is outside SaySo's control.
 
 ### Refreshing the app and quitting
 
-From a source checkout, `make run` gracefully stops the current background instance, waits for it to exit,
-installs current source and opens a fresh window. This also restores and rebinds
-the hold-to-talk shortcut in the right order. If the old instance cannot stop,
-the command fails before reinstalling instead of showing a stale window.
+From a source checkout, `make run` runs the production Qt Quick app. It
+does not install files, run desktop setup or stop an existing app. Quit the running
+instance first when checking changed source; a second Qt launch shows the current
+instance. Use `sayso quit` for a running Qt app. An older installed app must be quit
+through its own Quit control. `make install` is the separate explicit install action.
+Source runs do not create or remove the installed app's login entry; installed runs
+manage that entry when the hold-to-talk choice changes.
 
 **Quit** and the title-bar **X** do the same thing: close the window, stop microphone
 capture and the model processes, release the shortcut and exit. Minimize the window to
@@ -576,21 +601,34 @@ in hold mode the key goes back to its toggle behavior until the app is running.
 
 ## Keyboard shortcut
 
-`sayso setup` installs the desktop entry, icon and D-Bus service (which lets the shortcut
-start SaySo) for the installed command, and binds **Super+Z**. It prints each file it
+`sayso setup` installs the desktop entry and icon for the installed command, removes
+the obsolete D-Bus activation service, and binds **Super+Z**. It prints each file it
 writes. Any other custom shortcut on Super+Z is removed; its name and command are printed
 first. Run it again if the `sayso` command moves. `make install` runs it for you, and
 `make install-shortcut` only binds the key. The shortcut runs:
 
 ```bash
-gapplication action io.github.drusifer.SaySo toggle
+sayso toggle
 ```
 
 In hold-to-talk mode SaySo takes the key from this shortcut and binds it through the
 desktop's GlobalShortcuts portal, which reports the release (with the exception described
 under [Hold to talk](#hold-to-talk)). It gives the key back on Quit.
 
-## Upgrading from Nerd-Dock
+## Upgrading the installed app
+
+Quit the running app before upgrading. From a checkout, explicitly run `make install`
+to install source and run desktop setup, or install the desired package with pipx and
+run `sayso setup`. Setup is safe to repeat; it refuses a conflicting running owner
+rather than stopping it. It rewrites desktop/shortcut/autostart commands and removes
+the old SaySo D-Bus service. Hold-to-talk login startup uses `sayso --background`.
+
+Settings remain in `~/.config/sayso` with the existing formats and file modes. The Qt
+runtime adds roughly 400 MB. The repository maintains no GTK fallback shell. Actual
+upgrade and login behavior still require desktop acceptance; no installed switch is
+implied by source tests or by `make run`.
+
+### From Nerd-Dock
 
 SaySo is the new name of Nerd-Dock. Quit Nerd-Dock, install SaySo, then:
 

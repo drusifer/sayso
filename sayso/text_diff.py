@@ -2,6 +2,8 @@
 
 import difflib
 
+__all__ = ["Segments", "changes", "cleaned_text"]
+
 SAME, REMOVED, ADDED = " ", "-", "+"
 
 Segments = tuple[tuple[str, str], ...]

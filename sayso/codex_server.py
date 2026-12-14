@@ -7,7 +7,6 @@ import contextlib
 import json
 import os
 import shutil
-import signal
 import subprocess  # nosec B404
 import tempfile
 import threading
@@ -15,7 +14,7 @@ import time
 from pathlib import Path
 
 from sayso import model_names
-from sayso.acp_transport import AcpConnection, AcpError
+from sayso.acp_transport import AcpConnection, AcpError, close_connection
 from sayso.cleanup import (
     MAX_INPUT_CHARS,
     CleanupError,
@@ -23,6 +22,7 @@ from sayso.cleanup import (
     request_text,
     validated_text,
 )
+from sayso.system.procio import terminate
 from sayso.voice_command import CLEANUP, Mode, validate_mode
 
 EFFORT = "low"
@@ -238,12 +238,7 @@ class CodexCleaner:
     def _reset(self) -> None:
         with self._lock:
             process, self._process = self._process, None
-        if process is not None:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(process.pid, signal.SIGKILL)
-            process.wait()
-            if self._connection is not None:
-                self._connection.close()
+        close_connection(process, self._connection)
         self._connection = None
         self._threads = 0
         if self._directory is not None:
@@ -256,5 +251,4 @@ class CodexCleaner:
         with self._lock:
             self._cancelled = True
             if self._process is not None:
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(self._process.pid, signal.SIGKILL)
+                terminate(self._process)

@@ -1,4 +1,4 @@
-# Nerd-Dock — SDLC
+# SaySo — SDLC
 
 How this project is built, tested, changed and released — the source of truth for change
 management across the whole project. **Owned by Tank**; to change anything here,
@@ -8,16 +8,54 @@ ask `@Tank *devops sdlc <what and why>` — the mechanism and this document chan
 
 | | Python (app) | GJS / JavaScript (Shell extension — planned, not yet built) |
 |---|---|---|
-| Runtime version | OS interpreter (`python3`, `requires-python >=3.10` in `pyproject.toml`); not pinned in mise (see section 9) | Planned: GJS bundled with `gnome-shell` 51 (not yet built; no `extension/` directory exists in this repository) |
+| Runtime version | OS interpreter (`python3`, `requires-python >=3.11` in `pyproject.toml`); not pinned in mise (see section 9) | Planned: GJS bundled with `gnome-shell` 51 (not yet built; no `extension/` directory exists in this repository) |
 | Manifest | `pyproject.toml` | Planned: `extension/nerd-dock@drusifer.github.io/metadata.json` (absent — not yet created) |
-| Lockfile | None — runtime dependencies and dev tools use lower bounds; the app is installed via pipx on user machines | None — no third-party JavaScript dependencies planned |
+| Lockfile | None — runtime dependencies and dev tools use lower bounds, with upper caps only where section 4 says; the app is installed via pipx on user machines | None — no third-party JavaScript dependencies planned |
 | Package manager | `pip` in a venv created with `--system-site-packages` | Planned: none; install via `gnome-extensions` once built |
 | Local environment | `venv/` (gitignored) | Planned: `~/.local/share/gnome-shell/extensions/` (not yet installed) |
 
 Other required tools: `task` 3 and `gitleaks` 8 — pinned in `mise.toml`, installed by `mise install`.
-OS packages (not installable by mise): `python3-gobject gtk4 libadwaita ibus-libs pulseaudio-utils
-git curl pipx` — installed by `make install-system-deps`.
+OS packages (not installable by mise): `python3-gobject ibus-libs git curl pipx` —
+installed by `make install-system-deps`.
 `make` itself must already be present (`sudo dnf install make`).
+
+### Windows (second platform, being built)
+
+Development, tests and releases stay on Fedora. Windows has no `make`, mise or Task: it is
+only an install target, with Python 3.13 recommended (`requires-python >=3.11`) and pipx.
+The Windows trial lives outside the app in `spikes/windows_trial/`; reusable native
+APIs stay in `sayso/win/`. Windows app work is parked until
+the owner's Windows PC. `comtypes` is installed only on Windows, and the Cleanup packages (`openai`,
+`typesafe-sdk`) are left out there. Install steps are in section 2; what no gate covers is
+in section 9.
+
+### Shared desktop app (Sprint 6 parity)
+
+The source entry is the one production Qt Quick Controls Material app. The owner's
+2026-12-12 instruction replaces Qt Widgets directly and removes the visual spike;
+there is no parallel demo, fake preview or maintained Widgets shell. Python retains
+the accepted presentation/core/services boundary; QML renders stock Material controls.
+The owner's 2026-12-10 correction removes
+GTK support, compatibility bridges and maintained fallback; source cleanup does not
+wait for adoption. Existing installed binaries are outside repository support and source
+ordinary application startup never shuts them down implicitly. The explicitly requested
+development `run` target gracefully releases known SaySo owners before launching source.
+The manifest
+declares `PySide6-Essentials` and `PySide6-Addons` (`>=6.8,<7`), `desktop-notifier`
+(`>=6,<7`) and `platformdirs` (`>=4,<5`) as shared runtime dependencies. Addons supplies
+QtMultimedia for microphone capture and sounds; `sounddevice` is removed. The existing
+Linux `gi`/IBus bindings stay for native text entry and hotkeys; GTK/Adw are not required.
+Pulse command tools are not required; the neutral Qt services replace their discovery
+and playback calls in slice Q. The build change is accepted with that source cutover.
+Qt adds roughly 400 MB to the installed environment. These dependencies do not start
+devices or services during setup. Production rendering uses Quick Material while shared
+core/services remain; source and native checks are tracked in
+`task.md`, not supplied by a second shell or visual demo.
+
+**Mechanism approved by Tank under the owner's 2026-12-10 delegation (section 6):**
+the source-only `run` target and this SDLC update. The dependency
+changes follow the existing section 4 process. Approval covers implementation and safe
+automated verification; actual launch/install/device checks remain owner actions.
 
 ### Optional cleanup runtime
 
@@ -30,8 +68,8 @@ no sign-in or key.
 | Codex (default) | installed, signed-in `codex` CLI |
 | Claude | installed, signed-in `claude` CLI |
 | Gemini | installed, signed-in Antigravity CLI (`agy`) |
-| Inkling | `TINKER_API_KEY`, in the environment or `~/.config/nerd-dock/tinker.env` |
-| Best (Jev) | the checked models above, plus `TYPESAFE_API_KEY`, in the environment or `~/.config/nerd-dock/typesafe.env` |
+| Inkling | `TINKER_API_KEY`, in the environment or `~/.config/sayso/tinker.env` |
+| Best (Jev) | the checked models above, plus `TYPESAFE_API_KEY`, in the environment or `~/.config/sayso/typesafe.env` |
 | First | the checked models above |
 
 The `openai` client (Inkling, via Tinker) and `typesafe-sdk` (Jev) are ordinary runtime
@@ -45,19 +83,21 @@ server protocol and fresh session/model configuration controls. A newer binary m
 checked against the adapter's real-binary contract before claiming compatibility.
 One background `agy acp` process is prepared with an empty session; each passage gets a
 fresh session, and after 32 sessions the server is replaced. Its CLI state lives in an
-owned mode-0700 temporary `~/.gemini/nerd-dock-cleanup-*` namespace, removed best effort
+owned mode-0700 temporary `~/.gemini/sayso-cleanup-*` namespace, removed best effort
 on retirement and Quit; a crash or failed removal can leave it behind. Other CLI history,
 settings and credentials are untouched.
 
-Click playback uses optional `paplay` (from pulseaudio-utils) and GNOME's installed
-sounds; missing or broken playback leaves dictation functional.
+Capture and sound playback use QtMultimedia. GNOME's installed sound files can be used
+as optional cue data; missing files/player leave dictation functional. No `paplay`,
+`parec`, `arecord` or `pactl` command dependency is supported by the Qt runtime.
 
 Tests use fakes for every provider. The one real-model probe is opt-in
 (`NERD_DOCK_LIVE_AGY=1`) and skipped by default.
 
-Source acceptance uses isolated synthetic GTK/IBus fields and the existing test
-target. It does not require reinstalling/restarting the owner's running app;
-`run` and `install` still perform installation and remain release actions.
+Source acceptance uses offscreen Qt and synthetic native IBus/core contracts through
+the existing test target. No GTK widgets, compatibility shell tests or GTK display setup
+belong to current acceptance. Retained behavior mapping distinguishes built Qt contracts
+from pending native owner checks. Source acceptance requires no running-app restart or installation.
 
 ## 2. Setup
 
@@ -73,10 +113,53 @@ make test
 `install-tools` runs the official installer from <https://mise.run> if `mise` is missing.
 Tests run without a display; running the app needs a desktop session.
 
+`make setup` installs the shared desktop dependencies listed in section 1 into the
+project venv. Linux package installs also pull them. No app installation or desktop
+setup occurs in `make setup`.
+
+### Linux Qt delivery and upgrade
+
+`bobp make install` is an explicit installed-app action: it installs the package with
+pipx and calls the installed `sayso setup`. Desktop setup installs the Qt desktop entry
+and icon, binds Super+Z to the fixed Qt command, and updates hold-mode login startup.
+It removes obsolete SaySo/Nerd-Dock activation files during this requested upgrade;
+the Qt package does not install a GApplication D-Bus activation service or invoke
+`gapplication`/`gdbus` to control an old shell. No GTK rollback shell is supported.
+
+Setup checks for a conflicting running app using a bounded read-only ownership query.
+If one exists it refuses and asks the owner to quit it; no implicit activation, shutdown
+or process kill is part of ordinary application startup or upgrade. The development
+`run` target has its own explicitly requested graceful-release step (section 3).
+Repeating setup preserves config
+formats and deliberate hold preference. Source-only `run` never invokes this
+desktop installation. Actual upgrade/login/native acceptance remains owner check O6.
+Fake upgrade/config preservation and package-content evidence is recorded with Phase 6;
+these source checks do not claim an installed upgrade has run.
+
+### Windows install (without make)
+
+Planned, from `docs/sprints/ARCH_SPRINT6.md` section 7. **Never run on Windows**, and
+`sayso` does not yet run there: `sayso/win/` contains reusable text-entry/key APIs only;
+the unshipped trial and its guide are in `spikes/windows_trial/`.
+
+```sh
+winget install -e --id Python.Python.3.13 --scope user
+py -m pip install --user pipx
+py -m pipx ensurepath          # then open a new terminal
+py -m pipx install C:\path\to\sayso
+sayso setup                    # adds the Start menu entry (not built yet)
+```
+
+Remove: delete the Start menu entry, `pipx uninstall sayso`, delete `%LOCALAPPDATA%\sayso`.
+
 ## 3. Make targets
 
 The Makefile is a forwarding shim to `Taskfile.yml`; agents run `bobp make <target>`.
 `ARGS="..."` is passed through to `test` (for example `make test ARGS="-k stream"`).
+Named files select only those files: `bobp make test ARGS='-q tests/test_controller.py'`.
+The test task relies on pytest's `testpaths = ["tests"]` for default discovery, rather
+than unconditionally adding `tests/` beside explicit file arguments. For routing checks,
+use `ARGS='--collect-only -q --no-cov tests/test_controller.py'` without executing tests.
 
 | Target | Runs | Notes |
 |---|---|---|
@@ -84,35 +167,60 @@ The Makefile is a forwarding shim to `Taskfile.yml`; agents run `bobp make <targ
 | `install-tools` | installs mise if missing, then `mise trust` / `install` / `reshim` | Makefile; user-level, no sudo |
 | `install-system-deps` | `sudo dnf install ...` | In the Makefile, not Task: must work before `task` exists. Only target using sudo |
 | `setup` | venv + `pip install -e .[dev]` | checksum-cached on `pyproject.toml` |
-| `install` | `pipx install . --system-site-packages --force`, plus hooks, desktop file, icon and D-Bus service | fails fast if `gi` / GTK 4 / libadwaita / IBus are missing |
-| `install-shortcut` | binds Super+Z to the `toggle` action | called by `install` |
+| `install` | `pipx install . --system-site-packages --force`, plus hooks and installed `sayso setup` | requires Linux `gi`/IBus; explicit installed-app action; setup refuses a running conflicting app |
+| `install-shortcut` | binds Super+Z to the Qt `sayso toggle` command | explicit shortcut action; desktop setup in `install` also binds it |
 | `install-hooks` | sets `core.hooksPath` to `.githooks` | gitleaks pre-commit |
-| `run` | `setup`, stop existing app owner, `install`, then `python -m nerd_dock.main` | ordered restart; the app takes no options |
-| `test` | pytest with coverage | `ARGS` passes through |
+| `run` | `setup`, `python -m sayso.linux.dev_run`, then `python -m sayso.main` | production app only; bounded graceful release of known SaySo owners before source launch; no activation, force kill, install or desktop setup |
+| `test` | pytest with coverage | `ARGS` passes through; Qt always offscreen (`tests/conftest.py`); core/native tests use synthetic contracts |
 | `lint` | ruff, radon, vulture, bandit, pylint duplicate-code | all must pass |
 | `format` | ruff format + fix | |
 | `security-scan` | gitleaks git-aware scan | |
+| `package` | `pip wheel --no-deps --wheel-dir build/package .` | inspection wheel only; pip isolates the declared setuptools build dependency, never installs the app/runtime dependencies; run in a fresh scratch copy for clean package proof |
 | `clean` / `distclean` | remove caches and builds / also `venv/` | |
 | `help` | lists tasks | |
 
 Standard targets deliberately absent: `build` — the package is installed with pipx from source and
-no artifact is published.
+the inspection-only `package` target supplies wheel-content proof; release artifact building
+remains in the existing PyPI release workflow.
 
-`run` must stop the existing D-Bus owner before installation. GApplication is a
-single-instance application: installing new files and starting a second process
-otherwise presents the old running window, including its old controls. After
-`setup`, `nerd_dock.restart` asks only an already-running owner to quit without
-activating an absent app, then waits up to five seconds for its bus name to be
-released. Failure aborts `run` before installation; it never kills a process.
-Only after release does `run` install current source and start the new window.
-Stopping first also lets hold-to-talk restore its shortcut before `install`
-rebinds it. Keep `install` in sequential commands rather than a parallel dependency.
+`run` prepares the venv, then asks current Qt or a known installed
+SaySo owner to quit gracefully, wait for release, and launch checkout Qt only on success.
+This dev-run-only helper does not activate an absent app, force-kill a process, install
+the checkout or rewrite desktop files/shortcuts/autostart. A bounded refusal or timeout
+aborts before Qt launch. Ordinary application startup and `sayso setup` remain conservative.
+The owner explicitly requested this development restart behavior after a hidden installed
+`--gapplication-service` process blocked `make run` on 2026-12-11. Actual `run` is a live
+desktop action; automated checks use fakes/offscreen Qt. Explicit install/setup is separate.
+
+Vulture also reads the single parked caller `spikes/windows_trial/trial.py` so it can
+recognize usage of the retained Windows native API. This is static analysis input only;
+the probe is excluded from the app package and is never imported by production code.
+Its existing decorator option recognizes the exact `@Slot`/`@Property` Qt public
+boundary, whose callers are QML/C++. Any remaining snapshot-field/native-override
+annotation names its actual caller locally; unused application members are removed.
+There is no generated whitelist, QML analysis tool or blanket method exclusion.
+Ruff's `external = ["V"]` preserves those precise Vulture annotations during formatting;
+it does not disable unused-code checks or add an ignore pattern.
+
+`material-preview` and the old `preview` alias are removed. `make run` is the production
+application launch; it uses the existing PySide6 Quick/Controls/Material dependencies.
+Production QML lives in `sayso/ui/qml/` and is shipped as `sayso.ui` package data
+(`qml/*.qml`), alongside Python adapters without a second implementation or demo build.
 
 ## 4. Dependencies
 
 - **Add:** edit `[project].dependencies` (runtime) or `[project.optional-dependencies].dev` in `pyproject.toml`, then `make setup`.
 - **Upgrade / remove:** edit the bound, run `make setup`; the venv is rebuilt by `make distclean && make setup` when in doubt.
 - **Dev-only tools:** `[project.optional-dependencies].dev`.
+- **Platform packages:** a Windows-only package takes the marker `sys_platform == 'win32'`; one
+  Windows does not use takes `sys_platform != 'win32'`. The Windows packages and `typesafe-sdk`
+  also carry an upper bound (SEC-007). A Windows package that tests on Linux need is listed
+  again under `dev` without the marker when needed. Qt is shared runtime now, so is
+  declared once in runtime dependencies, not duplicated in `dev`.
+- **Packages shipped:** `[tool.setuptools].packages` is an explicit list; a new subpackage
+  must be added to it or the install leaves it out.
+- **QML resources:** `[tool.setuptools.package-data]."sayso.ui"` includes `qml/*.qml`
+  for the production Main, Settings and DiffView components; no spike resources ship.
 - **Commit afterwards:** `pyproject.toml`.
 - **Who:** Neo adds and bumps dependencies. A new package manager, language, runtime pin or OS package is a mechanism change — Tank's.
 
@@ -133,7 +241,7 @@ Where another document, skill or habit disagrees with this one, this one wins �
 | Class | Examples | Proposed by | Approved by | Must pass | Recorded in |
 |---|---|---|---|---|---|
 | Routine | feature, fix, refactor, docs, dependency per section 4 | anyone / Cypher story | Morpheus review | section 5 gates | `agents/CHAT.md`, commit |
-| Mechanism | toolchain, `Taskfile.yml`, `Makefile`, gates, this document | anyone, via `@Tank *devops sdlc` | Tank + user | from-clean rebuild + section 5 | this file, `agents/CHAT.md` |
+| Mechanism | toolchain, `Taskfile.yml`, `Makefile`, gates, this document | anyone, via `@Tank *devops sdlc` | Tank for routine build changes under delegated authority; Tank + user for material scope/toolchain/release commitments | from-clean rebuild + section 5 | this file, `agents/CHAT.md` |
 | Release / deploy | version bump and source tag, new pipx install (section 7) | user | user | section 5 | release notes, commit, tag |
 | Emergency | hotfix outside a sprint | user | user, may be after the fact | `make test` at minimum | `agents/CHAT.md`, reviewed at next sprint close |
 
@@ -149,7 +257,13 @@ Where another document, skill or habit disagrees with this one, this one wins �
 
 ### Rules
 
-- Never commit secrets, `venv/`, `.task/` or API keys (`~/.config/pi-patch/stt.env` and the cleanup key files in section 1 stay outside the repo).
+- **Standing build delegation (2026-12-10):** the owner instructed "don't stop to ask
+  about trivial changes. tank can revew". Tank reviews and approves routine build and
+  SDLC changes within the authorized scope without another owner prompt. This includes
+  Sprint 6's shared dependencies and source-launch targets. Live launches, installed-app
+  changes, releases, commits and pushes retain their explicit owner gates. GTK removal
+  from source is explicitly authorized and does not await a switch/adoption decision.
+- Never commit secrets, `venv/`, `.task/` or API keys (`~/.config/sayso/stt.env`, its legacy `~/.config/pi-patch/stt.env` source and cleanup keys in section 1 stay outside the repo).
 - **Rollback:** `git revert` the change; for the installed app, `make install` from the reverted tree.
 - **Changing this document:** only Tank edits it; every edit updates the Last verified line.
 
@@ -171,6 +285,11 @@ published (trusted publishing, no token). It runs no tests; `make release` does.
 
 ## 9. Known deviations
 
+- **Windows behaviour is not verified by any gate:** tests run on Linux with fakes in place
+  of Win32, UI Automation and the microphone, and there is no Windows CI. A passing gate says
+  nothing about whether it works on Windows; that is known only from the owner's try.
+- **Windows installs without `make`:** the steps in section 2 are run by hand, and nothing
+  locks what they resolve to.
 - **No pinned Python in mise and no uv:** the venv must see the OS `gi` bindings (`python3-gobject` is not on PyPI-buildable terms without GTK dev headers), so it uses the OS interpreter with `--system-site-packages`, and pip rather than uv.
 - **`sudo` in `install-system-deps`:** OS packages cannot come from mise. It is a user-run, pre-Task Makefile target.
 - **Unverified:** a clean `mise install` flow and a fresh OS bootstrap (`fedora-toolbox-45`
@@ -181,21 +300,12 @@ published (trusted publishing, no token). It runs no tests; `make release` does.
   neither of them installed. To check that `pyproject.toml` is complete, rebuild a copy of
   the tree with `PYTHONNOUSERSITE=1 make setup test lint`.
 - **Complexity is report-only:** `radon cc` in `lint` prints grades but never fails.
-  Only `FieldReplacer._refusal` is grade C.
-- **Locked-screen Wayland GTK test flake:** real-GTK widget tests in
-  `tests/test_cleanup_window.py` that wait on switch animation or frame-clock scroll
-  (`test_real_cleanup_action_persists_and_is_independent`,
-  `test_transcript_view_scrolls_to_top_on_replacement_and_bottom_on_append`) fail while
-  the GNOME screen saver/lock screen is active because Wayland pauses or throttles
-  frame callbacks. Run displayless (`env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR=<empty>`)
-  or with the desktop unlocked.
+- **Qt parity is incomplete:** source uses one Qt shell; cleanup/settings/compare/meter
+  acceptance remains pending where the parity coverage map says so. Offscreen tests do
+  not verify real microphone capture, native hotkeys, focus, clipboard or screen readers.
+  Retired GTK tests and their locked-screen workaround are historical evidence only.
 - **Python dependencies are neither locked nor audited**, and `security-scan` reads git
   history only (SEC-007, `agents/switch/findings/`).
-- **Historical GTK test gap:** the earlier 13 `tests/test_ui.py` failures belonged
-  to the retired tray implementation. Sprint 2's current suite passes in
-  `fedora-toolbox-45` with the desktop bindings available: 90 tests, including the
-  opt-in real Gemini call and real GTK window tests. This does not verify a fresh
-  OS-package installation on another machine.
 - **bobp distclean capture gap:** `distclean` removes `build/build.out` as intended
   along with the venv; the bobp wrapper then raises `FileNotFoundError` while
   tailing that deleted log. Verify the venv was removed and run `setup` separately.
@@ -208,10 +318,29 @@ Run by Tank at sprint close (`*devops sdlc-check`):
 1. `make distclean && make setup && make test && make lint` passes.
 2. Every third-party import is declared in `pyproject.toml`; nothing was installed by hand.
 3. Every target in section 3 exists in `Taskfile.yml` (or the Makefile for the bootstrap targets) and does what the table says.
-4. No doc or script tells people to bypass `make` or install outside `venv/`.
+4. No doc or script tells people to bypass `make` or install outside `venv/`, apart from
+   the Windows install steps (section 2), where there is no `make`.
 5. `mise.toml` pins `task` and `gitleaks`; `.task/` and `venv/` are gitignored.
 6. This sprint's changes followed section 6.
-7. `make run` starts and the window appears (needs a desktop session).
+7. Development-launch dry-run routes `run` sequentially through the bounded
+   graceful-release helper then `sayso.main`, with no install or force kill. Ordinary
+   startup still refuses conflicting owners. Real launch is checked only at owner request.
 
 ---
-*Last verified: 2026-12-09 by Tank. Sections 6 and 7 updated for the release steps: docs only, checked against the 0.6.0 commit, tag and `Taskfile.yml`; nothing rebuilt or run. Last full check (Sprint 5 re-close, uncommitted tree on 8570720): conforms. Clean copy, `PYTHONNOUSERSITE=1`: `distclean`, `setup`, `lint` passed; `test` on the unlocked desktop (real GTK) 589 passed, 1 skipped, 93% coverage; displayless 563 passed, 27 skipped, 83%; `security-scan` 256 commits, no leaks. Not run: `make run`, `make install`, a fresh OS bootstrap.*
+*Last verified: 2026-12-12 by Tank, direct production Quick Material transition:
+declared `sayso.ui` QML package data (`qml/*.qml`) confirmed with Neo; removed the
+material-preview target/preview alias and demo promises. One existing `run` target keeps
+the graceful-release helper then real app entry. No dependencies or build/demo targets
+added. Removed obsolete paintEvent ignore; Vulture uses built-in exact Qt decorators,
+with documented local annotations for genuine QML/native-only references. Neo owns direct
+source migration/tests: full892 passed/1 skipped/17 subtests and final lint00:46:35.
+One final scratch `PYTHONNOUSERSITE=1 bobp make package` passed after source idle.
+Final hardened artifact `/tmp/sayso-material-final.2UB34P/build/package/sayso-0.7.0-py3-none-any.whl`
+is 135600 bytes/89 entries, SHA256
+`63321176ec351cfb0cbc6fb51aa2dd08b2f1e90d321ecf8e4ac77d39b0e9a134`.
+All78 Python modules and production Main/Settings/DiffView QML byte-match final source;
+source/manifest snapshot unchanged. No retired Widgets/custom mic helper/QSS, fake preview,
+spikes/tests, Windows trial, obsolete service or QtWidgets imports are packaged. Desktop+SVG
+assets retained. Setuptools emitted its namespace-directory warning for QML resources;
+the explicitly declared data files are present and verified byte-for-byte.
+No live install/setup/run or configuration/input action by Tank.*

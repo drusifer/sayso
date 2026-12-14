@@ -624,3 +624,114 @@ apps do not coexist.
 
 **Consequences.** Earlier records, including the ADRs above, keep the old name. GNOME may
 ask again to approve the hold-to-talk shortcut, since the application ID is new.
+
+## ADR-0018: Windows is a package on the shared core, not a platform layer
+
+*   **Status**: Superseded by ADR-0021 (2026-12-10, before any of it shipped)
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-10
+*   **Related**: `docs/sprints/ARCH_SPRINT6.md`
+
+Context: SaySo is GTK and IBus end to end at the edges, while the stream and mic switch are already free of both. Decision: Windows lives in `sayso/win/` and supplies the arguments `Dictation` and `StreamingSTT` accept; the only core changes are an optional capture opener and a way to load settings without the Linux legacy key file. Linux keeps its own window and input method. Alternatives: abstract interfaces with Linux and Windows implementations (rewrites working Linux code for no user gain); Qt on both (changes Linux, and Qt gives no input method); a separate project (duplicates the stream protocol). Consequences: some window strings and the hold-choice handling exist twice. macOS can supply the same arguments later. Verification: guard tests on imports; existing tests unchanged.
+
+## ADR-0019: Windows key and typing use Win32 through `ctypes`, not `pynput`
+
+*   **Status**: Proposed
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-10
+*   **Related**: `docs/sprints/ARCH_SPRINT6.md`
+
+Context: the owner prefers platform-neutral packages where they do the job. Here the job includes saying when a key is taken (19.5, 21.5), not listening to other keys (19.4), never turning a newline into Enter (20.3) and noticing administrator windows (20.9). `pynput` uses a low-level keyboard hook, which sees every keystroke, cannot report a taken key, can be removed by Windows if slow, and types control characters as keys; the administrator and password checks would need Win32 code anyway. Decision: `RegisterHotKey`, `GetAsyncKeyState`, `SendInput`. Neutral packages are used for the window (`PySide6`) and capture (`sounddevice`). Consequences: about one small module of Win32 code that cannot be run here; macOS will need its own. Revisit if the trial shows release is not noticed or the key leaks into apps.
+
+**Amendment, 2026-12-10** (re-checked because the owner repeatedly prefers neutral packages): still a departure. In `pynput` 1.8.2's source, `Controller` types characters the layout reaches unshifted as virtual key presses (`VkKeyScan`), not Unicode, so a physically held hold-to-talk key would turn them into shortcuts and Caps Lock can change case; its listener sees every keystroke and cannot report a taken key. It does not work on Wayland, so it would not serve Linux either. Capture is now `QtMultimedia`, not `sounddevice` (ADR-0022). Read from source, not run. Also revisit for macOS.
+
+## ADR-0020: On Windows, type even what cannot be kept, never type late, and keep only on a positive answer
+
+*   **Status**: Proposed
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-10
+*   **Related**: `docs/sprints/ARCH_SPRINT6.md`; SEC-014, SEC-015
+
+Context: there is no input method to ask about the field or to bind text to it. Password detection is a UI Automation query that can fail or return a default, and words can arrive seconds after the person has stopped and moved on. Decision: a typed word is kept only on `NOT_PASSWORD` before and after typing, from the same element in the same window, where `NOT_PASSWORD` needs a supplied (not default) false from a focused element that is not a bare window or pane; every other answer is `UNKNOWN`. A word never typed is kept unless a probe in that dictation (for that word or earlier) had answered `PASSWORD`. A word is not typed after stop into a different window, after a lock, disconnect or suspend, more than 5 s after arriving, or into an elevated window. Alternatives: type nothing when unsure (dictation silently stops in apps with weak accessibility); bind a dictation to one window (breaks following focus and the Start button); keep no Output text on Windows (loses 20.8). Consequences: more apps show "not kept", a switch right after release leaves the last words only in Output text, and while the mic is on words still follow focus. Verification: fake automation, foreground and clock tests for each case; Switch Gate 5a; the owner's try.
+
+## ADR-0021: One PySide6 app on a shared core, with three per-OS ports
+
+*   **Status**: Proposed
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-10
+*   **Related**: `docs/sprints/ARCH_SPRINT6_PARITY.md`; supersedes ADR-0018
+
+Context: the owner wants Linux at full parity first, built as the end state that also runs on Windows, kept DRY. ADR-0018 would have left two window implementations and two word handlers. Decision: one core with no Qt, no `gi` and no OS calls; one PySide6 UI; per-OS code only behind text entry, hotkey and desktop-install ports; `CleanupMode` is the only word handler. The GTK UI stays as the owner's fallback until they switch, then is deleted. Alternatives: keep GTK on Linux (two screens for everything); port the UI and leave Linux calls in place (Windows work later repeats them); rewrite in a new tree (loses the tested core). Consequences: Qt and GLib share one loop on Linux; GTK 4 may not be imported in that process; a temporary GTK/Qt overlap with a ledger of removals; install grows by about 400 MB. Verification: parity inventory P1-P34, import guard tests, duplicates ledger empty.
+
+**Owner correction, 2026-12-10 21:31 — supersedes the fallback clauses above:**
+"please no work on GTK i don't want or need a fall back I already told you this" and
+"keep it DRY". Qt is the only application target. Route the source entry directly to Qt now,
+use one neutral runtime/controller, remove legacy GTK shell/actions/compatibility bridge and
+GTK-only tests, and map meaningful behavior coverage to core/Qt tests. Remove remaining
+superseded widgets as their behavior is represented in Qt/core, without maintaining or testing
+the old shell. No source deletion waits for adoption or installed-app switching. Source launch
+does not shut down or activate an installed old binary; existing installed software is outside
+repository support and changes only on an explicit install/upgrade request. No GTK fallback,
+rollback shell or compatibility path is maintained. Routine build cleanup remains Tank-approved.
+
+**Plan clarification, 2026-12-10:** Linux closeout does not wait for the Windows trial.
+If still unrun when Phase 7 removes migration duplicates, its disposable harness, test and guide
+move out of the shipped `sayso` package into `spikes/windows_trial/`, with no production imports
+and verified wheel exclusion. It is deleted after the Windows result and before production
+Windows talk-mode work. This preserves the future experiment without a second talk-mode
+implementation in the app; it does not waive runtime DRY acceptance.
+
+## ADR-0022: Neutral packages for audio, sounds, notifications, instance and paths
+
+*   **Status**: Proposed
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-10
+*   **Related**: `docs/sprints/ARCH_SPRINT6_PARITY.md` section 5.2
+
+Context: today these are Linux programs and Gio. Decision: `QtMultimedia` for capture, microphone name and sounds; `desktop-notifier` for notifications; `QLockFile` with `QLocalServer` and `sayso <verb>` for one instance and commands, replacing D-Bus actions and activation; `platformdirs` for paths. Alternatives: `sounddevice` (needs system PortAudio on Linux, poor device names, no `.oga`); `QSystemTrayIcon` messages (this desktop has no tray); keep `Gio.Application` on Linux (a second instance channel for Windows). Consequences: `PySide6-Addons` is needed; `gapplication action` commands stop working; the CLI verb costs about 75 ms more than `gapplication`. Verification: device name, format and sound loading checked on this machine; capture, playback and notification delivery are unverified and are Phase 2 checks. If `desktop-notifier` cannot meet P18, a freedesktop D-Bus adapter is used for Linux and recorded here.
+
+**Notification implementation decision, 2026-12-10:** desktop-notifier 6 has public clear/send
+but no public replacement primitive; its Linux backend sends `replaces_id=0`. Implement P18
+once in the shared notifier by serializing clear-old then send-new per logical kind. Preserve
+priority, explicit withdrawal, bounded queue/shutdown and stale-send suppression. At most one
+notice of a kind is visible; a brief transition gap/flicker is accepted, with no atomic replacement
+claim. This meets the stated newer-notice behavior without a second OS implementation. Test
+ordering/failure/concurrency with fake notifier services; no live notifications needed. The prior
+conditional Linux adapter is unnecessary for this missing atomic capability.
+
+## ADR-0023: Thin Python presentation for Qt Quick Material Dense
+
+* **Status**: Accepted refinement (2026-12-11: owner "good make it so"); neutral seam implemented and source gate passed 2026-12-12 after QA/security. New frontends remain outside this gate.
+* **Decider**: Morpheus. **Related**: [QML presentation design](architecture/QML_PRESENTATION.md).
+
+**Context/drivers:** Owner requests proper MVC-equivalent separation and reinforces KISS/DRY.
+Existing Python controller/settings/cleanup rules are reusable; current QWidget bindings are not
+QML bindings. The selected visual direction is stock Qt Quick Controls Material Dense.
+
+**Decision:** Three responsibilities: View, plain Python Presentation and existing Core. Plain
+`sayso.presentation.AppPresentation` owns one immutable published projection and explicit actions
+over existing controller/view helpers. Thin `ui.presentation.QtAppPresentation(QObject)` supplies
+Qt properties/NOTIFY/Slots/timers and executes explicit copy intents. Domain/session/jobs/privacy
+and validation remain in existing core/SettingsDraft, not duplicate per-host stores. Move ui/app
+orchestration once. Draft-backed settings/list-model adapters enter only when needed. Future
+QML/TUI/Tauri hosts share the plain API; no new frontend, IPC or generic MVC/effect framework.
+
+**Alternatives:** Direct core calls from QML save an adapter but leak rules/lifecycles; a general
+MVVM framework adds machinery without needed behavior. Keeping QWidget bindings prevents the
+chosen Quick presentation. Thin explicit adapters preserve existing core and targeted tests.
+
+**Consequences/verification:** Neutral seam is implemented; current Qt-backed services still need
+a Qt host. Owner's 2026-12-12 correction authorizes direct production Material migration: move
+existing Main.qml into the app, connect real runtime/presentation/settings/comparison, remove fake
+preview/spike/target and old Widgets. One production UI, no prototype gate or extra planning loop.
+Keep pure/presentation tests and replace meaningful UI interactions; safe test fixtures are not
+another product. Preserve main-thread sync, staged Save, literal text, private/stale rejection and
+QML packaging. Actual running checks establish UX; install/commit/push retain current authorization.
+
+**Implemented boundary, 2026-12-12:** frozen plain state/actions and core identity/private/choice
+queries are shared by current Widgets through one thin Qt adapter. Qt exposes read-only copied
+state as QVariantMap plus level/NOTIFY/slots, avoiding unnecessary per-field wrappers. No generic
+framework or new frontend was added. Future Settings/list-model adapters remain deferred until
+their actual QML screens. QA/core/real-QML synthetic tests and security/architecture gates passed;
+Material-preview status here is historical; the direct-production correction above supersedes
+the preview workflow. Visual/native acceptance is not established by the seam gate.

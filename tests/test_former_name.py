@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from sayso import desktop_setup, former_name, shortcut
+from sayso.linux import desktop_setup, former_name, shortcut
 from tests.test_shortcut import FakeSettings
 
 OLD_FILES = (
@@ -101,7 +101,9 @@ class TestRemoveOldInstall(TempDir):
         )
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            status = desktop_setup.run(share, str(exe), settings, MagicMock())
+            status = desktop_setup.run(
+                share, str(exe), settings, MagicMock(), config_home=self.root / "config"
+            )
         self.assertEqual(status, 0)
         self.assertEqual([p.exists() for p in old], [False] * 3)
         for part in (*map(str, old), "pipx uninstall nerd-dock", "Nerd-Dock shortcut"):
@@ -118,6 +120,10 @@ class TestRemoveOldInstall(TempDir):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             desktop_setup.run(
-                self.root / "share", str(exe), FakeSettings(), MagicMock()
+                self.root / "share",
+                str(exe),
+                FakeSettings(),
+                MagicMock(),
+                config_home=self.root / "config",
             )
         self.assertNotIn("nerd-dock", out.getvalue().replace(str(self.root), ""))

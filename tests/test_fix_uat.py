@@ -15,11 +15,11 @@ import pytest
 gi.require_version("IBus", "1.0")
 from gi.repository import IBus
 
-from sayso import field_replace
 from sayso.cleanup_mode import CleanupMode
 from sayso.dictation import Dictation
 from sayso.fix_delivery import NO_MATCH, NO_REQUEST
-from sayso.ibus_engine import IBusTextEntry, SaySoEngine
+from sayso.linux import field_replace
+from sayso.linux.ibus_engine import IBusTextEntry, SaySoEngine
 from sayso.stt_stream import STATE_RECORDING, STATE_STOPPED
 from sayso.voice_command import CLEANUP, PROMPT
 
@@ -81,6 +81,7 @@ class Desk:
             tmp_path / "cleanup-mode",
             self.jobs.append,
             memory=self.entry.memory,
+            replacer=field_replace.FieldReplacer(self.entry, self.entry.memory),
         )
         self.control.set_enabled(True)
         self.clipboard: list[str] = []
@@ -270,7 +271,7 @@ def test_the_matching_modules_import_nothing_that_could_reach_a_model():
 
     source = pathlib.Path(__file__).resolve().parent.parent / "sayso"
     plain = {"re", "dataclasses", "difflib", "enum", "collections.abc"}
-    ours = {"sayso.box_memory", "sayso.field_replace", "sayso.fix_match"}
+    ours = {"sayso.box_memory", "sayso.replacement", "sayso.fix_match"}
     for name in ("fix_match", "fix_delivery"):
         imported = set()
         for node in ast.walk(ast.parse((source / f"{name}.py").read_text())):

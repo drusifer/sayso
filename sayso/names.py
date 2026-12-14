@@ -8,11 +8,14 @@ error: cleanup stops rather than run without some or all of the owner's names.
 import logging
 
 from sayso.cleanup_error import CleanupError
+from sayso.system.paths import config_file
 from sayso.text_file import read_limited, write_private
+
+__all__ = ["known_names", "save_names_text"]  # public Qt settings API (Phase 5)
 
 logger = logging.getLogger("sayso.names")
 
-NAMES_FILE = "~/.config/sayso/names.txt"
+NAMES_FILE = config_file("names.txt")
 MAX_CHARS = 4000
 BUILT_IN = """\
 # Names and terms to spell correctly, one per line. Edits apply to the next dictation.

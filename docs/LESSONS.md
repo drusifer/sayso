@@ -2,6 +2,28 @@
 
 The app is now SaySo (formerly Nerd-Dock; ADR-0017). Code references use the current `sayso/` paths.
 
+## [2026-12-12] KISS: done when nothing unnecessary remains
+
+> **Tags:** #Design #KISS #DRY
+
+### Context and cause
+The frontend replacement added too many layers and retained parallel paths. The owner
+corrected this: abstractions are useful only when required, not for their own sake.
+
+### Rule
+> The work isn't done when there is nothing left to add. It's done when there is
+> nothing left to remove.
+
+Require a concrete current consumer, required boundary, demonstrated duplication or
+behavior to justify an abstraction; otherwise write the direct implementation. Keep one
+authority for each behavior. Removing superseded code, unused paths and prototypes is
+part of done. Do not add speculative frameworks, compatibility layers or parallel UIs.
+KISS means there is nothing unnecessary left to remove.
+
+### Evidence and scope
+- **References:** Owner's KISS and “learn this” corrections in `agents/CHAT.md`, 2026-12-12.
+- **Applies when:** adding an abstraction or replacing an implementation.
+
 ## [2026-12-02] Own native composition instead of deleting from cached cursor proof
 
 > **Tags:** #InputMethods #GTK #Morpheus #Trin

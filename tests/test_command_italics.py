@@ -3,17 +3,8 @@
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 
-from unittest.mock import MagicMock
-
-import gi
 import pytest
 
-gi.require_version("Adw", "1")
-gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gdk, Gtk, Pango
-
-from sayso.app import SaySoApp
-from sayso.transcript_view import TranscriptView
 from sayso.voice_command import trigger_state
 from tests.test_fix_uat import Desk
 
@@ -128,39 +119,3 @@ def test_the_next_dictation_starts_plain(desk):
     assert not desk.control.command_heard
     stream(desk, "hello")
     assert not desk.control.command_heard
-
-
-def italic_text(view: TranscriptView) -> str:
-    buffer = view.view.get_buffer()
-    chars = []
-    for offset in range(buffer.get_char_count()):
-        tags = buffer.get_iter_at_offset(offset).get_tags()
-        if any(t.get_property("style") == Pango.Style.ITALIC for t in tags):
-            chars.append(buffer.get_text(*buffer.get_bounds(), False)[offset])
-    return "".join(chars)
-
-
-def test_the_view_styles_all_of_it_and_copies_plain_text():
-    if not Gtk.init_check() or Gdk.Display.get_default() is None:
-        pytest.skip("needs a display")
-    Adw.init()
-    copied: list[str] = []
-    view = TranscriptView(copied.append)
-    view.show_text("fix ", italic=True)
-    view.show_text("fix this", italic=True)  # appended words too
-    assert italic_text(view) == "fix this"
-    view.copy_button.emit("clicked")
-    assert copied == ["fix this"]
-    view.show_text("fix this")  # same words, no longer a command
-    assert italic_text(view) == ""
-    view.show_text("fix", italic=True)
-    view.show_text("the result")
-    assert italic_text(view) == ""
-
-
-def test_the_app_passes_the_style_to_the_window(desk):
-    stream(desk, "prompt say hi")
-    app = SaySoApp(desk.dictation, MagicMock(hold=False), desk.control)
-    app._window = app._actions = app._cleanup_action = MagicMock()
-    app._refresh()
-    app._window.show_transcript.assert_called_once_with("prompt say hi", italic=True)

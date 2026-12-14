@@ -6,9 +6,7 @@ An abrupt application or machine failure can leave that namespace behind.
 
 import contextlib
 import json
-import os
 import shutil
-import signal
 import subprocess  # nosec B404
 import tempfile
 import threading
@@ -17,11 +15,12 @@ import uuid
 from pathlib import Path
 
 from sayso import model_names
-from sayso.acp_transport import AcpConnection, AcpError
+from sayso.acp_transport import AcpConnection, AcpError, close_connection
 from sayso.cleanup_error import CleanupError
 from sayso.names import known_names
 from sayso.prompt_command import PROMPT_INSTRUCTIONS
 from sayso.rules_file import current_rules
+from sayso.system.procio import terminate
 from sayso.voice_command import (
     CLEANUP,
     PROMPT,
@@ -105,16 +104,6 @@ _SETTINGS = {
     "statusLine": {"enabled": False},
     "title": {"enabled": False},
 }
-
-
-def _signal_group(process: subprocess.Popen) -> None:
-    with contextlib.suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGKILL)
-
-
-def _kill(process: subprocess.Popen) -> None:
-    _signal_group(process)
-    process.wait()
 
 
 def _after_spelling_reference(body: str) -> str:
@@ -259,14 +248,14 @@ class AgyCleaner:
                 raise CleanupError("Cleanup was cancelled.")
 
     def cancel(self) -> None:
-        """Permanently stop all CLI work without waiting on the GTK thread."""
+        """Permanently stop all CLI work without waiting on the UI thread."""
         with self._lock:
             if self._cancelled:
                 return
             self._cancelled = True
             process = self._process
         if process is not None and process.poll() is None:
-            _signal_group(process)
+            terminate(process)
         threading.Thread(target=self._dispose, daemon=True).start()
 
     def _dispose(self) -> None:
@@ -301,7 +290,7 @@ class AgyCleaner:
             if not cancelled:
                 self._process = process
         if cancelled:
-            _kill(process)
+            terminate(process, wait=True)
             raise CleanupError("Cleanup was cancelled.")
         return process
 
@@ -309,11 +298,7 @@ class AgyCleaner:
         """Worker-only teardown; remove only the namespace we created ourselves."""
         with self._lock:
             process, self._process = self._process, None
-        if process is not None:
-            if process.poll() is None:
-                _kill(process)
-            if self._connection is not None:
-                self._connection.close()
+        close_connection(process, self._connection)
         self._connection = None
         self._session_id = self._finished_id = None
         self._sessions = 0

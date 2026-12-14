@@ -3,11 +3,7 @@
 Uses the owner's own CLI sign-in. Text goes through stdin, never arguments.
 """
 
-import contextlib
-import os
-import select
 import shutil
-import signal
 import subprocess  # nosec B404
 import tempfile
 import threading
@@ -23,88 +19,22 @@ from sayso.cleanup import (
     request_text,
     validated_text,
 )
+from sayso.system.procio import (
+    ProcessClosedError,
+    ProcessOverflowError,
+    ProcessTimeoutError,
+    communicate_bounded,
+    terminate,
+)
 from sayso.voice_command import CLEANUP, Mode, label, validate_mode
 
 TIMEOUT = 30.0
-
-
-class _OutputOverflowError(Exception):
-    """Child stdout exceeded the bounded byte cap."""
-
-
-def _signal_group(process: subprocess.Popen) -> None:
-    with contextlib.suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGKILL)
 
 
 def _executable() -> str | None:
     return shutil.which("claude") or shutil.which(
         str(Path.home() / ".local" / "bin" / "claude")
     )
-
-
-def _write_chunk(stdin, payload: bytes, offset: int) -> tuple[int, bool]:
-    try:
-        offset += os.write(stdin.fileno(), payload[offset : offset + 4096])
-    except BlockingIOError:
-        return offset, True
-    except BrokenPipeError:
-        stdin.close()
-        return offset, False
-    if offset >= len(payload):
-        stdin.close()
-        return offset, False
-    return offset, True
-
-
-def _read_chunk(stdout, output: bytearray, max_bytes: int) -> bool:
-    try:
-        chunk = os.read(stdout.fileno(), 65_536)
-    except BlockingIOError:
-        return True
-    if not chunk:
-        stdout.close()
-        return False
-    output.extend(chunk)
-    if len(output) > max_bytes:
-        raise _OutputOverflowError
-    return True
-
-
-def _communicate_bounded(
-    process: subprocess.Popen,
-    payload: bytes,
-    deadline: float,
-    max_bytes: int,
-) -> bytes:
-    stdin, stdout = process.stdin, process.stdout
-    os.set_blocking(stdin.fileno(), False)
-    os.set_blocking(stdout.fileno(), False)
-    offset = 0
-    output = bytearray()
-    stdin_open = bool(payload)
-    if not stdin_open:
-        stdin.close()
-    stdout_open = True
-    while stdin_open or stdout_open:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise subprocess.TimeoutExpired(process.args, 0)
-        readable, writable, _ = select.select(
-            [stdout] if stdout_open else [],
-            [stdin] if stdin_open else [],
-            [],
-            remaining,
-        )
-        if writable:
-            offset, stdin_open = _write_chunk(stdin, payload, offset)
-        if readable:
-            stdout_open = _read_chunk(stdout, output, max_bytes)
-    remaining = deadline - time.monotonic()
-    if remaining <= 0:
-        raise subprocess.TimeoutExpired(process.args, 0)
-    process.wait(timeout=remaining)
-    return bytes(output)
 
 
 class ClaudeCleaner:
@@ -173,25 +103,21 @@ class ClaudeCleaner:
             )
             self._processes.add(process)
         try:
-            raw = _communicate_bounded(
+            raw = communicate_bounded(
                 process,
                 prompt.encode("utf-8"),
                 time.monotonic() + self.timeout,
                 MAX_CLI_BYTES,
             )
-        except _OutputOverflowError:
-            _signal_group(process)
-            process.wait()
+        except ProcessOverflowError:
             raise CleanupError(f"{name} response was too large.") from None
-        except subprocess.TimeoutExpired:
-            _signal_group(process)
-            process.wait()
+        except ProcessTimeoutError:
             raise CleanupError("Timed out.") from None
+        except ProcessClosedError:
+            raise CleanupError(
+                "Claude connection closed; original text kept."
+            ) from None
         finally:
-            for stream in (process.stdin, process.stdout):
-                if stream is not None:
-                    with contextlib.suppress(OSError):
-                        stream.close()
             with self._lock:
                 self._processes.discard(process)
         if self._cancelled:
@@ -207,4 +133,4 @@ class ClaudeCleaner:
         with self._lock:
             self._cancelled = True
             for process in self._processes:
-                _signal_group(process)
+                terminate(process)

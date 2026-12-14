@@ -19,7 +19,8 @@ from sayso.voice_command import (
 
 logger = logging.getLogger("sayso.comparison")
 
-STAR = "\N{WHITE MEDIUM STAR}"  # a color emoji, drawn gold
+STAR = "\N{BLACK STAR}"  # a text glyph supported by Qt's default font
+WAITING = "Stop dictating to compare the models."
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,7 @@ def _group_result(candidate, text: str, mode: Mode = CLEANUP) -> Result:
 
 
 def _cached_box(boxes: dict, candidate, text: str, mode: Mode = CLEANUP) -> Result:
-    """Cache built boxes per candidate so GTK polls stay O(1)."""
+    """Cache built boxes per candidate so view polls stay O(1)."""
     built = boxes.get(candidate.name)
     if built is None or built[0] != candidate:
         built = boxes[candidate.name] = (

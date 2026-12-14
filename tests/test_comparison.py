@@ -190,7 +190,7 @@ class TestCliCleaners(unittest.TestCase):
             patch("sayso.other_models.shutil.which", return_value="/fake/x"),
             patch("sayso.other_models.subprocess.Popen", return_value=process) as popen,
             patch(
-                "sayso.other_models._communicate_bounded",
+                "sayso.other_models.communicate_bounded",
                 return_value=b"Hello.\n",
             ) as communicate,
         ):

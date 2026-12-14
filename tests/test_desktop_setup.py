@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from sayso import desktop_setup, shortcut
+from sayso.linux import desktop_setup, shortcut
 from tests.test_shortcut import FakeSettings
 
 SERVICE = "dbus-1/services/io.github.drusifer.SaySo.service"
@@ -23,11 +23,17 @@ class TestSetup(unittest.TestCase):
         self.folder = Path(folder.name)
         self.share = self.folder / "share"
         self.exe = self._executable("bin")
+        patcher = patch.object(
+            desktop_setup, "config_dir", lambda: self.folder / "config/sayso"
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def _executable(self, folder: str) -> str:
         path = self.folder / folder / "sayso"
         path.parent.mkdir()
         path.write_text("#!/bin/sh\n")
+        path.chmod(0o700)
         return str(path)
 
     def run_setup(self, exe: str | None, settings=None, reload=None):
@@ -37,7 +43,7 @@ class TestSetup(unittest.TestCase):
                 data_home=self.share,
                 executable=exe,
                 gsettings=settings or FakeSettings(),
-                reload=reload or MagicMock(),
+                check_owner=reload or MagicMock(),
             )
         return status, out.getvalue()
 
@@ -45,14 +51,13 @@ class TestSetup(unittest.TestCase):
         settings, reload = FakeSettings(), MagicMock()
         status, out = self.run_setup(self.exe, settings, reload)
         self.assertEqual(status, 0)
-        service = (self.share / SERVICE).read_text()
-        self.assertIn(f"Exec={self.exe} --gapplication-service\n", service)
+        self.assertFalse((self.share / SERVICE).exists())
         self.assertIn(f"Exec={self.exe}\n", (self.share / DESKTOP).read_text())
         self.assertTrue((self.share / ICON).read_text().startswith("<svg"))
-        self.assertNotIn("@EXEC@", service)
+        self.assertNotIn("@EXEC@", (self.share / DESKTOP).read_text())
         reload.assert_called_once_with()
         self.assertEqual(settings.read(shortcut.OUR_PATH, "binding"), "<Super>z")
-        for part in (SERVICE, DESKTOP, ICON, "other custom shortcut", "/opt/other.sh"):
+        for part in (DESKTOP, ICON, "other custom shortcut", "/opt/other.sh"):
             self.assertIn(part, out)
 
     def test_running_it_again_is_harmless(self) -> None:
@@ -92,5 +97,6 @@ class TestSetup(unittest.TestCase):
 
     def test_the_data_files_are_part_of_the_package(self) -> None:
         self.assertIn('sayso = ["data/*"]', Path("pyproject.toml").read_text())
-        for name in (DESKTOP, ICON, SERVICE):
+        for name in (DESKTOP, ICON):
             self.assertTrue((desktop_setup.DATA / name.rsplit("/", 1)[1]).is_file())
+        self.assertFalse((desktop_setup.DATA / SERVICE.rsplit("/", 1)[1]).exists())

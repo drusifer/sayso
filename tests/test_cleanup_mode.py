@@ -14,6 +14,13 @@ from sayso.voice_command import CLEANUP, PROMPT
 
 def mode(tmp_path):
     entry = MagicMock()
+
+    def deliver(token, text):
+        if token is None:
+            entry.commit(text)
+        return True
+
+    entry.commit_passage.side_effect = deliver
     entry.begin_passage.side_effect = lambda: SimpleNamespace(
         sensitive=False, context=""
     )
@@ -25,6 +32,33 @@ def mode(tmp_path):
     jobs = []
     control = CleanupMode(cleaner, entry, tmp_path / "cleanup-mode", jobs.append)
     return control, cleaner, entry, jobs
+
+
+@pytest.mark.parametrize("private_source", ["field", "token", "session"])
+def test_presentation_query_revokes_private_choices_and_tracks_new_passages(
+    tmp_path, private_source
+):
+    control, _cleaner, entry, _jobs = mode(tmp_path)
+    control.set_enabled(True)
+    first = control.begin()
+    key = control.presentation_key
+    second = control.begin()
+    assert control.presentation_key > key
+    assert control.can_choose
+    if private_source == "field":
+        entry.private_field = True
+    elif private_source == "token":
+        second.token.sensitive = True
+    else:
+        second.private = True
+    assert not first.private
+    assert control.presentation_private
+    assert not control.can_choose
+    control.choose("untrusted", "must not enter Output text")
+    assert control.transcript.text == ""
+    assert control.chosen == ""
+    control.shutdown()
+    assert control.presentation_private
 
 
 def test_live_words_then_final_transcript_is_rewritten(tmp_path):
@@ -725,6 +759,7 @@ def test_best_cleaner_and_comparison_share_prompt_candidates_without_duplicates(
     )
     comparison.set_enabled(True)
     entry = MagicMock()
+    entry.commit_passage.return_value = True
     entry.begin_passage.return_value = SimpleNamespace(
         sensitive=False, abandoned=False, context="untrusted field text"
     )

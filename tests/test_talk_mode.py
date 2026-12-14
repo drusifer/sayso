@@ -7,7 +7,8 @@ from unittest.mock import MagicMock
 
 from gi.repository import GLib
 
-from sayso.portal_shortcut import PortalShortcut
+from sayso.linux import desktop_setup
+from sayso.linux.portal_shortcut import PortalShortcut
 from sayso.talk_mode import TalkMode
 
 
@@ -27,7 +28,9 @@ class TestTalkMode(unittest.TestCase):
             self.calls.portal,
             self.calls.toggle_key,
             self.path,
-            self.autostart,
+            set_autostart=lambda hold: desktop_setup.set_autostart(
+                hold, autostart=self.autostart, executable="/fixture/sayso"
+            ),
         )
         mode.on_error = self.errors.append
         return mode
@@ -44,7 +47,7 @@ class TestTalkMode(unittest.TestCase):
 
     def test_start_at_login_follows_the_chosen_mode(self) -> None:
         self.mode.set_hold(True)
-        self.assertIn("StartServiceByName", self.autostart.read_text())
+        self.assertIn("Exec=/fixture/sayso --background", self.autostart.read_text())
         self.calls.portal.bind.call_args.args[2]("declined.")  # only a fallback
         self.assertTrue(self.autostart.exists())
         again = self._mode()
@@ -68,6 +71,20 @@ class TestTalkMode(unittest.TestCase):
         self.mode.shutdown()
         self.calls.toggle_key.assert_called_once_with(True)
         self.assertTrue(self._mode().hold)
+
+    def test_source_without_desktop_callback_leaves_installed_autostart(self) -> None:
+        self.autostart.parent.mkdir(parents=True)
+        self.autostart.write_text("installed login entry")
+        mode = TalkMode(
+            self.calls.dictation,
+            self.calls.portal,
+            self.calls.toggle_key,
+            self.path,
+        )
+        mode.start()
+        mode.set_hold(True)
+        mode.set_hold(False)
+        self.assertEqual(self.autostart.read_text(), "installed login entry")
 
     def test_a_refused_shortcut_returns_to_toggle(self) -> None:
         self.mode.set_hold(True)

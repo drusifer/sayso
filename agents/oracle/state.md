@@ -1,14 +1,26 @@
 # Oracle State
 
 ## Context
-- 2026-12-09 `*ora groom` for the SaySo rename done: PRD, USER_STORIES, TEST_STRATEGY, LESSONS, BACKLOG_SPRINT5 note, PROJECT.md, ADR-0017, USER_GUIDE/ARCH wording; stt-*.md moved to docs/archive/. Uncommitted.
-- Sprint 5 report complete (`agents/chat_archive/CHAT_SPRINT_5.md`).
+- Sprint6 source is Qt-only, DRY/KISS, no GTK fallback. Phase0-5 source/synthetic gates approved; real desktop O1-O6 remain pending.
+- Oracle owns docs only. Neo Phase6.1 source setup/shortcut/autostart; Tank6.2 tooling/SDLC.
+- README/USER_GUIDE updated 2026-12-11 for Qt dependencies (GObject/IBus system bindings, no GTK/Pulse commands), fixed CLI verbs/help, receipt vs microphone status, source-only run/preview, explicit install/setup/upgrade, oldservice removal, configformats/modes preserved and ~400MB runtime. Existing feature/privacy limits retained. Published version may differ from unreleased checkout.
+- Source facts inspected: cli.py fixed show/toggle/hold-to-talk/quit plus setup, --background; AppSession hold-to-talk toggles choice. Main source invokes Qt and prior config migration.
+- Neo confirmed intended setup exact: refuse live oldowner read-only beforewrites, quote installedsayso desktop+toggle shortcut, hold autostart installedsayso --background, no source-run autostart management or formatmigration change.
+- Flagged main.setup copy_config-before-guard ordering to Neo for implementation correction; no app edits by Oracle.
 
 ## Current Task
-**Status:** Groom complete
+**Latest production-doc cleanup (2026-12-12):** README/USER_GUIDE now name Qt Quick Material Dense and only make run (removed preview alias). Active ARCH module map uses actual QML/presentation/settings-editor/diff-document source, not deleted Widgets files. Current parity design shape/window/main/build descriptions match Quick and implemented procio; pre-Quick phase counts/theme/gates explicitly historical. No new report/plan, source/build/task edits or tests/live action. Diff check clean.
+
+**Latest (2026-12-12):** recorded one concise durable KISS/DRY lesson in docs/LESSONS.md at owner's explicit learn request: abstraction requires concrete present justification; direct implementation otherwise; deletion/unused-path/prototype cleanup part of done; no speculative frameworks/compatibility layers/parallel UIs, one behavior authority. No policy/skill/template/source/build/task changes. Diff check only; no tests needed for prose. Parent propagates standing lesson to Bob/Neo/Morpheus.
+
+**Phase7 operational reference audit (2026-12-11):** complete. README/guide have no moved Python import references. Updated active docs/ARCH.md module map from deleted GTK/actions/widgets/restart to Qt/session/instance/settings/audio APIs, moved native module references to linux/, main-thread wording to Qt, and labeled historical GTK evidence as historical (not live Qt acceptance). Updated parity architecture's parked Windows probe paths/entry to spikes/windows_trial and its README. Historical Windows sprint plans/UAT evidence left as history. Neo owns the actual parked guide/test move and entry fixes. No source/build/task edits, no tests/live actions. Diff check clean.
+
+**Status:** Phase6.3 complete. Rechecked main/cli/Linux desktop setup/runtime source after Neo's implementation: owner guard precedes migration/writes; installed path commands quote executable, toggle/--background fixed args; no service packaging or D-Bus activation; source runtime has no installed-autostart callback. README/guide match. Own task row marked done.
+- README.md and docs/USER_GUIDE.md edited; git diff --check clean; searched obsolete gapplication/paplay/GTK claims and retained only explicit unsupported-command or nofallback/historical removal notes.
+- No tests or live/setup/install actions. No build/SDLC/application changes, no commit/push.
+- Earlier Oracle rename/groom work preserved; no chat archive/report invoked.
 
 ## Next Steps
-- Owner: licence conflict (LICENSE is GPL v3; README, pyproject classifier and ibus_engine say MIT). Blocks publishing.
-- Owner/Neo: docs/archive and sayso/server_config.py LEGACY_URL carry private hostnames into a public repo.
-- Backlog: PRD refresh (B35).
-- bobp is 0.5.2 installed vs 0.5.1 project; `bobp update` is the owner's call.
+1. Parent routes Phase6 independent gates;6.3 is source-verified complete. If runtime contracts change during review, update corresponding guide wording.
+2. Parent routes Phase6 QA/security/lead. Do not claim actual installed upgrade/login/runtime tested; O1-O6 remain pending.
+3. Sprint close groom/report is separate task; do not archive CHAT now.

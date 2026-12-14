@@ -10,29 +10,19 @@ import subprocess  # nosec B404
 from collections.abc import Callable
 from pathlib import Path
 
-import gi
-
-gi.require_version("GLib", "2.0")
-from gi.repository import GLib
-
-from sayso import shortcut
+from sayso.system.paths import config_file
 
 logger = logging.getLogger("sayso.talk_mode")
 
-CONFIG = Path(GLib.get_user_config_dir())
-MODE_FILE = CONFIG / "sayso" / "talk-mode"
-AUTOSTART_FILE = CONFIG / "autostart" / "io.github.drusifer.SaySo.desktop"
-# D-Bus activation starts it as the shortcut would: no window.
-AUTOSTART = """[Desktop Entry]
-Type=Application
-Name=SaySo (hold to talk)
-Exec=gdbus call --session --dest org.freedesktop.DBus {path} {method} {name} 0
-NoDisplay=true
-""".format(
-    path="--object-path /org/freedesktop/DBus",
-    method="--method org.freedesktop.DBus.StartServiceByName",
-    name="io.github.drusifer.SaySo",
-)
+MODE_FILE = Path(config_file("talk-mode"))
+
+
+def saved_hold(path: Path) -> bool:
+    """The saved choice shared by startup and explicit desktop setup."""
+    try:
+        return path.read_text().strip() == "hold"
+    except (OSError, UnicodeError):
+        return False
 
 
 class TalkMode:
@@ -42,16 +32,17 @@ class TalkMode:
         self,
         dictation,
         portal,
-        set_toggle_key: Callable[[bool], None] = shortcut.set_enabled,
+        set_toggle_key: Callable[[bool], None],
         path: Path = MODE_FILE,
-        autostart: Path = AUTOSTART_FILE,
+        *,
+        set_autostart: Callable[[bool], None] | None = None,
     ) -> None:
         self._dictation = dictation
         self._portal = portal
         self._set_toggle_key = set_toggle_key
         self._path = path
-        self._autostart = autostart
-        self.hold = self._saved_hold()
+        self._set_autostart = set_autostart
+        self.hold = saved_hold(path)
         self.on_change: Callable[[], None] = lambda: None
         self.on_error: Callable[[str], None] = lambda _reason: None
 
@@ -77,20 +68,12 @@ class TalkMode:
             self._portal.close()
             self._give_toggle_key(True)
 
-    def _saved_hold(self) -> bool:
-        try:
-            return self._path.read_text().strip() == "hold"
-        except (OSError, UnicodeError):
-            return False  # nothing saved yet, or unreadable
-
     def _sync_autostart(self, hold: bool) -> None:
         """Follows the chosen mode, not a temporary fallback to toggle."""
+        if self._set_autostart is None:
+            return
         try:
-            if hold:
-                self._autostart.parent.mkdir(parents=True, exist_ok=True)
-                self._autostart.write_text(AUTOSTART)
-            else:
-                self._autostart.unlink(missing_ok=True)
+            self._set_autostart(hold)
         except OSError:
             logger.exception("Start at login was not changed")
 

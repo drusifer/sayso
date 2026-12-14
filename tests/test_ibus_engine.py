@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 from gi.repository import IBus
 
-from sayso import ibus_engine, ibus_restore
-from sayso.ibus_engine import ENGINE_NAME, IBusTextEntry, SaySoEngine
+from sayso.linux import ibus_engine, ibus_restore
+from sayso.linux.ibus_engine import ENGINE_NAME, IBusTextEntry, SaySoEngine
 
 
 class TestPassage(unittest.TestCase):
@@ -261,7 +261,7 @@ class TestTextEntry(unittest.TestCase):
         with patch("subprocess.Popen") as popen:
             self.entry.close()
         command = popen.call_args.args[0]
-        self.assertEqual(command[-2:], ["sayso.ibus_restore", "xkb:de::ger"])
+        self.assertEqual(command[-2:], ["sayso.linux.ibus_restore", "xkb:de::ger"])
         self.assertTrue(popen.call_args.kwargs["start_new_session"])
 
     def test_close_without_ever_activating_does_nothing(self) -> None:

@@ -10,11 +10,14 @@ import os
 
 from sayso.cleanup_error import CleanupError
 from sayso.rubric import RULES
+from sayso.system.paths import config_file
 from sayso.text_file import read_limited, write_private
+
+__all__ = ["current_rules", "save_rules"]  # public Qt settings API (Phase 5)
 
 logger = logging.getLogger("sayso.rules")
 
-RULES_FILE = "~/.config/sayso/rules.txt"
+RULES_FILE = config_file("rules.txt")
 MAX_CHARS = 20_000
 
 

@@ -1,14 +1,28 @@
 """Bounded JSON-RPC transport with no filesystem, terminal or permission grants."""
 
 import json
-import os
-import select
 import time
 from collections.abc import Callable
+
+from sayso.system.procio import (
+    ProcessClosedError,
+    ProcessOverflowError,
+    ProcessPipes,
+    ProcessTimeoutError,
+    terminate,
+)
 
 
 class AcpError(Exception):
     """A sanitized protocol failure; never include a received payload."""
+
+
+def close_connection(process, connection) -> None:
+    """Dispose the transport, or a child whose transport did not initialize."""
+    if connection is not None:
+        connection.close()
+    elif process is not None:
+        terminate(process, wait=True)
 
 
 def remaining(deadline: float) -> float:
@@ -24,41 +38,29 @@ class AcpConnection:
     def __init__(self, process, maximum_bytes: int) -> None:
         self.process = process
         self.maximum_bytes = maximum_bytes
-        self._buffer = bytearray()
         self._identifier = 0
-        os.set_blocking(process.stdin.fileno(), False)
-        os.set_blocking(process.stdout.fileno(), False)
+        self._pipes = ProcessPipes(process, maximum_bytes)
 
     def _send(self, message: dict, deadline: float) -> None:
         payload = json.dumps(message, ensure_ascii=False).encode("utf-8") + b"\n"
-        offset = 0
-        while offset < len(payload):
-            if not select.select([], [self.process.stdin], [], remaining(deadline))[1]:
-                continue
-            try:
-                offset += os.write(
-                    self.process.stdin.fileno(), payload[offset : offset + 4096]
-                )
-            except BlockingIOError:
-                continue
-            except OSError:
-                raise AcpError(
-                    "Cleanup connection closed; original text kept."
-                ) from None
+        try:
+            self._pipes.write(payload, deadline)
+        except (ProcessClosedError, ProcessOverflowError, ProcessTimeoutError) as error:
+            raise self._failure(error) from None
 
     def _line(self, deadline: float) -> bytes:
-        while b"\n" not in self._buffer:
-            if not select.select([self.process.stdout], [], [], remaining(deadline))[0]:
-                continue
-            chunk = os.read(self.process.stdout.fileno(), 65_536)
-            if not chunk:
-                raise AcpError("Cleanup connection closed; original text kept.")
-            self._buffer.extend(chunk)
-            if len(self._buffer) > self.maximum_bytes:
-                raise AcpError("Cleanup response was too large.")
-        line, _, rest = self._buffer.partition(b"\n")
-        self._buffer = bytearray(rest)
-        return bytes(line)
+        try:
+            return self._pipes.readline(deadline)
+        except (ProcessClosedError, ProcessOverflowError, ProcessTimeoutError) as error:
+            raise self._failure(error) from None
+
+    @staticmethod
+    def _failure(error: Exception) -> AcpError:
+        if isinstance(error, ProcessTimeoutError):
+            return AcpError("Cleanup timed out; your original text was kept.")
+        if isinstance(error, ProcessOverflowError):
+            return AcpError("Cleanup response was too large.")
+        return AcpError("Cleanup connection closed; original text kept.")
 
     def send_notification(self, method: str, deadline: float) -> None:
         self._send({"jsonrpc": "2.0", "method": method}, deadline)
@@ -124,5 +126,4 @@ class AcpConnection:
         return result
 
     def close(self) -> None:
-        self.process.stdin.close()
-        self.process.stdout.close()
+        self._pipes.close()

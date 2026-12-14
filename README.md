@@ -1,6 +1,7 @@
 # SaySo
 
-A GNOME app for live dictation. It streams your microphone to a Kyutai speech-to-text
+A Qt Quick app with Material Dense controls for live dictation on Linux/GNOME.
+It streams your microphone to a Kyutai speech-to-text
 server and enters each word into the focused text field while you talk.
 
 **You need your own server:** a Kyutai `moshi-server`
@@ -12,10 +13,10 @@ its address and an API key it accepts. SaySo has no built-in server.
 1. System packages:
 
    ```bash
-   sudo dnf install python3-gobject gtk4 libadwaita ibus-libs pulseaudio-utils pipx
+   sudo dnf install python3-gobject ibus-libs pipx
    ```
 
-2. SaySo. It uses the system's GTK bindings, so the flag is required:
+2. SaySo. Linux text entry uses the system's IBus/GObject bindings, so the flag is required:
 
    ```bash
    pipx install sayso --system-site-packages
@@ -39,7 +40,7 @@ its address and an API key it accepts. SaySo has no built-in server.
    sayso setup
    ```
 
-   It installs the desktop entry, icon and D-Bus service for your `sayso` command and
+   It installs the desktop entry and icon for your `sayso` command and
    binds **Super+Z**. Any other custom shortcut on Super+Z is replaced.
 
 ## Use
@@ -49,7 +50,21 @@ the window. Words are entered through SaySo's own IBus input method, which it sw
 while you dictate and switches off afterwards. See the
 [user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md).
 
-## Upgrading from Nerd-Dock
+## Upgrading
+
+The checkout now contains one Qt app. Quit the old running app before installing or
+running desktop setup. From a checkout, `make install` explicitly installs current source
+and runs `sayso setup`; source `make run` does neither. Setup removes the obsolete
+SaySo D-Bus activation service and rewrites the desktop shortcut/autostart commands.
+Existing `~/.config/sayso` settings keep their formats and permissions; no keys need
+to be re-entered. Qt's runtime adds roughly 400 MB to the environment.
+
+This source migration has automated core/offscreen checks; real desktop typing,
+hotkeys, audio/device switching, theme/accessibility and upgrade/login acceptance
+remain to be verified. Installing a published release does not necessarily install
+these unreleased checkout changes.
+
+### From Nerd-Dock
 
 SaySo is the new name of Nerd-Dock. Quit Nerd-Dock, install SaySo as above, then:
 
@@ -61,7 +76,7 @@ pipx uninstall nerd-dock
 `sayso setup` removes the old desktop entry, icon and D-Bus service and moves Super+Z to
 SaySo. Your settings are copied from `~/.config/nerd-dock` to `~/.config/sayso`; the old
 folder is left as it was. See the
-[user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#upgrading-from-nerd-dock).
+[user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#from-nerd-dock).
 
 ## Optional cleanup
 
@@ -97,9 +112,9 @@ TypeSafe. See the [user guide](https://github.com/drusifer/sayso/blob/main/docs/
 [text handling](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#text-handling).
 
 Desktop sounds mark connection open, connection close, applied cleanup and failure.
-From a source checkout, use `make run` to stop the previous background instance, install current source and
-open the updated window. Reinstalling files alone does not refresh an already running
-process.
+From a source checkout, `make run` runs the Qt source without installing it or stopping
+another app. Quit the current instance first to see changed source; otherwise a second
+start shows the existing window. `sayso quit` stops a current Qt instance.
 
 ## Develop
 
@@ -107,7 +122,9 @@ process.
 git clone https://github.com/drusifer/sayso.git
 cd sayso
 make install-system-deps   # OS packages (sudo, once)
-make install               # pipx install from source, then sayso setup
+make setup                 # project environment
+make run                   # run Qt source; no installation
+# make install             # explicit pipx installation + desktop setup when wanted
 ```
 
 `make test`, `make lint`, `make format`. The tests need the system `gi` bindings but no display.

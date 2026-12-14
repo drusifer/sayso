@@ -11,8 +11,7 @@ from queue import Empty, Full, Queue
 from sayso import fix_delivery
 from sayso.box_memory import NOTHING, BoxMemory, Source
 from sayso.cleanup import MAX_INPUT_CHARS, CleanupError
-from sayso.field_replace import FieldReplacer
-from sayso.fix_match import Edit
+from sayso.replacement import NoReplacement
 from sayso.text_diff import changes
 from sayso.transcript import Transcript
 from sayso.voice_command import (
@@ -51,7 +50,7 @@ _COPY: dict[Mode, dict[str, str]] = {
 
 
 def background(job: Callable[[], None]) -> None:
-    """A slow model must never block GTK or microphone control."""
+    """A slow model must never block the UI or microphone control."""
     threading.Thread(target=job, daemon=True).start()
 
 
@@ -94,15 +93,17 @@ class CleanupMode:
         submit: Callable = background,
         comparison=None,
         memory: BoxMemory | None = None,
+        replacer=None,
     ) -> None:
         self.comparison = comparison
         self.memory = memory or BoxMemory()
-        self.replacer = FieldReplacer(entry, self.memory)
+        self.replacer = replacer if replacer is not None else NoReplacement()
         self._cleaner = cleaner
         self._entry = entry
         self._path = path
         self._submit = submit
         self._latest: Session | None = None
+        self._presentation_key = 0
         self._sessions: list[Session] = []
         self._pending: Session | None = None
         self._busy = False
@@ -204,6 +205,7 @@ class CleanupMode:
         session = Session(self.enabled, token)
         self._sessions.append(session)
         self._latest = session
+        self._presentation_key += 1
         self._pending = None
         self.mode = CLEANUP
         self.error = None
@@ -224,7 +226,7 @@ class CleanupMode:
         )
 
     def drain(self, session: Session) -> None:
-        """Deliver queued words live on GTK's thread before testing completion."""
+        """Deliver on the main thread before retaining words or testing completion."""
         while True:
             try:
                 text = session.words.get_nowait()
@@ -232,15 +234,11 @@ class CleanupMode:
                 return
             if self._closed:
                 continue
-            # Kept even with nowhere to type it, but never from a password field.
-            if self._is_private(session):
+            keep = self._entry.commit_passage(session.token, text)
+            if keep is not True or self._is_private(session):
                 session.private = True
-            else:
-                self.transcript.add(text)
-            if session.enabled:
-                self._entry.commit_passage(session.token, text)
-            else:
-                self._entry.commit(text)
+                continue
+            self.transcript.add(text)
             if len(session.text) + len(text) <= MAX_INPUT_CHARS:
                 session.text += text
             else:
@@ -316,26 +314,15 @@ class CleanupMode:
 
     def _prepare_fix(self, session: Session) -> bool:
         """Settle a `fix` now, as the dictation ends. No model is asked: False."""
-        landed = getattr(session.token, "landed", "")
-        source = self.memory.source(landed or session.text, landed)
-        session.source = source
         self.mode = FIX
-        decision = fix_delivery.decide(session.input_text, source)
-        if isinstance(decision, Edit):
-            fix_delivery.deliver(
-                self._entry,
-                session.token,
-                source,
-                decision,
-                self._is_private(session),
-                self.replacer,
-                lambda outcome: self._show_fix(session, outcome),
-            )
-            return False
-        if session.input_text and not source.text:
-            self.memory.remember(session.text)  # nothing to fix: it is a dictation
-        self._entry.invalidate_passage(session.token)  # the words stay as said
-        self._show_fix(session, decision)
+        fix_delivery.prepare(
+            session,
+            self.memory,
+            self._entry,
+            self.replacer,
+            lambda: self._is_private(session),
+            lambda outcome: self._show_fix(session, outcome),
+        )
         return False
 
     def _remember_dictation(self, session: Session) -> None:
@@ -426,7 +413,7 @@ class CleanupMode:
         self._submit(work)
 
     def sync(self) -> None:
-        """Apply worker results on GTK's thread, with session identity checks."""
+        """Apply worker results on the main thread, with session identity checks."""
         try:
             session, value, error = self._results.get_nowait()
         except Empty:
@@ -439,13 +426,30 @@ class CleanupMode:
             if pending is self._latest:
                 self._launch(pending)
 
+    @property
+    def presentation_key(self) -> int:
+        """Opaque passage identity lets hosts reject stale rendered actions."""
+        return self._presentation_key
+
+    @property
+    def presentation_private(self) -> bool:
+        return self._closed or bool(self._latest and self._is_private(self._latest))
+
+    @property
+    def can_choose(self) -> bool:
+        session = self._latest
+        return bool(
+            session
+            and not self.presentation_private
+            and session.mode != FIX
+            and not self.replacer.busy
+        )
+
     def choose(self, name: str, value: str) -> None:
         """The owner's pick goes to Output text; the field is never rewritten."""
         session = self._latest
-        if self._closed or session is None or session.mode == FIX:
-            return  # a fix has no models to pick between
-        if self.replacer.busy:
-            return  # keys are on their way: their outcome stands
+        if not self.can_choose:
+            return  # private/fix passages and in-flight keys cannot be chosen
         session.chosen = True
         self.chosen, self.error, self.result = name, None, ""
         self.memory.remember(self._record(session, value))

@@ -14,8 +14,6 @@ No GTK imports, so it is testable without a display.
 
 import array
 import logging
-import shutil
-import subprocess  # nosec B404
 import sys
 import threading
 import time
@@ -44,21 +42,6 @@ BUFFER_FRAMES = int(5 / FRAME_SECONDS)  # speech kept while (re)connecting
 MIC_LOST = "The microphone stopped sending audio."
 NOT_SENT = "Stopped before the speech server was connected. Nothing was sent."
 ASR_PATH = "/api/asr-streaming"
-
-
-def capture_command() -> list[str] | None:
-    """First available raw PCM16 24 kHz mono microphone capture command."""
-    if shutil.which("parec"):
-        return [
-            "parec",
-            "--format=s16le",
-            f"--rate={SAMPLE_RATE}",
-            "--channels=1",
-            "--latency-msec=100",
-        ]
-    if shutil.which("arecord"):
-        return ["arecord", "-q", "-t", "raw", "-f", "S16_LE", "-r", "24000", "-c", "1"]
-    return None
 
 
 def asr_url(base_url: str) -> str:
@@ -100,15 +83,15 @@ class StreamingSTT:
         url: str,
         api_key: str | None,
         type_text: Callable[[str], None],
-        capture_cmd: list[str] | None = None,
         on_open: Callable[[], None] | None = None,
         on_close: Callable[[], None] | None = None,
         on_fail: Callable[[], None] | None = None,
+        open_capture: Callable | None = None,
     ) -> None:
         self.url = asr_url(url)
         self._api_key = api_key
         self._type_text = type_text
-        self._capture_cmd = capture_cmd
+        self._open_capture = open_capture
         self._on_open = on_open
         self._on_close = on_close
         self._on_fail = on_fail
@@ -122,7 +105,7 @@ class StreamingSTT:
         self._stop = threading.Event()
         self._marker_seen = threading.Event()
         self._marker_ack = False
-        self._capture: subprocess.Popen | None = None
+        self._capture = None
         self._ws = None
 
     # Public control surface -------------------------------------------------
@@ -136,15 +119,10 @@ class StreamingSTT:
         """Opens the microphone and begins streaming. False if it cannot start."""
         if self.state != STATE_STOPPED:
             return False
-        cmd = self._capture_cmd or capture_command()
-        if not cmd:
-            self.last_error = "No capture tool found (install pulseaudio-utils)."
-            logger.error(self.last_error)
-            return False
         try:
-            self._capture = subprocess.Popen(  # nosec B603
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-            )
+            if self._open_capture is None:
+                raise OSError("Microphone capture is not configured.")
+            self._capture = self._open_capture()
         except OSError as e:
             self.last_error = f"Cannot start microphone capture: {e}"
             logger.error(self.last_error)
@@ -178,9 +156,9 @@ class StreamingSTT:
             proc.kill()
             proc.wait()
 
-    def _read_mic(self, capture: subprocess.Popen) -> None:
+    def _read_mic(self, capture) -> None:
         """Reads the mic whether or not the server is there, so the level is true."""
-        while chunk := capture.stdout.read(FRAME_BYTES):
+        while chunk := capture.read(FRAME_BYTES):
             samples = pcm16_to_floats(chunk)
             self.level = level(samples)
             self._frames.append(samples)

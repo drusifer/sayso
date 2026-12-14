@@ -2,10 +2,13 @@
 
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from sayso import main
-from sayso.ibus_engine import IBusTextEntry, SaySoEngine
+from sayso.command_protocol import Command
+from sayso.linux.ibus_engine import IBusTextEntry, SaySoEngine
+from sayso.runtime import create_runtime
 
 
 class TestWiring(unittest.TestCase):
@@ -19,18 +22,23 @@ class TestWiring(unittest.TestCase):
         )
         with (
             tempfile.TemporaryDirectory() as config,
-            patch("gi.repository.GLib.get_user_config_dir", return_value=config),
-            patch("sayso.ibus_engine.IBusTextEntry", return_value=entry),
-            patch("sayso.sounds.Sounds"),
-            patch("sayso.portal_shortcut.PortalShortcut"),
+            patch("sayso.runtime.config_dir", return_value=Path(config) / "sayso"),
+            patch("sayso.linux.ibus_engine.IBusTextEntry", return_value=entry),
+            patch("sayso.system.sounds.Sounds"),
+            patch("sayso.system.audio.AudioService"),
+            patch("sayso.system.notify.Notifications"),
+            patch("sayso.linux.portal_shortcut.PortalShortcut"),
             patch("sayso.talk_mode.TalkMode"),
-            patch("sayso.app.SaySoApp") as app,
         ):
-            app.return_value.run.return_value = 0
-            self.assertEqual(main._run_app(), 0)
-        cleanup = app.call_args.args[2]
+            runtime = create_runtime()
+        cleanup = runtime.cleanup
         self.assertIs(cleanup.memory, entry.memory)
         self.assertIs(SaySoEngine.memory, entry.memory)
+
+    def test_entry_launches_the_single_qt_shell(self):
+        with patch("sayso.ui.application.run", return_value=0) as qt:
+            self.assertEqual(main._run_app(), 0)
+        qt.assert_called_once_with(None)
 
 
 class TestCommand(unittest.TestCase):
@@ -38,8 +46,9 @@ class TestCommand(unittest.TestCase):
         order = MagicMock()
         with (
             patch("sys.argv", ["sayso"]),
-            patch("sayso.former_name.copy_config", order.copy),
-            patch("sayso.main._run_app", order.app),
+            patch("sayso.linux.former_name.copy_config", order.copy),
+            patch("sayso.ui.application.run", order.app),
+            patch("sayso.system.instance.send_command", return_value=None),
         ):
             order.app.return_value = 0
             main.main()
@@ -48,7 +57,7 @@ class TestCommand(unittest.TestCase):
     def test_setup_installs_the_desktop_parts_and_starts_nothing(self):
         with (
             patch("sys.argv", ["sayso", "setup"]),
-            patch("sayso.desktop_setup.run", return_value=0) as setup,
+            patch("sayso.linux.desktop_setup.run", return_value=0) as setup,
             patch("sayso.main._run_app") as app,
         ):
             self.assertEqual(main.main(), 0)
@@ -58,9 +67,10 @@ class TestCommand(unittest.TestCase):
     def test_without_arguments_the_app_runs(self):
         with (
             patch("sys.argv", ["sayso"]),
-            patch("sayso.desktop_setup.run") as setup,
+            patch("sayso.linux.desktop_setup.run") as setup,
             patch("sayso.main._run_app", return_value=0) as app,
+            patch("sayso.system.instance.send_command", return_value=None),
         ):
             self.assertEqual(main.main(), 0)
-        app.assert_called_once_with()
+        app.assert_called_once_with(Command("show"))
         setup.assert_not_called()

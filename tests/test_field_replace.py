@@ -18,10 +18,10 @@ gi.require_version("IBus", "1.0")
 from gi.repository import IBus
 
 import sayso
-from sayso import field_replace
 from sayso.box_memory import EXPIRY, Source
 from sayso.fix_match import Edit
-from sayso.ibus_engine import SaySoEngine
+from sayso.linux import field_replace
+from sayso.linux.ibus_engine import SaySoEngine
 from tests.test_fix_uat import PASSWORD, Desk
 
 RELEASED = 1 << 30
@@ -93,6 +93,14 @@ class Box(Desk):
         SaySoEngine.do_process_key_event(self.field, keyval, 0, state)
 
 
+@pytest.fixture(autouse=True)
+def no_restore_helper(monkeypatch):
+    """Synthetic IBus shutdown must not spawn a helper against the real bus."""
+    helper = MagicMock()
+    monkeypatch.setattr("sayso.linux.ibus_engine.subprocess.Popen", helper)
+    return helper
+
+
 @pytest.fixture
 def on(monkeypatch):
     """Switched on, with the hold that goes with it."""
@@ -116,7 +124,8 @@ def off(monkeypatch):
 def test_it_ships_on_and_only_one_module_can_remove_text():
     assert field_replace.ENABLED is True
     sources = {
-        path.name: path.read_text() for path in Path(sayso.__file__).parent.glob("*.py")
+        path.name: path.read_text()
+        for path in Path(sayso.__file__).parent.rglob("*.py")
     }
     assert [n for n, s in sources.items() if ".forward_key_event(" in s] == [
         "field_replace.py"
@@ -603,9 +612,10 @@ def test_the_next_dictation_after_that_clears_the_recovery_texts(box):
     box.dictation.stop()
 
 
-def test_quit_during_the_wait_commits_nothing_and_warns(box):
+def test_quit_during_the_wait_commits_nothing_and_warns(box, no_restore_helper):
     box.start_fix()
     box.dictation.shutdown()
+    no_restore_helper.assert_called_once()
     assert box.control.quit_warning == UNCERTAIN
     assert box.engine_name == "xkb:us::eng"
     assert (box.control.old_text, box.control.unsent) == ("", "")
