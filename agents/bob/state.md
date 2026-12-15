@@ -1,6 +1,7 @@
 # Bob state
 
 ## Context
+- **0.8.0 release execution (2026-12-14):** ca5a381bca9719e72884c31c43347e1183f7b177 is main/origin main and v0.8.0; GitHub release https://github.com/drusifer/sayso/releases/tag/v0.8.0. Release suite 900 passed/1 skipped, lint/secrets/staged hook passed. Actions 49388873515 build/publish succeeded after normal existing pypi environment approval (no policy changes). Trin independently checks public PyPI artifacts; no desktop install or launch; stash preserved. Post-publication protocol logs/state are uncommitted.
 - **Release authorization (2026-12-14):** Owner requests version bump and release. Preparing 0.8.0 for Qt migration; Neo owns version/notes, Tank owns release gates/publication, Trin verifies published artifact. This authorizes necessary commit/push/tag/GitHub Release and existing PyPI deployment approval. Preserve stash@{0}; no desktop install/launch. Actual base now 0017e4f (documentation grooming already committed by owner).
 - **Session init / PyPI status (2026-12-14):** Required startup completed; current owner asks whether SaySo is on PyPI. Live PyPI lists 0.7.0, published December 10, 2026, with older GTK documentation; recent accepted Qt changes are not that published artifact. Status query only; no release authorized.
 - **Delivery authorization (2026-12-14):** Owner requested “commit and push please” after UX acceptance and review consolidation. Commit the completed working-tree migration/docs/tests and push main to origin; preserve stash@{0}. No install, release/tag or new platform work requested. The status snapshot below is historical pre-commit evidence; use git status/log for current delivery state.
@@ -21,6 +22,7 @@
 - **Workspace:** main, migration/accepted UX/review consolidation committed and pushed as a67db2f on2026-12-14. Pre-commit file listing removed because git show a67db2f records it exactly. Current documentation grooming introduces new uncommitted edits; do not treat prior commit authorization as a release/install request. Preserve stash@{0}: “On main: Output text shows only the latest dictation (not committed)”.
 
 ## Current Task
+- **Latest task complete: release 0.8.0 (2026-12-14).** Owner-authorized bump, commit/push/tag/GitHub release/PyPI publish completed at ca5a381. Root downloaded both public PyPI artifacts and verified SHA256 against index; all 81 wheel Python/QML files match v0.8.0, all three QML files also in sdist, version/Qt metadata correct. Trin verification delegate returned no evidence and was interrupted after root completed the bounded artifact check; no additional smoke claim. Gates: 900 passed/1 skipped, lint/secrets/hook pass. No desktop install/launch. Only protocol state/log edits remain uncommitted, stash preserved.
 - **Status:** Complete — documentation grooming passed after a67db2f commit/push.
 - **Assigned to:** Bob (conductor); Oracle and Tank completed their documentation tasks and are idle.
 - **Started:** 2026-12-14 (documentation grooming); accepted migration completed beforehand.
@@ -50,6 +52,7 @@
 - **Consultations:** Neo implementation complete; Smith native-render visual review clear at GTK-reference stage, followed by owner acceptance of final refinements. Switch verified all original bodies/verdicts and active references during consolidation. No pending review or Oracle consultation.
 
 ## Next Steps
+0. Release 0.8.0 is complete and publicly verified: https://pypi.org/project/sayso/0.8.0/ and https://github.com/drusifer/sayso/releases/tag/v0.8.0. Await owner task; do not rerun release or install automatically. Entries below retain earlier history; documentation grooming was committed in 0017e4f, superseding its old dirty-state note.
 1. On cold start, read AGENTS.md, .agents/skills/init/SKILL.md, agents/BOB_AGENTS.md, this file and the last10–20 messages of agents/CHAT.md. Complete init once; do not run tests merely to resume.
 2. **Immediate next action:** None; await the owner's next task. Grooming is complete and its doc/state edits remain uncommitted. Preserve accepted UX; no automatic source changes, package rebuild, install or launch.
 3. For a reported UI issue, inspect the owner's screenshot and relevant Main.qml/Settings.qml/DiffView.qml first; make the smallest production fix with Neo. Inspect actual rendered appearance when meaningful. No broad redesign, custom controls or extra abstraction.

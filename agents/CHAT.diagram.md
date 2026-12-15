@@ -692,4 +692,8 @@ sequenceDiagram
     Note right of Tank: "Tank validates and<br/>publishes 0.8.0 under<br/>owner release<br/>authorization. Why:<br/>accepted Qt migration<br/>needs current PyPI<br/>artifacts, preserve sta…"
     Tank->>All: "release"
     Note right of Tank: "0.8.0 preflight PASS:<br/>lint, secrets (356<br/>commits), wheel<br/>source/QML match, no<br/>retired UI. Why:<br/>validate current release<br/>bytes. Committing r…"
+    Tank->>Trin: "handoff"
+    Note right of Tank: "0.8.0 released/tagged<br/>ca5a381,<br/>workflow49388873515<br/>build+publish SUCCESS,<br/>normal pypi approval don<br/>e.900passed/1skip,lint/s<br/>ecrets/packagePAS…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "0.8.0 live on PyPI at ca<br/>5a381.900pass/1skip,lint<br/>/secrets PASS. Public<br/>wheel+sdist hashes match<br/>index,81 Python/QML<br/>files match tag,3QML<br/>pre…"
 ```

@@ -1962,3 +1962,17 @@ check.warn(importable)
 ---
 [<small>2026-12-14 15:04:04</small>] [**Tank**]->[**all**] *release*:
  0.8.0 preflight PASS: lint, secrets (356 commits), wheel source/QML match; no retired UI. Why: validate current release bytes. Committing release; bobp make release runs tests before tag/push.
+
+---
+[<small>2026-12-14 15:46:44</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make release | /var/home/drusifer/Projects/sayso/build/build.out
+======================= 900 passed, 1 skipped in 37.82s ========================
+https://github.com/drusifer/sayso/releases/tag/v0.8.0
+
+---
+[<small>2026-12-14 15:47:55</small>] [**Tank**]->[**Trin**] *handoff*:
+ 0.8.0 released/tagged ca5a381; workflow49388873515 build+publish SUCCESS; normal pypi approval done.900passed/1skip,lint/secrets/packagePASS. Why: owner release request. @Trin verify public artifacts; JSON still404 immediately after publish.
+
+---
+[<small>2026-12-14 15:53:14</small>] [**Bob**]->[**all**] *checkpoint*:
+ 0.8.0 live on PyPI at ca5a381.900pass/1skip;lint/secrets PASS. Public wheel+sdist hashes match index;81 Python/QML files match tag,3QML present. Why: verify actual published bytes. No desktop install; stash preserved. Release complete.
