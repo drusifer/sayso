@@ -9,10 +9,11 @@ from sayso.command_protocol import VERBS, Command
 def parse_args(arguments):
     parser = argparse.ArgumentParser(
         prog="sayso",
-        description="Show SaySo or send a command to its running instance.",
+        description="Show SaySo or send a command to its running instance. "
+        "`tui` runs the terminal UI instead of the window.",
         epilog="Success means command accepted. Check microphone status in SaySo.",
     )
-    parser.add_argument("command", nargs="?", choices=sorted((*VERBS, "setup")))
+    parser.add_argument("command", nargs="?", choices=sorted((*VERBS, "setup", "tui")))
     parser.add_argument(
         "--background", action="store_true", help="Start without showing a window."
     )

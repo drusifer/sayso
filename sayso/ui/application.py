@@ -3,6 +3,7 @@
 import logging
 import os
 import sys
+from contextlib import contextmanager
 
 from sayso.startup_error import StartupError
 
@@ -13,13 +14,18 @@ def prepare_environment() -> None:
         os.environ.pop(variable, None)
 
 
-def run_application(app, factory, *, initial=None, instance=None) -> int:
+@contextmanager
+def owned_session(app, factory, make_session, *, initial=None, instance=None):
+    """Own the one command channel and runtime for a host.
+
+    Yields the host's session, or None after handing `initial` to the app that
+    already owns the channel. Every host (Qt window, terminal) shares this.
+    """
     if "Glib" not in app.eventDispatcher().metaObject().className():
         raise StartupError("SaySo requires Qt's GLib event dispatcher.")
-    from sayso.linux.startup import desktop_preferences, guard_owner
+    from sayso.linux.startup import guard_owner
     from sayso.system.instance import CommandServer
     from sayso.system.launch import send_when_ready
-    from sayso.ui.app import AppSession
 
     server = instance if instance is not None else CommandServer()
     runtime = session = None
@@ -27,16 +33,14 @@ def run_application(app, factory, *, initial=None, instance=None) -> int:
         if not server.acquire():
             if initial is not None:
                 send_when_ready(initial)
-            return 0
+            yield None
+            return
         guard_owner()
         runtime = factory()
-        session = AppSession(runtime, app, preferences=desktop_preferences())
+        session = make_session(runtime)
         server.serve(session.command)
         app.aboutToQuit.connect(server.close)
-        session.start(show=False)
-        if initial is not None:
-            session.command(initial)
-        return app.exec()
+        yield session
     finally:
         try:
             if session is not None:
@@ -45,6 +49,24 @@ def run_application(app, factory, *, initial=None, instance=None) -> int:
                 runtime.close()
         finally:
             server.close()
+
+
+def run_application(app, factory, *, initial=None, instance=None) -> int:
+    from sayso.linux.startup import desktop_preferences
+    from sayso.ui.app import AppSession
+
+    def make_session(runtime):
+        return AppSession(runtime, app, preferences=desktop_preferences())
+
+    with owned_session(
+        app, factory, make_session, initial=initial, instance=instance
+    ) as session:
+        if session is None:
+            return 0
+        session.start(show=False)
+        if initial is not None:
+            session.command(initial)
+        return app.exec()
 
 
 def run(initial=None) -> int:

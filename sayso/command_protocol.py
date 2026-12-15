@@ -14,6 +14,21 @@ class Command:
     token: str = ""
 
 
+def dispatch(command: Command, host) -> bool:
+    """Apply a verb to a host with show/toggle_mic/toggle_hold/quit_soon."""
+    if command.verb == "show":
+        host.show(command.token)
+    elif command.verb == "toggle":
+        return host.toggle_mic()
+    elif command.verb == "hold-to-talk":
+        host.toggle_hold()
+    elif command.verb == "quit":
+        host.quit_soon()
+    else:
+        return False
+    return True
+
+
 def _unique(pairs):
     values = {}
     for key, value in pairs:

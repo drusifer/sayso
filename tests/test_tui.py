@@ -1,0 +1,185 @@
+"""The terminal view renders shared state and forwards keys to the shared presentation.
+
+No display, microphone or desktop service: the core is test_presentation's fake.
+"""
+
+# ruff: noqa: S101
+import asyncio
+import sys
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+pytest.importorskip("textual")
+
+from sayso.command_protocol import Command
+from sayso.comparison import Result
+from sayso.presentation import AppPresentation
+from sayso.text_diff import ADDED, REMOVED, SAME
+from sayso.tui import render
+from sayso.tui.app import SaySoTui
+from sayso.tui.session import TuiSession
+from tests.test_presentation import resources
+
+IDS = ("status", "options", "output-box", "cleanup-box", "compare-box")
+
+
+def drive(core, keys=(), copies=None):
+    """Run the real Textual app headless; returns what was on screen after the keys."""
+    app = SaySoTui(AppPresentation(core))
+
+    def record(text, *_):
+        if copies is not None:
+            copies.append(text)
+
+    async def go():
+        with patch("sayso.tui.app.copy", side_effect=record):
+            async with app.run_test(size=(100, 40)) as pilot:
+                for key in keys:
+                    await pilot.press(key)
+                await pilot.pause(0.4)
+                widgets = {name: app.query_one(f"#{name}") for name in IDS}
+                return {
+                    name: (str(widget.render()), widget.display)
+                    for name, widget in widgets.items()
+                }
+
+    return asyncio.run(go())
+
+
+class TestRender:
+    def test_diff_marks_removed_and_added_and_leaves_the_rest(self):
+        text = render.diff_text(((SAME, "a "), (REMOVED, "b"), (ADDED, "c")))
+        assert text.plain == "a bc"
+        styles = {span.style for span in text.spans}
+        assert "red strike" in styles
+        assert "bold green" in styles
+
+    def test_meter_lights_only_the_lit_segments(self):
+        text = render.meter_text(5, "good")
+        assert text.plain.count("█") == 5
+        assert text.plain.count("░") == 15
+        assert "Good level" in text.plain
+
+    def test_comparison_numbers_rows_and_marks_the_pick(self):
+        rows = (Result("A", "1.0 s", ((ADDED, "x"),), picked=True), Result("B", "2 s"))
+        text = render.comparison_text(rows).plain
+        assert "[1] A ★" in text
+        assert "[2] B" in text
+
+
+class TestApp:
+    def test_shows_state_and_transcript_from_the_shared_presentation(self):
+        core = resources()
+        screen = drive(core)
+        assert "Mic off" in screen["status"][0]
+        assert "Test mic" in screen["status"][0]
+        assert "words" in screen["output-box"][0]
+        assert "Cleanup: on" in screen["options"][0]
+
+    def test_keys_forward_to_the_shared_actions(self):
+        core = resources()
+        drive(core, keys=("space", "c", "m"))
+        core.dictation.toggle.assert_called_once()
+        core.cleanup.set_enabled.assert_called_once_with(False)
+        core.cleanup.set_model.assert_called_once_with("A")
+
+    def test_private_state_never_reaches_the_screen(self):
+        core = resources()
+        core.cleanup.presentation_private = True
+        screen = drive(core)
+        assert "words" not in screen["output-box"][0]
+        assert not screen["output-box"][1]
+
+    def test_copy_cleaned_uses_the_diffed_text_and_the_revision_check(self):
+        core = resources()
+        copies = []
+        drive(core, keys=("y",), copies=copies)
+        assert copies == ["answer"]
+
+    def test_choose_copies_and_records_the_numbered_result(self):
+        core = resources()
+        core.cleanup.comparison = MagicMock(
+            enabled=True, results=(Result("A", "1 s", ((ADDED, "pick me"),)),)
+        )
+        copies = []
+        drive(core, keys=("1",), copies=copies)
+        assert copies == ["pick me"]
+        core.cleanup.choose.assert_called_once_with("A", "pick me")
+
+    def test_comparison_box_hidden_until_enabled(self):
+        core = resources()
+        assert not drive(core)["compare-box"][1]
+
+
+class TestSession:
+    def session(self):
+        core = resources()
+        core.talk_mode.on_error = None
+        return core, TuiSession(core)
+
+    def test_command_channel_verbs_reach_the_shared_actions(self):
+        core, session = self.session()
+        assert session.command(Command("toggle")) is True
+        core.dictation.toggle.assert_called_once()
+        assert session.command(Command("hold-to-talk")) is True
+        assert session.command(Command("show")) is True
+
+    def test_toggle_reports_failure_when_the_core_has_an_error(self):
+        core, session = self.session()
+        core.dictation.last_error = "no mic"
+        assert session.command(Command("toggle")) is False
+
+    def test_closed_session_refuses_commands_and_closes_the_runtime_once(self):
+        core, session = self.session()
+        session.close()
+        session.close()
+        core.close.assert_called_once()
+        assert session.command(Command("toggle")) is False
+
+
+class TestEntry:
+    def test_a_second_owner_is_refused_with_a_message(self, capsys):
+        from sayso.ui import terminal
+
+        app = MagicMock()
+        app.eventDispatcher().metaObject().className.return_value = (
+            "QEventDispatcherGlib"
+        )
+        instance = MagicMock()
+        instance.acquire.return_value = False
+        factory = MagicMock()
+        assert asyncio.run(terminal.serve(app, factory, instance)) == 1
+        assert "already running" in capsys.readouterr().err
+        factory.assert_not_called()  # the runtime is never built
+        instance.close.assert_called_once()
+
+    def test_a_loop_without_glib_is_refused(self):
+        from sayso.startup_error import StartupError
+        from sayso.ui import terminal
+
+        app = MagicMock()
+        app.eventDispatcher().metaObject().className.return_value = (
+            "QEventDispatcherUNIX"
+        )
+        with pytest.raises(StartupError):
+            asyncio.run(terminal.serve(app, MagicMock(), MagicMock()))
+
+    def test_missing_textual_prints_the_install_hint(self, capsys):
+        from sayso.ui import terminal
+
+        with patch.dict(sys.modules, {"textual": None}):
+            assert terminal.run() == 1
+        assert "sayso[tui]" in capsys.readouterr().err
+
+    def test_tui_command_is_routed_before_logging_and_the_qt_app(self):
+        from sayso import main
+
+        with (
+            patch.object(sys, "argv", ["sayso", "tui"]),
+            patch("sayso.main._run_tui", return_value=0) as tui,
+            patch("sayso.main.route") as route,
+        ):
+            assert main.main() == 0
+        tui.assert_called_once()
+        route.assert_not_called()

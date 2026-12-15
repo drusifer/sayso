@@ -735,3 +735,30 @@ comparison consumers. Widgets and preview entry/targets are removed. QA/core/rea
 and security/architecture gates passed; the owner subsequently accepted the running UX.
 That visual acceptance does not certify all native desktop or installation behavior. Earlier
 seam/preview evidence remains historical; no generic framework or parallel frontend is added.
+
+## ADR-0024: Host the terminal UI on Qt's GLib loop through QtAsyncio
+
+The terminal UI (Sprint 7) must share the runtime with the Qt app. `create_runtime()` needs two
+loops: Qt (`QAudioSource`, `QMediaPlayer`, command socket) and GLib (`IBus` engine and the
+GlobalShortcuts portal use `GLib.idle_add/timeout_add` and Gio D-Bus). A bare asyncio Textual app
+would build but never dispatch IBus commits or Super+Z.
+
+**Decision:** Run Textual on `PySide6.QtAsyncio`'s `QAsyncioEventLoop` over a `QCoreApplication`
+(no GUI platform). Its dispatcher is `QEventDispatcherGlib`, which satisfies the existing startup
+guard. The runtime, audio, sounds, IBus and portal modules are unchanged; the TUI is another host
+of the same `AppPresentation`, as ADR-0023 intended. No second capture path, no worker-thread host.
+
+**Evidence (spike `spikes/tui_host/`, 2026-12-14):** on `QAsyncioEventLoop`, GLib timers, `QTimer`,
+Textual timers and key events all fired (headless pilot and a real pseudo-terminal, clean exit,
+terminal restored); the real `AudioService` (default input found) and `Sounds` construct under
+`QCoreApplication`; `AppPresentation.refresh()` polled at 250 ms from a Textual interval.
+
+**Not proven:** live microphone capture and IBus/portal dispatch under this host (no agent opens
+the real mic or touches the owner's input method). Owner check O1 covers them.
+
+**Alternatives:** Textual on the main thread with the Qt/GLib loop in a worker thread (thread
+affinity of `AudioService` and the engine); Qt-free capture over `parec` plus a GLib thread (a
+second capture path, against keep-it-DRY). Both stay unbuilt unless A fails in O1.
+
+**Quirk:** end the coroutine to stop `QtAsyncio.run(..., keep_running=False)`; calling
+`QCoreApplication.exit()` inside it breaks shutdown ("Event loop is closed", process hangs).

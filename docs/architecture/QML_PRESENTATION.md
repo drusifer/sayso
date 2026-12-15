@@ -11,6 +11,9 @@ native font/accent, layout and spacing corrections. Tank's 2026-12-12 wheel proo
 (78 Python/3 QML files, 135600 bytes/89 entries) predates those UX changes; it is
 historical packaging evidence, not a byte-match proof for the current source.
 
+**Second host, 2026-12-14:** `sayso tui` (Textual) consumes the same `AppPresentation`/`PresentationState`
+unchanged ([ADR-0024](../DECISIONS.md)); it adds no state, rules or capture path.
+
 ## Three parts
 
 Use **MVVM-style presentation**: View → thin host binding → plain Python presentation → core.

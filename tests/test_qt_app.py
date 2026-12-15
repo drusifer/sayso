@@ -162,7 +162,7 @@ def test_actual_qml_load_failure_releases_runtime_once_before_shortcuts(qt_app):
 def test_cleanup_failure_still_closes_services_and_restores_signals(qt_app):
     resources = runtime()
     session = AppSession(resources, qt_app)
-    with patch("sayso.ui.app.signal.signal") as register:
+    with patch("sayso.system.signals.signal.signal") as register:
         session.start(show=False)
         resources.sounds.close.side_effect = RuntimeError("playback unavailable")
         with pytest.raises(RuntimeError, match="playback unavailable"):
@@ -177,7 +177,7 @@ def test_cleanup_failure_still_closes_services_and_restores_signals(qt_app):
 def test_signal_and_window_quit_share_teardown(qt_app):
     resources = runtime()
     session = AppSession(resources, qt_app)
-    with patch("sayso.ui.app.signal.signal") as register:
+    with patch("sayso.system.signals.signal.signal") as register:
         session.start()
         callback = register.call_args_list[0].args[1]
         callback(None, None)

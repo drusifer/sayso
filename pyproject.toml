@@ -43,7 +43,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+tui = ["textual>=8,<9"]
 dev = [
+    "textual>=8,<9",
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
     "ruff>=0.1.0",
@@ -63,14 +65,18 @@ Issues = "https://github.com/drusifer/sayso/issues"
 sayso = "sayso.main:main"
 
 [tool.setuptools]
-packages = ["sayso", "sayso.data", "sayso.win", "sayso.ui", "sayso.linux", "sayso.system"]
+packages = ["sayso", "sayso.data", "sayso.win", "sayso.ui", "sayso.linux", "sayso.system", "sayso.tui"]
 
 [tool.setuptools.package-data]
 sayso = ["data/*"]
 "sayso.ui" = ["qml/*.qml"]
 
 [tool.vulture]
-ignore_names = ["do_*"]  # Native GObject virtual methods
+ignore_names = [
+    "do_*",  # Native GObject virtual methods
+    # Textual finds these by name: the terminal view's hooks and widget attributes
+    "action_*", "compose", "on_mount", "TITLE", "CSS", "BINDINGS", "border_title", "display",
+]
 ignore_decorators = ["@Slot", "@Property"]  # Qt meta-object API, invoked by QML/C++
 
 [tool.ruff]

@@ -50,6 +50,8 @@ the window. Words are entered through SaySo's own IBus input method, which it sw
 while you dictate and switches off afterwards. See the
 [user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md).
 
+A terminal view of the same app is available with `sayso tui` (needs `pip install 'sayso[tui]'`); see the [user guide](docs/USER_GUIDE.md#terminal-ui-optional).
+
 ## Upgrading
 
 SaySo 0.8.0 contains one Qt app. Quit the old running app before installing or

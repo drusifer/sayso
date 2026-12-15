@@ -600,6 +600,32 @@ capture and the model processes, release the shortcut and exit. Minimize the win
 keep dictating with it out of the way. After quitting, Super+Z starts SaySo again;
 in hold mode the key goes back to its toggle behavior until the app is running.
 
+## Terminal UI (optional)
+
+`sayso tui` shows the same status, level, output, cleanup and comparison in the terminal,
+instead of the window. Install Textual first (`pip install 'sayso[tui]'`, or `make setup` from
+a source checkout).
+
+It is a control and review panel beside the normal flow: words are still typed into the
+focused app through the input method, and Super+Z (`sayso toggle`) still starts and stops the
+mic. Starting the mic with Space inside the terminal types into the terminal itself, so use
+Super+Z while another app has focus.
+
+| Key | Action |
+|---|---|
+| Space | Start or stop the mic |
+| `h` / `c` / `p` | Hold to talk / Cleanup / Compare on or off |
+| `m` | Next cleanup model |
+| `y` | Copy the cleaned text or answer |
+| `o` | Copy the output text (`e` old text, `s` what you said) |
+| `1`–`9` | Choose and copy that compared result |
+| `q` | Quit |
+
+Only one SaySo runs at a time: the terminal UI refuses to start while the window app is
+running, and opening the window while the terminal UI runs just makes the terminal beep. Copy uses `wl-copy` when installed, else your terminal's clipboard
+escape (not every terminal supports it). Logs go to `~/.local/state/sayso/log/tui.log`
+because the screen owns the terminal.
+
 ## Keyboard shortcut
 
 `sayso setup` installs the desktop entry and icon for the installed command, removes

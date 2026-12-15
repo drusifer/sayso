@@ -1,7 +1,6 @@
 """Qt window lifecycle; shared state and actions live in AppPresentation."""
 
 import os
-import signal
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
@@ -9,8 +8,10 @@ from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtQuickControls2 import QQuickStyle
 
+from sayso.command_protocol import dispatch
 from sayso.startup_error import StartupError
 from sayso.system.activation import show_window
+from sayso.system.signals import QuitSignals
 from sayso.ui.diff_document import DiffDocument
 from sayso.ui.presentation import QtAppPresentation
 from sayso.ui.settings_editor import SettingsEditor
@@ -52,7 +53,7 @@ class AppSession:
     def __init__(self, runtime, app, *, qml_path=None, preferences=None) -> None:
         self.runtime, self.app = runtime, app
         self._closed = False
-        self._signals = {}
+        self._signals = QuitSignals()
         os.environ["QT_QUICK_CONTROLS_MATERIAL_VARIANT"] = "Dense"
         if QQuickStyle.name() != "Material":
             QQuickStyle.setStyle("Material")
@@ -79,9 +80,7 @@ class AppSession:
         self.refresh()
 
     def start(self, *, show=True) -> None:
-        for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
-            self._signals[number] = signal.getsignal(number)
-            signal.signal(number, lambda _n, _frame: self.quit())
+        self._signals.install(self.quit)
         self.app.aboutToQuit.connect(self.close)
         self.runtime.talk_mode.start()
         if show:
@@ -91,20 +90,17 @@ class AppSession:
         show_window(self.window, token)
 
     def command(self, command) -> bool:
-        if self._closed:
-            return False
-        if command.verb == "show":
-            self.show(command.token)
-        elif command.verb == "toggle":
-            self.presentation.toggleMic()
-            return not bool(self.presentation.plain.state.error)
-        elif command.verb == "hold-to-talk":
-            self.presentation.setHold(not self.presentation.plain.state.hold)
-        elif command.verb == "quit":
-            QTimer.singleShot(0, self.quit)
-        else:
-            return False
-        return True
+        return not self._closed and dispatch(command, self)
+
+    def toggle_mic(self) -> bool:
+        self.presentation.toggleMic()
+        return not bool(self.presentation.plain.state.error)
+
+    def toggle_hold(self) -> None:
+        self.presentation.setHold(not self.presentation.plain.state.hold)
+
+    def quit_soon(self) -> None:
+        QTimer.singleShot(0, self.quit)
 
     def refresh(self) -> None:
         self.presentation.refresh()
@@ -123,6 +119,4 @@ class AppSession:
             self.settings.cancel()
             self.presentation.close()
         finally:
-            for number, handler in self._signals.items():
-                signal.signal(number, handler)
-            self._signals.clear()
+            self._signals.restore()

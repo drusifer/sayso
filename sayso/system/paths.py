@@ -5,7 +5,7 @@ import stat
 import sys
 from pathlib import Path
 
-from platformdirs import user_config_dir, user_runtime_dir
+from platformdirs import user_config_dir, user_log_dir, user_runtime_dir
 
 
 def config_dir() -> Path:
@@ -13,6 +13,13 @@ def config_dir() -> Path:
     if not path.is_absolute():
         raise ValueError("SaySo config directory must be absolute.")
     return path
+
+
+def log_file(name: str) -> Path:
+    """A log file for a host that owns the terminal and cannot print."""
+    path = Path(user_log_dir("sayso", appauthor=False))
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return path / name
 
 
 def config_file(name: str) -> str:

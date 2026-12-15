@@ -15,13 +15,22 @@ def _run_app(initial=None) -> int:
     return run(initial)
 
 
+def _run_tui() -> int:
+    from sayso.ui.terminal import run
+
+    former_name.copy_config()
+    return run()
+
+
 def main() -> int:
+    arguments = parse_args(sys.argv[1:])
+    if arguments.command == "tui":
+        return _run_tui()  # owns the terminal and its own log file
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         stream=sys.stdout,
     )
-    arguments = parse_args(sys.argv[1:])
     if arguments.command == "setup":
         from sayso.linux import desktop_setup
 

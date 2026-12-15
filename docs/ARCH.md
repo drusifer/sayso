@@ -23,6 +23,8 @@ does not close every native input, hardware, accessibility or upgrade check.
 | `linux/former_name.py` | What is left from the old name: copies `~/.config/nerd-dock` once, whole or not at all, never changing it; the old desktop files and shortcut path |
 | `ui/qml/Main.qml`, `Settings.qml`, `DiffView.qml` | The production Material Dense mic/cleanup/comparison/settings views; no parallel Widgets frontend |
 | `presentation.py`, `ui/presentation.py`, `ui/comparison_model.py` | Shared state/actions, Qt properties/slots and comparison rows consumed by QML |
+| `tui/app.py`, `tui/render.py`, `tui/session.py`, `tui/clipboard.py` | Optional Textual view of the same `AppPresentation`: pure text rendering, key actions forwarded to the shared presenter, a session that is the window's `AppSession` without the window, and `wl-copy`/OSC 52 copy (no Qt imports) |
+| `ui/terminal.py`, `system/signals.py` | `sayso tui` entry: Textual on `QtAsyncio`'s GLib-backed loop, so the unchanged runtime, IBus and portal keep working ([ADR-0024](DECISIONS.md)); quit signals shared with the window |
 | `ui/diff_document.py` | Literal QTextDocument formatting for QML change views; no HTML parsing |
 | `stt_stream.py` | One stream: microphone capture, WebSocket protocol, flush |
 | `dictation.py` | The mic switch: a new stream per mic-on; input method activated before, restored after |
