@@ -4,6 +4,10 @@ The field, the IBus bus, the speech stream and the model are fakes, so no key
 reaches a real application.
 """
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 

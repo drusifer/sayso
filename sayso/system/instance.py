@@ -1,5 +1,7 @@
 """Single-owner Qt local command channel with private bounded connections."""
 
+import hashlib
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,10 +35,23 @@ def _directory(directory, *, create=False) -> Path:
     return path
 
 
+def endpoint_name(endpoint: Path) -> str:
+    """What Qt listens on: the socket path, or on Windows a flat pipe name."""
+    if os.name == "posix":
+        return str(endpoint)
+    # Pipe names live in one flat namespace and cannot hold a backslash.
+    return "sayso-" + hashlib.sha256(str(endpoint).encode()).hexdigest()[:24]
+
+
+def _endpoint_exists(endpoint: Path) -> bool:
+    """A socket file is checked on disk; a Windows pipe has no file to check."""
+    return owned_file(endpoint, socket=True) if os.name == "posix" else True
+
+
 def _connect(endpoint, timeout_ms):
     socket = QLocalSocket()
     socket.setReadBufferSize(RESPONSE_LIMIT + 1)
-    socket.connectToServer(str(endpoint))
+    socket.connectToServer(endpoint_name(Path(endpoint)))
     if socket.waitForConnected(timeout_ms):
         return socket
     error = socket.error()
@@ -58,7 +73,7 @@ def owner_present(*, directory=None, timeout_ms=100) -> bool:
     path = _directory(directory)
     locked = owned_file(path / "lock")
     endpoint = path / "ipc"
-    listening = owned_file(endpoint, socket=True)
+    listening = _endpoint_exists(endpoint)
     if locked:
         return True
     if not listening:
@@ -90,22 +105,24 @@ class CommandServer:
 
     def acquire(self) -> bool:
         owned_file(self._lock_path)
-        owned_file(self.endpoint, socket=True)
+        _endpoint_exists(self.endpoint)
         if not self._lock.tryLock(0):
             return False
         self._held = True
         try:
             self._lock_path.chmod(0o600)
-            if owned_file(self.endpoint, socket=True):
+            if _endpoint_exists(self.endpoint):
                 live = _connect(self.endpoint, 100)
                 if live is not None:
                     live.abort()
                     raise RuntimeError("Another owner is using the SaySo endpoint.")
+                # A Windows pipe goes away with its owner: nothing stale to remove.
                 # Revalidate immediately before cleanup; never remove a planted
                 # regular file/symlink or a live owner's endpoint.
-                owned_file(self.endpoint, socket=True)
-                if not QLocalServer.removeServer(str(self.endpoint)):
-                    raise RuntimeError("SaySo stale endpoint could not be removed.")
+                if os.name == "posix":
+                    owned_file(self.endpoint, socket=True)
+                    if not QLocalServer.removeServer(str(self.endpoint)):
+                        raise RuntimeError("SaySo stale endpoint could not be removed.")
             return True
         except Exception:
             self.close()
@@ -115,10 +132,11 @@ class CommandServer:
         if not self._held:
             raise RuntimeError("SaySo instance lock is not held.")
         self._handler = handler
-        if not self._server.listen(str(self.endpoint)):
+        if not self._server.listen(endpoint_name(self.endpoint)):
             raise RuntimeError("SaySo command channel could not start.")
         self._listening = True
-        self.endpoint.chmod(0o600)
+        if os.name == "posix":
+            self.endpoint.chmod(0o600)
 
     def _accept(self) -> None:
         while self._server.hasPendingConnections():
@@ -194,7 +212,7 @@ def send_command(command, *, directory=None, timeout_ms=1000) -> bool | None:
     frame = encode_command(command)
     path = _directory(directory)
     endpoint = path / "ipc"
-    if not owned_file(endpoint, socket=True):
+    if not _endpoint_exists(endpoint):
         return None
     owned_file(path / "lock")
     deadline = time.monotonic() + timeout_ms / 1000

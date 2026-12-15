@@ -45,7 +45,6 @@ class AudioCapture(QObject):
             self.stop_source()
             raise OSError("The microphone could not be opened.")
         self._io.readyRead.connect(self.drain)
-        self._source.stateChanged.connect(self.state_changed)
 
     @Slot()
     def drain(self) -> None:
@@ -63,7 +62,11 @@ class AudioCapture(QObject):
             self.buffer.feed(data)
         QTimer.singleShot(0, self.drain)
 
-    def state_changed(self, _state) -> None:
+    def check(self) -> None:
+        """End a capture whose source failed.
+
+        Polled: PySide cannot pass `stateChanged`'s argument to Python.
+        """
         if self._source and self._source.error() != QtAudio.Error.NoError:
             self.kill()
 
@@ -124,6 +127,7 @@ class AudioService(QObject):
         self.name = device.description() if not device.isNull() else ""
         live = []
         for capture in self._captures:
+            capture.check()
             if capture.buffer.closed:
                 capture.stop_source()
                 capture.deleteLater()

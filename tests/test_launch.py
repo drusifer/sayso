@@ -7,13 +7,31 @@ from unittest.mock import MagicMock
 import pytest
 
 from sayso.command_protocol import Command
-from sayso.system.launch import launch
+from sayso.system.launch import DETACHED, launch
+
+
+def test_on_windows_the_app_starts_windowless_and_detached(monkeypatch):
+    monkeypatch.setattr("sayso.system.launch.WINDOWS", True)
+    monkeypatch.setattr(sys, "argv", ["main.py"])
+    monkeypatch.setattr("sayso.system.launch.windowless_python", lambda: "pythonw")
+    spawn = MagicMock()
+    launch(Command("toggle"), spawn=spawn, send=lambda *a, **kw: True)
+    assert spawn.call_args.args[0] == [
+        "pythonw",
+        "-P",
+        "-m",
+        "sayso.main",
+        "--background",
+    ]
+    assert spawn.call_args.kwargs["creationflags"] == DETACHED
+    assert "start_new_session" not in spawn.call_args.kwargs
 
 
 @pytest.mark.parametrize("installed", [True, False])
 def test_background_child_preserves_installed_identity_but_not_source(
     tmp_path, monkeypatch, installed
 ):
+    monkeypatch.setattr("sayso.system.launch.WINDOWS", False)
     entry = tmp_path / ("sayso" if installed else "main.py")
     entry.write_text("fixture; never executed")
     entry.chmod(0o700)
@@ -28,7 +46,10 @@ def test_background_child_preserves_installed_identity_but_not_source(
     assert spawn.call_args.args[0] == expected
 
 
-def test_launch_background_waits_then_delivers_exactly_once_after_owner_ready():
+def test_launch_background_waits_then_delivers_exactly_once_after_owner_ready(
+    monkeypatch,
+):
+    monkeypatch.setattr("sayso.system.launch.WINDOWS", False)
     child = MagicMock()
     child.poll.return_value = None
     spawn = MagicMock(return_value=child)

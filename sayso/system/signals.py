@@ -2,7 +2,11 @@
 
 import signal
 
-QUIT_SIGNALS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+QUIT_SIGNALS = tuple(  # Windows has no SIGHUP
+    getattr(signal, name)
+    for name in ("SIGHUP", "SIGINT", "SIGTERM")
+    if hasattr(signal, name)
+)
 
 
 class QuitSignals:

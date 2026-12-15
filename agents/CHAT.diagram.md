@@ -1,8 +1,6 @@
 # CHAT.md — Conversation Flow
 
-Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `bobp chat-diagram` (or it regenerates automatically on every `bobp chat`).
-
-## 📅 2026-12-09
+Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `make chat_diagram` (or it regenerates automatically on every `make chat`).
 
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
@@ -13,10 +11,14 @@ sequenceDiagram
     participant User
     participant Morpheus
     participant Switch
+    participant morpheus
     participant Neo
+    participant trin
     participant Trin
     participant Tank
+    participant user
     participant Bob
+    participant neo
     participant Smith
     participant Cypher
     participant Mouse
@@ -31,9 +33,9 @@ sequenceDiagram
     Note right of User: "Owner asked why the hold<br/>is 120 s ('incredibly<br/>long... What is that<br/>for?'). Told: only a<br/>safety watch for keys,<br/>clicks or paste between<br/>dic…"
     Morpheus->>Switch: "handoff"
     Note right of Morpheus: "Phase 5 design:<br/>ARCH_SPRINT5 (s4, s5.2,<br/>s5.3, s5.5, s9b),<br/>ADR-0016, task.md Phase<br/>5 + Owner Gate 2a. No-<br/>preview apps: spoken<br/>words landed i…"
-    Switch->>Morpheus: "handoff"
+    Switch->>morpheus: "handoff"
     Note right of Switch: "security gate (phase 5):<br/>build OK with ENABLED<br/>False. Owner acceptance<br/>NOT adequate, constant<br/>stays off, no accepted-<br/>risks.json entry. 'Sur…"
-    Neo->>Trin: "handoff"
+    Neo->>trin: "handoff"
     Note right of Neo: "Phase 5 built (Tasks<br/>5.1): landed fix words<br/>removed with the old<br/>tail, EXPIRY 30,<br/>no_preview split into no<br/>_box_text/no_words/mixed<br/>_words/no…"
     Switch->>Trin: "handoff"
     Note right of Switch: "security gate (phase 5):<br/>No blocking findings.<br/>Acceptance recorded,<br/>expires 2027-03-09. Neo:<br/>ENABLED stays False<br/>until Trin 5.2 and<br/>Morpheu…"
@@ -47,11 +49,11 @@ sequenceDiagram
     Note right of Trin: "*qa uat phase-5 re-run:<br/>PASS. 47 passed<br/>(test_fix_bare_uat,<br/>test_fix_uat), guide<br/>line fixed, ENABLED<br/>False, full suite and<br/>lint per Neo. Ta…"
     Neo->>Trin: "handoff"
     Note right of Neo: "ENABLED = True in<br/>field_replace.py, off-<br/>mode tests pinned False,<br/>guide, ARCH, ADR-0016,<br/>task.md Owner Gate<br/>updated. make test 652<br/>passed, 1…"
-    Tank->>User: "handoff"
+    Tank->>user: "handoff"
     Note right of Tank: "SDLC section 7 now lists<br/>all release steps,<br/>section 6 release row<br/>matches. Docs only,<br/>uncommitted. @Drew"
     Neo->>Trin: "handoff"
     Note right of Neo: "sayso rename + public<br/>server config + 'sayso<br/>setup' done, 681 pass,<br/>lint clean, uncommitted.<br/>@Tank SDLC/pyproject<br/>metadata still yours.<br/>@Tr…"
-    Oracle->>User: "handoff"
+    Oracle->>user: "handoff"
     Note right of Oracle: "groom for SaySo done,<br/>uncommitted: living docs<br/>renamed, ADR-0017,<br/>stt-*.md to<br/>docs/archive. Before<br/>PyPI: LICENSE is GPL v3<br/>but README/pypro…"
     User->>All: "request"
     Note right of User: "Settings panel: view and<br/>edit the speech server<br/>(stt.env: address, API<br/>key) and each provider's<br/>model (Gemini, Claude,<br/>Codex, Inkling, Jev)…"
@@ -65,9 +67,9 @@ sequenceDiagram
     Note right of Neo: "D1 fixed: all values<br/>checked before any file<br/>is written. D2 fixed:<br/>Settings shows why the<br/>server is not usable,<br/>without repeating the<br/>addre…"
     Switch->>Morpheus: "handoff"
     Note right of Switch: "security gate: No<br/>blocking findings<br/>(Settings<br/>server/key/models). Key<br/>masked, unlogged, 0600,<br/>legacy key stays home,<br/>no argv/line injection…"
-    Morpheus->>Neo: "handoff"
+    Morpheus->>neo: "handoff"
     Note right of Morpheus: "@Neo *swe fix: CHANGES<br/>REQUIRED (one, small).<br/>Delete dead<br/>Fields.saved()<br/>(sayso/fields.py:36-37)<br/>and its two calls (sayso<br/>/settings_window.p…"
-    Smith->>Neo: "reject"
+    Smith->>neo: "reject"
     Note right of Smith: "REJECT *user test (code<br/>only, not run). BLOCKING<br/>server_config.py:41-52:<br/>with the boxes in view,<br/>says edit a file and<br/>STT_ names. FIX #quot;Spee…"
     Bob->>User: "bloop done"
     Note right of Bob: "impl done: Settings<br/>server + models. Smith's<br/>wording applied, 699<br/>pass, 1 skipped, lint<br/>clean. Uncommitted. Not<br/>yet seen running."
@@ -111,26 +113,7 @@ sequenceDiagram
     Note right of Smith: "Qt spike review: APPROVE<br/>to judge looks only, not<br/>a11y/Windows. Pick<br/>styled + native title<br/>bar. Caveats: shots<br/>taller than 840 window,<br/>spik…"
     Bob->>User: "bloop done"
     Note right of Bob: "Qt look prototype ready<br/>(spikes/qt_look), Smith<br/>approved for judging the<br/>look. Waiting on the<br/>user's verdict before<br/>sprint stories."
-```
-
-## 📅 2026-12-10
-
-```mermaid
-%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
-sequenceDiagram
-    autonumber
-    participant User
-    participant All
-    participant Bob
-    participant Cypher
-    participant Smith
-    participant Morpheus
-    participant Switch
-    participant Mouse
-    participant Tank
-    participant Neo
-    participant Trin
-    Note over User,Trin: 📅 2026-12-10
+    Note over Oracle,Mouse: 📅 2026-12-10
     User->>All: "request"
     Note right of User: "continue sprint. (Qt<br/>look: needs work but<br/>looks fine.)"
     Bob->>Cypher: "handoff"
@@ -351,25 +334,7 @@ sequenceDiagram
     Note right of Morpheus: "Morpheus final Phase3<br/>review: one cleanup/fix<br/>seam and one bounded<br/>process I/O API. Why:<br/>confirm DRY/KISS and<br/>Phase4 readiness after<br/>QA/sec…"
     Morpheus->>Neo: "handoff"
     Note right of Morpheus: "Phase3 APPROVE after<br/>Trin PASS and Switch<br/>H5/H6 clear. rubric<br/>LOOP_IMPL: TFIRST=S<br/>VERIF=S MODUL=S<br/>REGRESS=S BUDGET=S. One<br/>injected cleanup/…"
-```
-
-## 📅 2026-12-11
-
-```mermaid
-%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
-sequenceDiagram
-    autonumber
-    participant User
-    participant All
-    participant Neo
-    participant Trin
-    participant Switch
-    participant Morpheus
-    participant Oracle
-    participant Tank
-    participant Bob
-    participant Smith
-    Note over User,Smith: 📅 2026-12-11
+    Note over Oracle,Mouse: 📅 2026-12-11
     User->>All: "request"
     Note right of User: "continue please — resume<br/>Qt-only Linux parity<br/>after interrupted<br/>Phase4, KISS and DRY, no<br/>GTK/fallback."
     Neo->>Trin: "handoff"
@@ -481,7 +446,7 @@ sequenceDiagram
     Bob->>All: "checkpoint"
     Note right of Bob: "Live make run23:21:55<br/>succeeds after stale-<br/>lock helper None-<br/>returnfix (realprivate<br/>regression19pass/lint).<br/>UIclipping49passDPR2<br/>actualdescr…"
     Neo->>Bob: "handoff"
-    Note right of Neo: "Standard Qt control<br/>style restored: removed<br/>controlskins/globalpalet<br/>teQSS, retained<br/>layout/mic and minimal a<br/>ppaccents.22focusedDPR2p<br/>ass/lin…"
+    Note right of Neo: "Standard Qt control<br/>style restored: removed <br/>controlskins/globalpalet<br/>teQSS, retained<br/>layout/mic and minimal a<br/>ppaccents.22focusedDPR2p<br/>ass/lin…"
     Bob->>All: "checkpoint"
     Note right of Bob: "Qt controls restored to<br/>native style/palette:<br/>removed standardcontrol/<br/>globalpalette QSS, no cu<br/>stomscrollbars/dropdowns<br/>/theme deps.22focused…"
     User->>All: "request"
@@ -512,25 +477,7 @@ sequenceDiagram
     Note right of Morpheus: "Morpheus amends accepted<br/>presentation design:<br/>plain Python<br/>AppPresentation + thin<br/>Qt QObject adapter, no<br/>new frontends/framework.<br/>Why: reus…"
     Morpheus->>Neo: "handoff"
     Note right of Morpheus: "Accepted neutral<br/>refinement documented in<br/>QML_PRESENTATION.md/ADR0<br/>023: plain<br/>AppPresentation<br/>immutable state+actions,<br/>thin QtAppPresentatio…"
-```
-
-## 📅 2026-12-12
-
-```mermaid
-%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
-sequenceDiagram
-    autonumber
-    participant Neo
-    participant Bob
-    participant Trin
-    participant All
-    participant Switch
-    participant Morpheus
-    participant User
-    participant Tank
-    participant Oracle
-    participant Smith
-    Note over Neo,Smith: 📅 2026-12-12
+    Note over Oracle,Mouse: 📅 2026-12-12
     Neo->>Bob: "handoff"
     Note right of Neo: "Neutral presentation<br/>seam ready: frozen<br/>Python state/actions +<br/>ID/revision CopyIntent,<br/>thin QObject used by<br/>existing Widgets,<br/>notices moved…"
     Trin->>All: "init"
@@ -613,27 +560,7 @@ sequenceDiagram
     Note right of Neo: "Waiting/short-window<br/>polish ready:<br/>enabled190px answer<br/>placeholders stable,<br/>independentnativepane<br/>scroll+status/recovery<br/>beforeOutput, rela…"
     Neo->>Bob: "handoff"
     Note right of Neo: "DirectGTK-reference<br/>correction READY: origin<br/>alscreenshots+source<br/>matched via<br/>stockMaterial<br/>rows/card/mic/headers, a<br/>ctualGioPangofont+9nativ<br/>…"
-```
-
-## 📅 2026-12-14
-
-```mermaid
-%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
-sequenceDiagram
-    autonumber
-    participant Neo
-    participant Bob
-    participant Switch
-    participant All
-    participant Oracle
-    participant Tank
-    participant User
-    participant Cypher
-    participant Morpheus
-    participant Mouse
-    participant Smith
-    participant Trin
-    Note over Neo,Trin: 📅 2026-12-14
+    Note over Oracle,Mouse: 📅 2026-12-14
     Neo->>Bob: "handoff"
     Note right of Neo: "Removed nine explicit<br/>bold overrides from<br/>production Main/Settings<br/>QML, existing native-<br/>font test now expects<br/>regular headings and<br/>passes (…"
     Neo->>Bob: "handoff"
@@ -696,4 +623,22 @@ sequenceDiagram
     Note right of Tank: "0.8.0 released/tagged<br/>ca5a381,<br/>workflow49388873515<br/>build+publish SUCCESS,<br/>normal pypi approval don<br/>e.900passed/1skip,lint/s<br/>ecrets/packagePAS…"
     Bob->>All: "checkpoint"
     Note right of Bob: "0.8.0 live on PyPI at ca<br/>5a381.900pass/1skip,lint<br/>/secrets PASS. Public<br/>wheel+sdist hashes match<br/>index,81 Python/QML<br/>files match tag,3QML<br/>pre…"
+    Neo->>All: "update"
+    Note right of Neo: "Windows dictation from<br/>source now runs (F9,<br/>SendInput, named pipe),<br/>unverified against a<br/>real server. Why: owner<br/>asked to get Windows up.<br/>N…"
+    Switch->>Neo: "handoff"
+    Note right of Switch: "Windows diff review:<br/>passed, 3 Low (pipe<br/>owner not checked,<br/>launch lacks -P, Output<br/>text unfiltered).<br/>Details in<br/>agents/switch/state.md.<br/>SE…"
+    User->>All: "request"
+    Note right of User: "Owner: did you init bob<br/>protocol? / Windows must<br/>be the same as Linux<br/>(cleanup, compare,<br/>prompt, fix, password<br/>handling). Why: init log<br/>ste…"
+    Bob->>Neo: "resume"
+    Note right of Bob: "Bob Protocol init (by<br/>hand: local bobp lacks<br/>current skills, read<br/>from BobProtocol<br/>origin/main). Resuming<br/>Windows work, owner<br/>requires full…"
+    User->>All: "request"
+    Note right of User: "let's continue the<br/>windows work with bobp<br/>now"
+    Tank->>All: "update"
+    Note right of Tank: "Windows bootstrap done:<br/>mise+Task installed,<br/>venv/Scripts in<br/>Taskfile, test_win_keys<br/>11 passed via bobp make.<br/>Why: owner approved, no<br/>appro…"
+    User->>All: "request"
+    Note right of User: "using bob protocol<br/>please (continue: one<br/>platform module each for<br/>Linux and Windows)"
+    Neo->>All: "init"
+    Note right of Neo: "*swe refactor: move<br/>WINDOWS branches into<br/>sayso/linux/host.py and<br/>sayso/win/host.py,<br/>chosen once in<br/>system/host.py. Why:<br/>owner asked for DR…"
+    Cypher->>Smith: "pm handoff"
+    Note right of Cypher: "Sprint 8 stories<br/>(SAYSO-28..34) in docs/s<br/>prints/USER_STORIES_SPRI<br/>NT8.md, 3 owner<br/>questions open. Neo<br/>refactor moves to phase<br/>1, no code cha…"
 ```

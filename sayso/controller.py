@@ -4,6 +4,8 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from sayso.system.host import WINDOWS
+
 logger = logging.getLogger("sayso.controller")
 POLL_MS = 250
 LOOK = {
@@ -13,12 +15,14 @@ LOOK = {
 CONNECTING = ("Connecting…", "Stop", "content-loading-symbolic")
 OFFLINE = ("Not connected", "Stop", "network-offline-symbolic")
 OFFLINE_HINT = "Your words are not being typed. Retrying…"
+# Windows keeps Super+Z for itself, so the key there is F9 (ADR-0019).
+KEY_NAME = "F9" if WINDOWS else "Super+Z"
 HINT = {
-    False: "Press Super+Z to start or stop.",
-    True: "Hold Super+Z while you speak.",
+    False: f"Press {KEY_NAME} to start or stop.",
+    True: f"Hold {KEY_NAME} while you speak.",
 }
 HOLD_LABEL = "Hold to talk"
-HOLD_SUBTITLE = "Hold Super+Z instead of toggling."
+HOLD_SUBTITLE = f"Hold {KEY_NAME} instead of toggling."
 COMPARE_SUBTITLE = "Also run the other models, side by side."
 
 

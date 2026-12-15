@@ -1,6 +1,7 @@
 """Thin real Qt socket integration, confined to short private temporary paths."""
 
 # ruff: noqa: S101
+import os
 import socket
 import subprocess
 import sys
@@ -81,6 +82,7 @@ def test_one_owner_roundtrip_token_and_bounded_reply(qt_app, directory):
     assert not server.endpoint.exists()
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Unix socket files")
 @pytest.mark.parametrize("kind", ["socket-symlink", "lock-symlink", "regular-endpoint"])
 def test_planted_resources_are_refused_without_unlink(qt_app, directory, kind):
     target = directory / "keep"

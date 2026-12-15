@@ -1,5 +1,9 @@
 """NDOCK-18: `prompt` and `fix` words look different in Output text as they stream."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 

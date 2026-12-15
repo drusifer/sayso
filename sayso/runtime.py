@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from sayso import server_config
 from sayso.stt_stream import StreamingSTT, asr_url
+from sayso.system.host import WINDOWS
 from sayso.system.paths import config_dir
 
 logger = logging.getLogger("sayso.runtime")
@@ -34,7 +35,30 @@ class Runtime:
                 self.notifications.close(final_warning=self.cleanup.quit_warning)
 
 
+def stream_factory(text_entry, sounds, audio):
+    """A new speech stream per mic-on, on every platform."""
+    from sayso.sound_cues import CLOSED, FAILED, READY
+
+    def new_stream(on_text=None) -> StreamingSTT:
+        server = server_config.load()
+        return StreamingSTT(
+            server.url,
+            server.api_key,
+            on_text or text_entry.commit_from_thread,
+            on_open=lambda: sounds.play(READY),
+            on_close=lambda: sounds.play(CLOSED),
+            on_fail=lambda: sounds.play(FAILED),
+            open_capture=audio.open_capture,
+        )
+
+    return new_stream
+
+
 def create_runtime() -> Runtime:
+    if WINDOWS:
+        from sayso.win.runtime import create_runtime as create_windows_runtime
+
+        return create_windows_runtime()
     from sayso.best_cleanup import BestCleaner
     from sayso.cleanup import AgyCleaner
     from sayso.cleanup_mode import CleanupMode
@@ -50,7 +74,7 @@ def create_runtime() -> Runtime:
     from sayso.model_choice import ModelChoice
     from sayso.model_switches import ModelSwitches
     from sayso.other_models import ClaudeCleaner
-    from sayso.sound_cues import CLEANUP, CLOSED, FAILED, READY
+    from sayso.sound_cues import CLEANUP, FAILED
     from sayso.system.audio import AudioService
     from sayso.system.launch import installed_entry
     from sayso.system.notify import Notifications
@@ -63,18 +87,7 @@ def create_runtime() -> Runtime:
     audio = AudioService()
     notifications = Notifications()
 
-    def new_stream(on_text=None) -> StreamingSTT:
-        server = server_config.load()
-        return StreamingSTT(
-            server.url,
-            server.api_key,
-            on_text or text_entry.commit_from_thread,
-            on_open=lambda: sounds.play(READY),
-            on_close=lambda: sounds.play(CLOSED),
-            on_fail=lambda: sounds.play(FAILED),
-            open_capture=audio.open_capture,
-        )
-
+    new_stream = stream_factory(text_entry, sounds, audio)
     server = server_config.load()
     if server.problem:
         logger.warning(server.problem)

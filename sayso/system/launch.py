@@ -5,7 +5,16 @@ import subprocess  # nosec B404
 import sys
 import time
 
+from sayso.system.host import WINDOWS
 from sayso.system.instance import send_command
+
+# DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP; subprocess only names them on Windows.
+DETACHED = 0x00000008 | 0x00000200
+
+
+def windowless_python() -> str:
+    candidate = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    return candidate if os.path.isfile(candidate) else sys.executable
 
 
 def installed_entry(argv0: str | None = None) -> str | None:
@@ -27,9 +36,17 @@ def launch(command, *, spawn=subprocess.Popen, send=send_command, timeout=3.0) -
         if entry
         else [sys.executable, "-m", "sayso.main", "--background"]
     )
+    if WINDOWS:
+        # pythonw, and no console: the app must outlive the terminal it came from.
+        if not entry:
+            # -P: never import from whatever folder the command was typed in (H6).
+            argv[:1] = [windowless_python(), "-P"]
+        detach = {"creationflags": DETACHED}
+    else:
+        detach = {"start_new_session": True}
     child = spawn(
         argv,
-        start_new_session=True,
+        **detach,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

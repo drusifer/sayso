@@ -186,73 +186,79 @@ ApplicationWindow {
                                 onToggled: presentation.setHold(checked)
                             }
                         }
-                        ToolSeparator { orientation: Qt.Horizontal; horizontalPadding: 0; verticalPadding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
-                        RowLayout {
+                        ColumnLayout {
+                            objectName: "cleanupRows"
+                            visible: presentation.labels.cleanupOffered !== false
                             Layout.fillWidth: true
-                            spacing: 12
-                            ColumnLayout {
+                            spacing: 4
+                            ToolSeparator { orientation: Qt.Horizontal; horizontalPadding: 0; verticalPadding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
+                            RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 2
-                                Label { text: "Cleanup"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                                Label {
-                                    text: presentation.labels.cleanupSubtitle
-                                    font: window.helperFont
-                                    color: window.helperColor
-                                    wrapMode: Text.WordWrap
+                                spacing: 12
+                                ColumnLayout {
                                     Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: "Cleanup"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                                    Label {
+                                        text: presentation.labels.cleanupSubtitle
+                                        font: window.helperFont
+                                        color: window.helperColor
+                                        wrapMode: Text.WordWrap
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                                Switch {
+                                    objectName: "cleanupSwitch"
+                                    Accessible.name: "Cleanup"
+                                    checked: window.view.cleanup.enabled
+                                    onToggled: presentation.setCleanup(checked)
                                 }
                             }
-                            Switch {
-                                objectName: "cleanupSwitch"
-                                Accessible.name: "Cleanup"
-                                checked: window.view.cleanup.enabled
-                                onToggled: presentation.setCleanup(checked)
-                            }
-                        }
-                        ToolSeparator { orientation: Qt.Horizontal; horizontalPadding: 0; verticalPadding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
-                        GridLayout {
-                            objectName: "modelRow"
-                            Layout.fillWidth: true
-                            columns: width >= modelLabel.implicitWidth + modelChoice.Layout.minimumWidth + 12 ? 2 : 1
-                            columnSpacing: 12
-                            Label { id: modelLabel; text: "Cleanup model"; Layout.fillWidth: true }
-                            ComboBox {
-                                id: modelChoice
-                                objectName: "modelChoice"
-                                model: window.view.cleanup.models
-                                currentIndex: model.indexOf(window.view.cleanup.model)
-                                onActivated: Qt.callLater(presentation.setModel, currentText)
-                                flat: true
-                                implicitContentWidthPolicy: ComboBox.WidestText
-                                Layout.preferredWidth: Math.max(implicitWidth, modelMetrics.advanceWidth + leftPadding + rightPadding + contentItem.leftPadding + contentItem.rightPadding)
-                                Layout.minimumWidth: Layout.preferredWidth
-                                Accessible.name: "Cleanup model"
-                                Layout.alignment: Qt.AlignRight
-                                TextMetrics { id: modelMetrics; font: modelChoice.font; text: modelChoice.displayText }
-                            }
-                        }
-                        ToolSeparator { orientation: Qt.Horizontal; padding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-                            ColumnLayout {
+                            ToolSeparator { orientation: Qt.Horizontal; horizontalPadding: 0; verticalPadding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
+                            GridLayout {
+                                objectName: "modelRow"
                                 Layout.fillWidth: true
-                                spacing: 2
-                                Label { text: "Compare models"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                                Label {
-                                    objectName: "compareDescription"
-                                    text: presentation.labels.compareSubtitle
-                                    font: window.helperFont
-                                    color: window.helperColor
-                                    wrapMode: Text.WordWrap
-                                    Layout.fillWidth: true
+                                columns: width >= modelLabel.implicitWidth + modelChoice.Layout.minimumWidth + 12 ? 2 : 1
+                                columnSpacing: 12
+                                Label { id: modelLabel; text: "Cleanup model"; Layout.fillWidth: true }
+                                ComboBox {
+                                    id: modelChoice
+                                    objectName: "modelChoice"
+                                    model: window.view.cleanup.models
+                                    currentIndex: model.indexOf(window.view.cleanup.model)
+                                    onActivated: Qt.callLater(presentation.setModel, currentText)
+                                    flat: true
+                                    implicitContentWidthPolicy: ComboBox.WidestText
+                                    Layout.preferredWidth: Math.max(implicitWidth, modelMetrics.advanceWidth + leftPadding + rightPadding + contentItem.leftPadding + contentItem.rightPadding)
+                                    Layout.minimumWidth: Layout.preferredWidth
+                                    Accessible.name: "Cleanup model"
+                                    Layout.alignment: Qt.AlignRight
+                                    TextMetrics { id: modelMetrics; font: modelChoice.font; text: modelChoice.displayText }
                                 }
                             }
-                            Switch {
-                                objectName: "compareSwitch"
-                                Accessible.name: "Compare models"
-                                checked: window.comparing
-                                onToggled: presentation.setCompare(checked)
+                            ToolSeparator { orientation: Qt.Horizontal; padding: 0; Layout.preferredHeight: 1; Layout.fillWidth: true }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 12
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: "Compare models"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                                    Label {
+                                        objectName: "compareDescription"
+                                        text: presentation.labels.compareSubtitle
+                                        font: window.helperFont
+                                        color: window.helperColor
+                                        wrapMode: Text.WordWrap
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                                Switch {
+                                    objectName: "compareSwitch"
+                                    Accessible.name: "Compare models"
+                                    checked: window.comparing
+                                    onToggled: presentation.setCompare(checked)
+                                }
                             }
                         }
                     }

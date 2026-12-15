@@ -1,5 +1,9 @@
 """Shared controller entry points preserve real dictation/cleanup privacy rules."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # pytest assertions express expectations, not application validation.
 # ruff: noqa: S101
 

@@ -16,7 +16,9 @@ vars:
   TASK_BIN:
     sh: command -v task 2>/dev/null || command -v go-task 2>/dev/null || echo task
   VENV: venv
-  PY: '{{.VENV}}/bin/python'
+  PY: '{{.VENV}}/{{if eq OS "windows"}}Scripts/python.exe{{else}}bin/python{{end}}'
+  # `python3` on Windows may be the Microsoft Store stub.
+  SYSTEM_PY: '{{if eq OS "windows"}}python{{else}}python3{{end}}'
 
 env:
   PATH: '{{.HOME}}/.local/share/mise/shims:{{.HOME}}/.local/bin:/snap/bin:{{.PATH}}'
@@ -47,9 +49,9 @@ tasks:
       - '{{.VENV}}/.setup.stamp'
     method: checksum
     cmds:
-      - python3 -m venv --system-site-packages {{.VENV}}
-      - '{{.VENV}}/bin/pip install --upgrade pip'
-      - '{{.VENV}}/bin/pip install -e ".[dev]"'
+      - '{{.SYSTEM_PY}} -m venv --system-site-packages {{.VENV}}'
+      - '{{.PY}} -m pip install --upgrade pip'
+      - '{{.PY}} -m pip install -e ".[dev]"'
       - touch {{.VENV}}/.setup.stamp
 
   install-hooks:

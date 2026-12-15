@@ -1,5 +1,9 @@
 """Offscreen main-screen interactions; fields, models and native calls are fakes."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # ruff: noqa: S101
 from types import SimpleNamespace
 from unittest.mock import MagicMock

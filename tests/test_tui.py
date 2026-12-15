@@ -162,7 +162,8 @@ class TestEntry:
         app.eventDispatcher().metaObject().className.return_value = (
             "QEventDispatcherUNIX"
         )
-        with pytest.raises(StartupError):
+        linux = patch("sayso.ui.application.WINDOWS", False)
+        with linux, pytest.raises(StartupError):
             asyncio.run(terminal.serve(app, MagicMock(), MagicMock()))
 
     def test_missing_textual_prints_the_install_hint(self, capsys):

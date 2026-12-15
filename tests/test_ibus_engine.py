@@ -1,5 +1,9 @@
 """IBus engine and restore helper (IBus objects are mocked; gi must be installed)."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch

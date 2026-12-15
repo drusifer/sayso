@@ -1,5 +1,9 @@
 """Thin offscreen Qt bindings; all native/service boundaries are synthetic."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # ruff: noqa: S101
 import os
 from unittest.mock import MagicMock, patch

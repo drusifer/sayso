@@ -1976,3 +1976,55 @@ https://github.com/drusifer/sayso/releases/tag/v0.8.0
 ---
 [<small>2026-12-14 15:53:14</small>] [**Bob**]->[**all**] *checkpoint*:
  0.8.0 live on PyPI at ca5a381.900pass/1skip;lint/secrets PASS. Public wheel+sdist hashes match index;81 Python/QML files match tag,3QML present. Why: verify actual published bytes. No desktop install; stash preserved. Release complete.
+
+---
+[<small>2026-12-14 19:37:20</small>] [**Neo**]->[**all**] *update*:
+ Windows dictation from source now runs (F9, SendInput, named pipe); unverified against a real server. Why: owner asked to get Windows up. Not done: password detection, lock stop, installer. Uncommitted.
+
+---
+[<small>2026-12-14 19:39:41</small>] [**Switch**]->[**Neo**] *handoff*:
+ Windows diff review: passed, 3 Low (pipe owner not checked; launch lacks -P; Output text unfiltered). Details in agents/switch/state.md. SEC-014/015 stay open. @Neo *swe fix.
+
+---
+[<small>2026-12-14 20:31:44</small>] [**User**]->[**all**] *request*:
+ Owner: did you init bob protocol? / Windows must be the same as Linux (cleanup, compare, prompt, fix, password handling). Why: init log step; request recorded.
+
+---
+[<small>2026-12-14 20:31:59</small>] [**Bob**]->[**Neo**] *resume*:
+ Bob Protocol init (by hand: local bobp lacks current skills, read from BobProtocol origin/main). Resuming Windows work; owner requires full Linux parity. @Neo *swe impl. Why: owner request; *impl loop.
+
+---
+[<small>2026-12-14 20:40:09</small>] [**User**]->[**all**] *request*:
+ let's continue the windows work with bobp now
+
+---
+[<small>2026-12-14 20:45:26</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+...........                                                              [100%]
+
+11 passed in 0.72s
+
+
+---
+[<small>2026-12-14 20:45:32</small>] [**Tank**]->[**all**] *update*:
+ Windows bootstrap done: mise+Task installed, venv/Scripts in Taskfile; test_win_keys 11 passed via bobp make. Why: owner approved; no approved test path existed. docs/SDLC.md not yet updated.
+
+---
+[<small>2026-12-14 20:48:47</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+...........                                                              [100%]
+
+11 passed in 0.98s
+
+
+---
+[<small>2026-12-14 20:49:51</small>] [**User**]->[**all**] *request*:
+ using bob protocol please (continue: one platform module each for Linux and Windows)
+
+---
+[<small>2026-12-14 20:49:51</small>] [**Neo**]->[**all**] *init*:
+ *swe refactor: move WINDOWS branches into sayso/linux/host.py and sayso/win/host.py, chosen once in system/host.py. Why: owner asked for DRY.
+
+---
+[<small>2026-12-14 20:50:23</small>] [**Cypher**]->[**Smith**] *pm handoff*:
+ Sprint 8 stories (SAYSO-28..34) in docs/sprints/USER_STORIES_SPRINT8.md; 3 owner questions open. Neo refactor moves to phase 1, no code changed. @Smith *user review sprint8

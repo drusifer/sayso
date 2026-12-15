@@ -4,6 +4,10 @@ The fake app holds a real box: commits append to it and a forwarded BackSpace
 removes its last character. Replacement is switched on for these tests only.
 """
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 

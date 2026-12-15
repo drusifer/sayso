@@ -33,7 +33,11 @@ class TestImports(unittest.TestCase):
             "        print(m.name)\n"
         )
         self.assertEqual(
-            set(run(code).splitlines()), {"sayso.win.keys", "sayso.win.native"}
+            set(run(code).splitlines()),
+            {
+                f"sayso.win.{name}"
+                for name in ("keys", "native", "runtime", "text_entry")
+            },
         )
 
     def test_the_linux_entry_point_loads_nothing_of_windows(self):

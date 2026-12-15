@@ -3,6 +3,10 @@
 Only the field, the IBus bus, the speech stream and the model are fakes.
 """
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 

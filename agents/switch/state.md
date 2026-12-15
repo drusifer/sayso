@@ -63,3 +63,8 @@ The following dated observations retain their original evidence. Earlier “not 
 - Re-check SEC-011 at its recorded trigger/expiry; no new acceptance was recorded by this documentation task.
 
 *Last updated: 2026-12-14.*
+
+### 2026-12-14 *sec review: uncommitted Windows-from-source diff (latest; Windows no longer parked)
+- `security gate (windows diff): passed with Low findings`. No new High/Critical/Medium. SEC-014 and SEC-015 (Medium, open, README discloses) are not closed and not accepted.
+- Low, open: (1) pipe name is predictable and neither end checks the pipe owner (`system/instance.py`); (2) detached launch lacks `-P` (`system/launch.py`, unmet H6); (3) Output text/Copy get unfiltered server words (`cleanup_mode.py` drain, unmet H1). Also H3: legacy key file still read on Windows.
+- Evidence: throwaway test pipe on the owner's machine: DACL = owner only; connect via computer name/127.0.0.1 refused; Qt listens on a name another server holds. Cross-user squat not reproduced. No tests or secret scan run; no source edits.

@@ -1,5 +1,9 @@
 """Toggle or hold: who owns Super+Z, and what the portal reports (needs gi)."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 import tempfile
 import unittest
 from pathlib import Path

@@ -1,5 +1,9 @@
 """Development-only graceful release against fake bus/IPC and a bounded clock."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # ruff: noqa: S101
 from collections import deque
 from unittest.mock import MagicMock

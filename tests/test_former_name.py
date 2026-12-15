@@ -1,5 +1,9 @@
 """What is left from when the app was Nerd-Dock. Temporary directories only."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 import contextlib
 import io
 import stat

@@ -1,5 +1,9 @@
 """The wiring that unit tests of the parts cannot see. Nothing real is started."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 import tempfile
 import unittest
 from pathlib import Path

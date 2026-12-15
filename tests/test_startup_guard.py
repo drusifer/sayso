@@ -1,5 +1,9 @@
 """Source startup checks for an existing owner without activating/stopping it."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # ruff: noqa: S101
 from unittest.mock import MagicMock
 

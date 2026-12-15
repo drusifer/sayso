@@ -172,6 +172,14 @@ class Native:
         )
         return message.wParam if got and message.message == WM_HOTKEY else None
 
+    def hotkey(self, message: int) -> int | None:
+        """The ident of a claimed key, if the MSG at `message` says one was pressed.
+
+        For Qt, which owns the message loop and hands each message to a filter.
+        """
+        msg = MSG.from_address(message)
+        return msg.wParam if msg.message == WM_HOTKEY else None
+
     def is_down(self, vk: int) -> bool:
         return bool(self._user32.GetAsyncKeyState(vk) & 0x8000)
 

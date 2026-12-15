@@ -1,5 +1,9 @@
 """Explicit Qt setup upgrades a private fixture, never the owner's desktop."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 # ruff: noqa: S101
 from unittest.mock import MagicMock
 

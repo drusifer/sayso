@@ -6,6 +6,7 @@ import sys
 from contextlib import contextmanager
 
 from sayso.startup_error import StartupError
+from sayso.system.host import WINDOWS
 
 
 def prepare_environment() -> None:
@@ -21,9 +22,9 @@ def owned_session(app, factory, make_session, *, initial=None, instance=None):
     Yields the host's session, or None after handing `initial` to the app that
     already owns the channel. Every host (Qt window, terminal) shares this.
     """
-    if "Glib" not in app.eventDispatcher().metaObject().className():
+    dispatcher = app.eventDispatcher().metaObject().className()
+    if not WINDOWS and "Glib" not in dispatcher:
         raise StartupError("SaySo requires Qt's GLib event dispatcher.")
-    from sayso.linux.startup import guard_owner
     from sayso.system.instance import CommandServer
     from sayso.system.launch import send_when_ready
 
@@ -35,7 +36,10 @@ def owned_session(app, factory, make_session, *, initial=None, instance=None):
                 send_when_ready(initial)
             yield None
             return
-        guard_owner()
+        if not WINDOWS:
+            from sayso.linux.startup import guard_owner
+
+            guard_owner()
         runtime = factory()
         session = make_session(runtime)
         server.serve(session.command)
@@ -51,12 +55,20 @@ def owned_session(app, factory, make_session, *, initial=None, instance=None):
             server.close()
 
 
-def run_application(app, factory, *, initial=None, instance=None) -> int:
+def _preferences():
+    """The desktop font and accent; Qt already follows them on Windows."""
+    if WINDOWS:
+        return None
     from sayso.linux.startup import desktop_preferences
+
+    return desktop_preferences()
+
+
+def run_application(app, factory, *, initial=None, instance=None) -> int:
     from sayso.ui.app import AppSession
 
     def make_session(runtime):
-        return AppSession(runtime, app, preferences=desktop_preferences())
+        return AppSession(runtime, app, preferences=_preferences())
 
     with owned_session(
         app, factory, make_session, initial=initial, instance=instance

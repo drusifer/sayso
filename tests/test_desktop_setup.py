@@ -1,5 +1,9 @@
 """``sayso setup`` into temporary directories, with gsettings and D-Bus faked."""
 
+import pytest
+
+pytest.importorskip("gi")  # Linux desktop bindings; absent on Windows
+
 import contextlib
 import io
 import subprocess

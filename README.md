@@ -52,6 +52,33 @@ while you dictate and switches off afterwards. See the
 
 A terminal view of the same app is available with `sayso tui` (needs `pip install 'sayso[tui]'`); see the [user guide](docs/USER_GUIDE.md#terminal-ui-optional).
 
+## Windows (from source, early)
+
+Dictation only: no Cleanup, `prompt` or `fix`. Needs Python 3.11 or newer.
+
+```powershell
+python -m venv venv
+venv\Scripts\python -m pip install -e .
+venv\Scripts\sayso show
+```
+
+Enter your server address and API key under **Settings**. Then click into a text field and
+press **F9** to start or stop, or turn on **Hold to talk** and hold it. F9 is taken from
+every app while SaySo runs. `venv\Scripts\sayso quit` closes it. Settings and the log are
+in `%LOCALAPPDATA%\sayso`.
+
+To develop it you also need Git and GNU Make. `make bootstrap` installs mise (with winget),
+Task and gitleaks; `make setup` and `make test` then work as on Linux.
+
+Limits:
+
+- **Password boxes are not detected.** Words dictated into one are typed and also stay in
+  SaySo's Output text.
+- Words go to whichever window is in front when they arrive.
+- Windows does not let SaySo type into apps that run as administrator.
+- Locking the screen does not stop the microphone.
+- There is no installer or Start menu entry yet.
+
 ## Upgrading
 
 SaySo 0.8.0 contains one Qt app. Quit the old running app before installing or
