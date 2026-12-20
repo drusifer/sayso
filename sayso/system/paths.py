@@ -72,3 +72,45 @@ def owned_file(path: Path, *, socket=False) -> bool:
     ):
         raise ValueError("Unsafe SaySo command resource permissions.")
     return True
+
+
+def _history_file(info) -> None:
+    """Require a single ordinary private file; Windows ACLs remain host-managed."""
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_nlink != 1
+        or getattr(info, "st_file_attributes", 0) & 0x400
+    ):
+        raise ValueError("Unsafe comparison history file.")
+    if os.name == "posix" and (
+        info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600
+    ):
+        raise ValueError("Comparison history must be private.")
+
+
+def append_private(path: Path, data: bytes) -> None:
+    """Append without replacing history or following planted special files."""
+    private_directory(path.parent)
+    exists = owned_file(path)
+    checked = path.lstat() if exists else None
+    if checked is not None:
+        _history_file(checked)
+    flags = os.O_WRONLY | os.O_APPEND
+    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    if not exists:
+        flags |= os.O_CREAT | os.O_EXCL
+    descriptor = os.open(path, flags, 0o600)
+    try:
+        opened = os.fstat(descriptor)
+        _history_file(opened)
+        current = path.lstat()
+        _history_file(current)
+        private_directory(path.parent)
+        for previous in (checked, current):
+            if previous is not None and not os.path.samestat(previous, opened):
+                raise ValueError("Comparison history changed during open.")
+        if os.write(descriptor, data) != len(data):
+            raise OSError("Incomplete comparison history write.")
+    finally:
+        os.close(descriptor)

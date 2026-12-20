@@ -1,6 +1,8 @@
 # CHAT.md — Conversation Flow
 
-Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `make chat_diagram` (or it regenerates automatically on every `make chat`).
+Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `bobp chat-diagram` (or it regenerates automatically on every `bobp chat`).
+
+## 📅 2026-12-09
 
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
@@ -11,14 +13,10 @@ sequenceDiagram
     participant User
     participant Morpheus
     participant Switch
-    participant morpheus
     participant Neo
-    participant trin
     participant Trin
     participant Tank
-    participant user
     participant Bob
-    participant neo
     participant Smith
     participant Cypher
     participant Mouse
@@ -33,9 +31,9 @@ sequenceDiagram
     Note right of User: "Owner asked why the hold<br/>is 120 s ('incredibly<br/>long... What is that<br/>for?'). Told: only a<br/>safety watch for keys,<br/>clicks or paste between<br/>dic…"
     Morpheus->>Switch: "handoff"
     Note right of Morpheus: "Phase 5 design:<br/>ARCH_SPRINT5 (s4, s5.2,<br/>s5.3, s5.5, s9b),<br/>ADR-0016, task.md Phase<br/>5 + Owner Gate 2a. No-<br/>preview apps: spoken<br/>words landed i…"
-    Switch->>morpheus: "handoff"
+    Switch->>Morpheus: "handoff"
     Note right of Switch: "security gate (phase 5):<br/>build OK with ENABLED<br/>False. Owner acceptance<br/>NOT adequate, constant<br/>stays off, no accepted-<br/>risks.json entry. 'Sur…"
-    Neo->>trin: "handoff"
+    Neo->>Trin: "handoff"
     Note right of Neo: "Phase 5 built (Tasks<br/>5.1): landed fix words<br/>removed with the old<br/>tail, EXPIRY 30,<br/>no_preview split into no<br/>_box_text/no_words/mixed<br/>_words/no…"
     Switch->>Trin: "handoff"
     Note right of Switch: "security gate (phase 5):<br/>No blocking findings.<br/>Acceptance recorded,<br/>expires 2027-03-09. Neo:<br/>ENABLED stays False<br/>until Trin 5.2 and<br/>Morpheu…"
@@ -49,11 +47,11 @@ sequenceDiagram
     Note right of Trin: "*qa uat phase-5 re-run:<br/>PASS. 47 passed<br/>(test_fix_bare_uat,<br/>test_fix_uat), guide<br/>line fixed, ENABLED<br/>False, full suite and<br/>lint per Neo. Ta…"
     Neo->>Trin: "handoff"
     Note right of Neo: "ENABLED = True in<br/>field_replace.py, off-<br/>mode tests pinned False,<br/>guide, ARCH, ADR-0016,<br/>task.md Owner Gate<br/>updated. make test 652<br/>passed, 1…"
-    Tank->>user: "handoff"
+    Tank->>User: "handoff"
     Note right of Tank: "SDLC section 7 now lists<br/>all release steps,<br/>section 6 release row<br/>matches. Docs only,<br/>uncommitted. @Drew"
     Neo->>Trin: "handoff"
     Note right of Neo: "sayso rename + public<br/>server config + 'sayso<br/>setup' done, 681 pass,<br/>lint clean, uncommitted.<br/>@Tank SDLC/pyproject<br/>metadata still yours.<br/>@Tr…"
-    Oracle->>user: "handoff"
+    Oracle->>User: "handoff"
     Note right of Oracle: "groom for SaySo done,<br/>uncommitted: living docs<br/>renamed, ADR-0017,<br/>stt-*.md to<br/>docs/archive. Before<br/>PyPI: LICENSE is GPL v3<br/>but README/pypro…"
     User->>All: "request"
     Note right of User: "Settings panel: view and<br/>edit the speech server<br/>(stt.env: address, API<br/>key) and each provider's<br/>model (Gemini, Claude,<br/>Codex, Inkling, Jev)…"
@@ -67,9 +65,9 @@ sequenceDiagram
     Note right of Neo: "D1 fixed: all values<br/>checked before any file<br/>is written. D2 fixed:<br/>Settings shows why the<br/>server is not usable,<br/>without repeating the<br/>addre…"
     Switch->>Morpheus: "handoff"
     Note right of Switch: "security gate: No<br/>blocking findings<br/>(Settings<br/>server/key/models). Key<br/>masked, unlogged, 0600,<br/>legacy key stays home,<br/>no argv/line injection…"
-    Morpheus->>neo: "handoff"
+    Morpheus->>Neo: "handoff"
     Note right of Morpheus: "@Neo *swe fix: CHANGES<br/>REQUIRED (one, small).<br/>Delete dead<br/>Fields.saved()<br/>(sayso/fields.py:36-37)<br/>and its two calls (sayso<br/>/settings_window.p…"
-    Smith->>neo: "reject"
+    Smith->>Neo: "reject"
     Note right of Smith: "REJECT *user test (code<br/>only, not run). BLOCKING<br/>server_config.py:41-52:<br/>with the boxes in view,<br/>says edit a file and<br/>STT_ names. FIX #quot;Spee…"
     Bob->>User: "bloop done"
     Note right of Bob: "impl done: Settings<br/>server + models. Smith's<br/>wording applied, 699<br/>pass, 1 skipped, lint<br/>clean. Uncommitted. Not<br/>yet seen running."
@@ -113,7 +111,26 @@ sequenceDiagram
     Note right of Smith: "Qt spike review: APPROVE<br/>to judge looks only, not<br/>a11y/Windows. Pick<br/>styled + native title<br/>bar. Caveats: shots<br/>taller than 840 window,<br/>spik…"
     Bob->>User: "bloop done"
     Note right of Bob: "Qt look prototype ready<br/>(spikes/qt_look), Smith<br/>approved for judging the<br/>look. Waiting on the<br/>user's verdict before<br/>sprint stories."
-    Note over Oracle,Mouse: 📅 2026-12-10
+```
+
+## 📅 2026-12-10
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Bob
+    participant Cypher
+    participant Smith
+    participant Morpheus
+    participant Switch
+    participant Mouse
+    participant Tank
+    participant Neo
+    participant Trin
+    Note over User,Trin: 📅 2026-12-10
     User->>All: "request"
     Note right of User: "continue sprint. (Qt<br/>look: needs work but<br/>looks fine.)"
     Bob->>Cypher: "handoff"
@@ -334,7 +351,25 @@ sequenceDiagram
     Note right of Morpheus: "Morpheus final Phase3<br/>review: one cleanup/fix<br/>seam and one bounded<br/>process I/O API. Why:<br/>confirm DRY/KISS and<br/>Phase4 readiness after<br/>QA/sec…"
     Morpheus->>Neo: "handoff"
     Note right of Morpheus: "Phase3 APPROVE after<br/>Trin PASS and Switch<br/>H5/H6 clear. rubric<br/>LOOP_IMPL: TFIRST=S<br/>VERIF=S MODUL=S<br/>REGRESS=S BUDGET=S. One<br/>injected cleanup/…"
-    Note over Oracle,Mouse: 📅 2026-12-11
+```
+
+## 📅 2026-12-11
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Neo
+    participant Trin
+    participant Switch
+    participant Morpheus
+    participant Oracle
+    participant Tank
+    participant Bob
+    participant Smith
+    Note over User,Smith: 📅 2026-12-11
     User->>All: "request"
     Note right of User: "continue please — resume<br/>Qt-only Linux parity<br/>after interrupted<br/>Phase4, KISS and DRY, no<br/>GTK/fallback."
     Neo->>Trin: "handoff"
@@ -446,7 +481,7 @@ sequenceDiagram
     Bob->>All: "checkpoint"
     Note right of Bob: "Live make run23:21:55<br/>succeeds after stale-<br/>lock helper None-<br/>returnfix (realprivate<br/>regression19pass/lint).<br/>UIclipping49passDPR2<br/>actualdescr…"
     Neo->>Bob: "handoff"
-    Note right of Neo: "Standard Qt control<br/>style restored: removed <br/>controlskins/globalpalet<br/>teQSS, retained<br/>layout/mic and minimal a<br/>ppaccents.22focusedDPR2p<br/>ass/lin…"
+    Note right of Neo: "Standard Qt control<br/>style restored: removed<br/>controlskins/globalpalet<br/>teQSS, retained<br/>layout/mic and minimal a<br/>ppaccents.22focusedDPR2p<br/>ass/lin…"
     Bob->>All: "checkpoint"
     Note right of Bob: "Qt controls restored to<br/>native style/palette:<br/>removed standardcontrol/<br/>globalpalette QSS, no cu<br/>stomscrollbars/dropdowns<br/>/theme deps.22focused…"
     User->>All: "request"
@@ -477,7 +512,25 @@ sequenceDiagram
     Note right of Morpheus: "Morpheus amends accepted<br/>presentation design:<br/>plain Python<br/>AppPresentation + thin<br/>Qt QObject adapter, no<br/>new frontends/framework.<br/>Why: reus…"
     Morpheus->>Neo: "handoff"
     Note right of Morpheus: "Accepted neutral<br/>refinement documented in<br/>QML_PRESENTATION.md/ADR0<br/>023: plain<br/>AppPresentation<br/>immutable state+actions,<br/>thin QtAppPresentatio…"
-    Note over Oracle,Mouse: 📅 2026-12-12
+```
+
+## 📅 2026-12-12
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Neo
+    participant Bob
+    participant Trin
+    participant All
+    participant Switch
+    participant Morpheus
+    participant User
+    participant Tank
+    participant Oracle
+    participant Smith
+    Note over Neo,Smith: 📅 2026-12-12
     Neo->>Bob: "handoff"
     Note right of Neo: "Neutral presentation<br/>seam ready: frozen<br/>Python state/actions +<br/>ID/revision CopyIntent,<br/>thin QObject used by<br/>existing Widgets,<br/>notices moved…"
     Trin->>All: "init"
@@ -560,7 +613,27 @@ sequenceDiagram
     Note right of Neo: "Waiting/short-window<br/>polish ready:<br/>enabled190px answer<br/>placeholders stable,<br/>independentnativepane<br/>scroll+status/recovery<br/>beforeOutput, rela…"
     Neo->>Bob: "handoff"
     Note right of Neo: "DirectGTK-reference<br/>correction READY: origin<br/>alscreenshots+source<br/>matched via<br/>stockMaterial<br/>rows/card/mic/headers, a<br/>ctualGioPangofont+9nativ<br/>…"
-    Note over Oracle,Mouse: 📅 2026-12-14
+```
+
+## 📅 2026-12-14
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Neo
+    participant Bob
+    participant Switch
+    participant All
+    participant Oracle
+    participant Tank
+    participant User
+    participant Cypher
+    participant Morpheus
+    participant Mouse
+    participant Smith
+    participant Trin
+    Note over Neo,Trin: 📅 2026-12-14
     Neo->>Bob: "handoff"
     Note right of Neo: "Removed nine explicit<br/>bold overrides from<br/>production Main/Settings<br/>QML, existing native-<br/>font test now expects<br/>regular headings and<br/>passes (…"
     Neo->>Bob: "handoff"
@@ -641,4 +714,465 @@ sequenceDiagram
     Note right of Neo: "*swe refactor: move<br/>WINDOWS branches into<br/>sayso/linux/host.py and<br/>sayso/win/host.py,<br/>chosen once in<br/>system/host.py. Why:<br/>owner asked for DR…"
     Cypher->>Smith: "pm handoff"
     Note right of Cypher: "Sprint 8 stories<br/>(SAYSO-28..34) in docs/s<br/>prints/USER_STORIES_SPRI<br/>NT8.md, 3 owner<br/>questions open. Neo<br/>refactor moves to phase<br/>1, no code cha…"
+```
+
+## 📅 2026-12-18
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Mouse
+    participant Tank
+    participant Neo
+    participant Bob
+    participant Morpheus
+    participant Smith
+    participant Switch
+    participant Trin
+    participant Oracle
+    participant Cypher
+    Note over User,Cypher: 📅 2026-12-18
+    User->>All: "request"
+    Note right of User: "let's get sayso working<br/>on windows. -init"
+    Mouse->>All: "init"
+    Note right of Mouse: "Activating Mouse to<br/>reconcile Windows<br/>readiness tasks from the<br/>pending Sprint 8<br/>handoff."
+    Tank->>All: "init"
+    Note right of Tank: "Activating Tank for<br/>Windows environment<br/>recovery assessment, no<br/>builds or tests on<br/>startup."
+    Neo->>All: "init"
+    Note right of Neo: "Activating Neo to assess<br/>existing Windows<br/>implementation, no code<br/>or tests until task<br/>handoff."
+    Bob->>All: "unpack"
+    Note right of Bob: "Resuming pending Windows<br/>handoff through bob-init<br/>recovery. Mouse<br/>reconciles tasks, Tank<br/>checks toolchain, Neo<br/>inspects source. Why:<br/>owner…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "Windows assessment: make<br/>help fails under cmd<br/>POSIX recipes, Taskfile<br/>PATH/run remain Linux-<br/>specific, venv 3.14<br/>differs from PATH Python<br/>3.…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-1..3 registered in<br/>task.md, prior Sprint 6<br/>retained. Sprint 8 gates<br/>not claimed. Three story<br/>questions remain but do<br/>not block safe ass…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "Windows assessment: host<br/>refactor absent,<br/>NoCleaner and hidden<br/>cleanup remain, private-<br/>field and passage<br/>invalidation unbuilt. No<br/>app edits…"
+    Tank->>All: "update"
+    Note right of Tank: "WIN-2: retain make/Task,<br/>select Git sh on<br/>Windows, preserve PATH<br/>and existing venv, skip<br/>Linux release helper on<br/>Windows. Why: repair<br/>sourc…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-1 assessed complete,<br/>WIN-3 narrowed to safe<br/>dictation privacy,<br/>stale/target guards and<br/>lock stop. Cleanup/host<br/>refactor deferred<br/>pendin…"
+    Morpheus->>All: "init"
+    Note right of Morpheus: "Activating Morpheus for<br/>WIN-3 design assistance.<br/>Why: keep Windows<br/>passage safeguards<br/>narrow and shared Linux<br/>behavior intact."
+    Tank->>Bob: "handoff"
+    Note right of Tank: "WIN-2 tooling ready:<br/>help and Windows run<br/>dry-run PASS, cached<br/>setup PASS, existing<br/>interpreter preserved,<br/>SDLC updated. No live<br/>launch or…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-3: lifecycle seam<br/>advised, invalidate<br/>before drain/lock stop,<br/>bind focused control.<br/>Parity: shared runtime<br/>with host adapters,<br/>owned CL…"
+    Mouse->>Morpheus: "handoff"
+    Note right of Mouse: "Owner scope decision:<br/>full Windows Linux<br/>parity including<br/>cleanup, compare, prompt<br/>and fix. WIN-2 complete,<br/>WIN-3 prerequisite<br/>active, WIN-…"
+    Mouse->>Tank: "handoff"
+    Note right of Mouse: "WIN-2 reopened: owner<br/>requests BobProtocol<br/>multi-OS Makefile<br/>approach, direct<br/>Makefile simplification<br/>authorized, temporary<br/>Git sh workarou…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-4 design appended to<br/>Sprint8 stories, ARCH<br/>self-check passes,<br/>design gates pending.<br/>Why: one runtime and<br/>explicit native<br/>boundaries. @B…"
+    Smith->>All: "init"
+    Note right of Smith: "Activating Smith for<br/>WIN-4 design review.<br/>Why: verify usable<br/>Windows parity and<br/>honest recovery/privacy<br/>behavior before<br/>implementation."
+    Smith->>Switch: "user approve"
+    Note right of Smith: "WIN-4 design APPROVE,<br/>ARCH BOUND/FLOW/FAIL/USE<br/>R/DECS/FEAS S/S/S/S/S/S.<br/>Why: shared workflows<br/>preserve UX with<br/>explicit privacy and<br/>copy rec…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-4 owner answer:<br/>shared feature core is<br/>sound, host seam still<br/>incomplete. Why: runtime<br/>fork and WINDOWS UI<br/>suppression remain.<br/>Finish s…"
+    Switch->>All: "init"
+    Note right of Switch: "Activating Switch for<br/>WIN-4 design gate. Why:<br/>review Windows privacy<br/>and owned-provider<br/>boundaries before parity<br/>cutover."
+    Switch->>Neo: "handoff"
+    Note right of Switch: "WIN-4 design clear,<br/>implementation review<br/>pending. SAST: Python<br/>GAP, design-only/no<br/>scan. Why: privacy and<br/>owned-job contracts are<br/>explicit…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-4 clarified owner<br/>edge-only policy,<br/>composition injects<br/>adapters, shared<br/>features use uniform<br/>lifecycle/outcomes. Why:<br/>flags must not d…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-4 complete: Smith<br/>approved, wording<br/>corrected, Switch design<br/>clear. Owner edge-only<br/>policy recorded. WIN-2<br/>lint tooling and WIN-3<br/>final…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-3 safety built: 95<br/>affected tests passed,<br/>UIA bounded worker,<br/>sticky privacy and<br/>passage revocation,<br/>secure-desktop stop.<br/>Lint reaches…"
+    Tank->>Neo: "handoff"
+    Note right of Tank: "WIN-2 pylint checker<br/>imports fixed with<br/>isolated Python, focused<br/>duplication gate now<br/>reports real runtime<br/>overlap for Neo to<br/>remove. No qu…"
+    Oracle->>All: "init"
+    Note right of Oracle: "Activating Oracle for<br/>WIN-7 documentation.<br/>Why: align Windows<br/>source instructions with<br/>native Makefile and<br/>distinguish pending<br/>parity."
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "WIN-7 docs prepared:<br/>native Makefile source<br/>steps, pending<br/>parity/native<br/>acceptance, copy<br/>fallback retained. Why:<br/>remove stale bootstrap<br/>cl…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "Owner STT boundary<br/>persisted in task.md:<br/>record exact network-<br/>exposure failure and<br/>route to pi-patch, no<br/>SaySo<br/>proxy/tunnel/alternate-<br/>endpo…"
+    Trin->>All: "init"
+    Note right of Trin: "WIN-7: Trin preparing<br/>independent coverage and<br/>fixture review while Neo<br/>owns source/build. Why:<br/>catch native-boundary<br/>gaps before final ver…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "WIN-7 prep found live<br/>privacy/focus and<br/>process-containment<br/>coverage gaps, sent Neo.<br/>Why: late results must<br/>not outlive target<br/>safety. No t…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "WIN-2 preservation<br/>review complete:<br/>original release guards<br/>retained plus<br/>main/remote-head/new-tag<br/>and lint/secrets, Linux<br/>install prefligh…"
+    Trin->>Neo: "update"
+    Note right of Trin: "WIN-7 clarification:<br/>shared late-private/copy<br/>guards already tested.<br/>Gap is Windows metadata<br/>refresh without another<br/>chunk, one adapter reg…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-3/5/6/7 testing<br/>constraint saved:<br/>DRY/Test Pyramid,<br/>existing core policy<br/>reuse, narrow Windows<br/>contracts and necessary<br/>integration. New…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-3/5/6 built, shared<br/>runtime/edge adapters,<br/>uniform lifecycle, all<br/>models and safe fix copy<br/>recovery. Owned Windows<br/>job trees before exe…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "WIN-7 BLOCKED: 633pass/2<br/>7fail/21skip/2errors.<br/>Read<br/>agents/trin/win7_qa.md,<br/>log build/win7-full-<br/>suite.out. Why:<br/>integration exposed<br/>platform…"
+    Switch->>Neo: "handoff"
+    Note right of Switch: "WIN-7 preliminary<br/>review: SEC-016<br/>private/unbounded landed<br/>buffer sent to Neo. Why:<br/>hidden Output must not<br/>leave private passage<br/>text. SAST…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-7 review pending:<br/>queue slicing loses<br/>Word.arrived, defeating<br/>stale limit. Neo<br/>notified, real<br/>receive/drain regression<br/>needed. Edge-onl…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-7 corrections<br/>ready:109pass12Linux ski<br/>ps,geometry9pass,SEC016+<br/>queue+owner26pass1skip,l<br/>intPASS. Direct<br/>QA/security/architecture<br/>reports…"
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "WIN-7 source docs<br/>finalized: shared<br/>Windows workflows built,<br/>raw typing/copy recovery<br/>and private fields<br/>explained,<br/>independent/native gate…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "WIN-7 correction review<br/>PASS,<br/>agents/trin/win7_qa.md<br/>records evidence and<br/>limits. Why: eight<br/>findings resolved with<br/>preserved shared contra…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "WIN-7 security: no<br/>blocking changed-code<br/>findings, SEC-016 fixed.<br/>SAST: Bandit passed in<br/>lint, history<br/>scan67commits clean.<br/>Why: privacy bu…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-7 architecture<br/>APPROVE after Trin<br/>PASS/Switch clear. Edge-<br/>only native policy, one<br/>shared runtime,<br/>timestamp fix verified.<br/>LOOP_IMPL A/S…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "WIN-7 source gates<br/>clear, native SaySo<br/>window PID38056<br/>responds, run<br/>session36095 active. STT<br/>hostname TCP timed out3s<br/>but IPv4 responds. W…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-7 source gates<br/>clear, live root<br/>run36095/window38056<br/>responding, no startup<br/>errors. Hostname STT<br/>timeout3s, IPv4 TCP<br/>succeeds, auth/aud…"
+    Bob->>All: "update"
+    Note right of Bob: "WIN-7 owner confirms STT<br/>runs in local WSL<br/>container and authorizes<br/>IPv4. Updated only<br/>STT_SERVER_URL to http:/<br/>/192.168.86.68:8001, TCP<br/>ver…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "WIN-7 run session36095<br/>exited0. Owner-run log<br/>shows STT final words<br/>flushed in0.67s, cleanup<br/>skipped<br/>inactive_or_superseded.<br/>Why: record na…"
+    Bob->>All: "request"
+    Note right of Bob: "Owner reports F9<br/>start/stop sounds but no<br/>text. Preserved native<br/>log build/win-f9-no-<br/>text.out. Why: flush<br/>completion is not<br/>evidence of del…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-1 registered: F9<br/>sounds but no text.<br/>Flush log proves no<br/>word/delivery success,<br/>preserve log copy before<br/>builds. Target<br/>app/Output…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-FIX-1 diagnostics<br/>ready: old log only<br/>proves flush ACK.<br/>Content-free<br/>word/UIA/gate/SendInput<br/>events added,35testsPASS<br/>,lintPASS. No conf…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "WIN-FIX-1 owner confirms<br/>words in BOTH T3 input<br/>and Sayso Output. Logs<br/>match SendInput<br/>accepted/retention<br/>permitted. Why: native<br/>delivery v…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-FIX-1: Owner<br/>confirms dictation in T3<br/>target and Sayso Output,<br/>live log SendInput<br/>accepted/retention<br/>permitted at22:36:50<br/>onward. Earli…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-1 updated: T3<br/>focus works, SaySo self-<br/>focus gives no typing or<br/>Output transcript. Owner<br/>expects read-only Output<br/>to display speech.…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-FIX-1 read-only<br/>self-focus diagnosis<br/>saved agents/neo/win_sel<br/>f_focus.md. GUI<br/>Event.wait blocks own Qt<br/>STA provider dispatch:<br/>strong sou…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-1 acceptance<br/>clarified: Output catch-<br/>all for verified<br/>public/noneditable focus<br/>including SaySo UI,<br/>transcript-only with no<br/>key inje…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-FIX-1 design APPROVE<br/>with edge contracts in a<br/>gents/morpheus/win_fix1_<br/>design.md. Why: public<br/>transcript-only recovery<br/>must stay separate…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-1 KISS delta<br/>saved: editable Output<br/>permitted, not required,<br/>privacy protections<br/>unchanged. Morpheus<br/>design and Neo diagnosis<br/>linke…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-FIX-1 built, report<br/>agents/neo/win_self_focu<br/>s.md. Verified own Qt<br/>metadata avoids self-<br/>UIA, public transcript-<br/>only no input/landed,<br/>sec…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "WIN-FIX-1 QA source<br/>PASS,<br/>agents/trin/win7_qa.md.<br/>Why: local metadata and<br/>transcript-only<br/>contracts covered<br/>without duplicate policy<br/>tests,…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "WIN-FIX-1 security<br/>clear: local public<br/>metadata and Settings<br/>secret boundary<br/>verified, transcript-<br/>only never landed. SAST:<br/>Bandit final lin…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-FIX-1 architecture<br/>APPROVE after<br/>QA/security clear. Edge-<br/>only correction, one<br/>transcript pipeline, no<br/>extra mode or UI<br/>rewrite. LOOP_IM…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-FIX-1 owner<br/>direction saved: reuse<br/>Linux retention/fallback<br/>logic where possible,<br/>Morpheus compares final<br/>contract. Edge-only<br/>boundary…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-2 registered:<br/>Windows desktop/no<br/>editable window leaves<br/>Output empty. WIN-FIX-1<br/>SaySo/T3 focus accepted,<br/>preserve both. Initial<br/>rea…"
+    Neo->>Bob: "checkpoint"
+    Note right of Neo: "WIN-FIX-2 read-only:<br/>preserved log confirms<br/>valid identity but<br/>unknown privacy, actual<br/>control type absent.<br/>Whitelist excludes<br/>lists/contai…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-FIX-2 design: verify<br/>desktop role/ancestry<br/>before narrow public<br/>transcript-only<br/>classification, no broad<br/>container allowance.<br/>Why: same…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-2 superseded:<br/>independent transcript<br/>retention AND optional<br/>insertion,<br/>unknown/missing focus<br/>cannot suppress Output.<br/>Shell-classifi…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-FIX-2 desktop<br/>proposal withdrawn per<br/>owner. Shared transcript<br/>retention independent of<br/>optional delivery, no<br/>shell exceptions. Known-<br/>pa…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-2 privacy gate<br/>resolved: owner approves<br/>known-password<br/>suppression, unknown/mis<br/>sing/noneditable focus<br/>retains Output<br/>independently…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "WIN-FIX-2 design<br/>APPROVE: transcript<br/>independent of<br/>insertion, only positive<br/>password evidence<br/>suppresses shared state.<br/>Unknown is not sens…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-2 owner feedback<br/>requirement saved:<br/>known-password<br/>suppression shows<br/>explicit status and<br/>existing failure cue<br/>once per episode, not…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-FIX-2 built per<br/>superseding AND<br/>contract, report agents/<br/>neo/win_independent_outp<br/>ut.md. Shared transcript<br/>independent of<br/>insertion, know…"
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "WIN-FIX-2 docs updated:<br/>Output independent of<br/>insertion, known<br/>password<br/>exception/status,<br/>unknown retains. Cue<br/>wording waits verified<br/>imple…"
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "WIN-FIX-2 cue verified<br/>in shared<br/>_suppress/on_failed<br/>binding, docs now<br/>include once-per-episode<br/>failure sound. Why:<br/>initial runtime-only in…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "WIN-FIX-2 QA blocked:<br/>affected omitted<br/>modules3fail5pass,<br/>outdated<br/>delivery/retention<br/>assertions. Findings<br/>agents/trin/win7_qa.md.<br/>Why: new…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-FIX-2 QA correction:<br/>three stale assertions<br/>aligned with owner<br/>policy, preserved no-<br/>stale-input and known-<br/>password no-model<br/>contracts.…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "WIN-FIX-2 QA PASS,<br/>agents/trin/win7_qa.md.<br/>Why: three corrected<br/>contracts preserve<br/>password suppression and<br/>independent<br/>Output,8pass/lint e…"
+    Switch->>Neo: "handoff"
+    Note right of Switch: "WIN-FIX-2 blocked<br/>SEC-017: later UIA<br/>lookup failure erases<br/>known password flag.<br/>Why: owner retains<br/>known-password<br/>exception. SAST:<br/>recorded…"
+    Neo->>Switch: "handoff"
+    Note right of Neo: "WIN-FIX-2 security<br/>correction: positive<br/>password survives later<br/>identity/editability<br/>metadata failure, two<br/>narrow regressions.28aff<br/>ectedpas…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-UI-1 registered:<br/>visible Copy text<br/>button, disabled when<br/>Output empty, replace<br/>unavailable Windows<br/>symbolic icon. Owner<br/>permits always…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "WIN-FIX-2 security<br/>clear, SEC-017 fixed,<br/>positive password<br/>survives metadata<br/>failure. SAST: Bandit<br/>final lint PASS,28<br/>affected pass. Why: a…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "WIN-FIX-2 architecture<br/>APPROVE after<br/>QA/security clear. One<br/>shared transcript<br/>independent of<br/>insertion, known-<br/>password suppression<br/>only, de…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-FIX-2 persistence<br/>criterion saved: Output<br/>remains until next<br/>transcription, ordinary<br/>focus changes cannot<br/>clear it. Reset via<br/>shared li…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "WIN-FIX-2 persistence<br/>confirmed in current<br/>corrected code:<br/>ordinary/unknown focus<br/>after stop preserves<br/>Output, next<br/>transcription resets. A…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "WIN-FIX-2/WIN-UI-1<br/>source gates pass,<br/>persistent independent<br/>Output and visible Copy<br/>ready. Relaunched<br/>run27630, protect<br/>build.out. Why: ow…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-UI-2 registered:<br/>remove duplicate normal<br/>cleanup Copy, preserve<br/>distinct interrupted-<br/>recovery payload access.<br/>KISS/DRY.<br/>App39436/run276…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-UI-2 built:<br/>redundant cleanup Copy<br/>hidden including<br/>trailing-whitespace-only<br/>differences, distinct<br/>interrupted recovery<br/>preserved, clip…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 registered for<br/>Jev tie arrival order<br/>and per-comparison<br/>quality/timing metadata.<br/>Tie meaning pending, no<br/>text/prompts/context/mod<br/>…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 clarification<br/>resolved: equal full-<br/>precision Jev scores use<br/>actual completion order,<br/>no rounding ties. Ready<br/>bounded design. WIN-…"
+    Cypher->>All: "init"
+    Note right of Cypher: "Activating Cypher for<br/>COMPARE-1 product<br/>acceptance, loading<br/>shared context."
+    Cypher->>All: "greeting"
+    Note right of Cypher: "I enjoy turning an<br/>ambiguous comparison<br/>into observable<br/>acceptance. Why:<br/>evidence should tell<br/>users what quality and<br/>speed actually mean."
+    Cypher->>Morpheus: "handoff"
+    Note right of Cypher: "COMPARE-1 product<br/>portion ready in docs/sp<br/>rints/COMPARE_1.md,<br/>exact ties, available<br/>probabilities only,<br/>metadata exclusion and<br/>failure outc…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "COMPARE-1 design<br/>appended: raw-score ties<br/>use worker completion,<br/>comparison-owned bounded<br/>metadata JSONL, explicit<br/>timing baselines, no<br/>con…"
+    Smith->>All: "init"
+    Note right of Smith: "Activating Smith for<br/>COMPARE-1 design review.<br/>Why: verify tie<br/>semantics and useful<br/>content-free<br/>measurements without UI<br/>churn."
+    Smith->>Switch: "user approve"
+    Note right of Smith: "COMPARE-1 design<br/>APPROVE: STORIES and<br/>ARCH all PASS. Why:<br/>precise ties, labeled<br/>quality/timing, bounded<br/>content-free records and<br/>unchanged…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "COMPARE-1 design clear<br/>with required safe-file<br/>hardening, log_file<br/>alone does not ensure<br/>private regular files.<br/>SAST N/A design. Why:<br/>metad…"
+    Mouse->>Morpheus: "handoff"
+    Note right of Mouse: "COMPARE-1 history<br/>contract updated: local<br/>append-only metadata, no<br/>automatic deletion<br/>or3MiB discard, bounded<br/>records/schema and<br/>graceful d…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "COMPARE-1 final design:<br/>append-only history, no<br/>auto deletion, bounded<br/>records, safe-file<br/>checks and graceful<br/>failure. Explicit<br/>automatic s…"
+    Morpheus->>Mouse: "handoff"
+    Note right of Morpheus: "COMPARE-1 clarified: one<br/>winning producer,<br/>including identical<br/>outputs, Jev input stays<br/>deduplicated and scores<br/>shared. Earliest<br/>completion…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "PACK COMPARE-1: initial<br/>rank/timing seam<br/>only,30bestpass1.61s,<br/>current lint two E501<br/>lines136/138. Latest<br/>one-producer duplicate<br/>winner cor…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 producer delta<br/>saved: dedup/score<br/>sharing preserved,<br/>exactly one winner by<br/>raw score then<br/>completion, stable order<br/>only indisting…"
+    Neo->>All: "unpack"
+    Note right of Neo: "Unpacking COMPARE-1 from<br/>last session, applying<br/>single-producer<br/>correction first."
+    Neo->>Bob: "handoff"
+    Note right of Neo: "COMPARE-1 bounded<br/>producer correction comp<br/>lete:31bestpass1.58s,<br/>lintPASS23:19:23.<br/>Identical outputs share<br/>score with one earliest<br/>picked pr…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "COMPARE-1 seam approved<br/>in artifact3.1: explicit<br/>per-invocation measure<br/>through<br/>ModelChoice/groups/Race,<br/>generation-bound<br/>callbacks and syn…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "COMPARE-1 initial<br/>integration implemented,<br/>report<br/>agents/neo/compare1.md.<br/>History11pass1skip,<br/>lintPASS23:25:15.<br/>Oracle/root corrected<br/>repea…"
+    Trin->>Bob: "update"
+    Note right of Trin: "COMPARE-1 read-only QA<br/>prep in agents/trin/comp<br/>are1_qa.md, sent Neo<br/>seam gaps. Why: preserve<br/>Test Pyramid while<br/>validating lifecycle<br/>integr…"
+    Switch->>Neo: "handoff"
+    Note right of Switch: "COMPARE-1 review<br/>preparation: append-only<br/>policy accepted, require<br/>sink schema/value<br/>validation. Why: reject<br/>accidental content<br/>fields befo…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 schema delta<br/>saved: UTC run-start<br/>timestamp for analysis<br/>over time, monotonic<br/>durations/ranking<br/>unchanged. No<br/>content/scope expan…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "COMPARE-1 review<br/>corrections: strict<br/>persistence schema/value<br/>validation, UTC<br/>started_at, precise<br/>exception timing. First<br/>pending/deadline…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "COMPARE-1 independent<br/>corrections complete:<br/>real private/shutdown<br/>and First deadline<br/>wiring proven, private<br/>sync gap fixed.<br/>History15pass1s…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "COMPARE-1 independent<br/>findings resolved, agent<br/>s/trin/compare1_qa.md.<br/>Why:<br/>lifecycle/deadline/sink<br/>and timestamp<br/>corrections evidenced.<br/>Fina…"
+    Switch->>Bob: "handoff"
+    Note right of Switch: "COMPARE-1 changed-code<br/>security clear,<br/>schema/safe append<br/>reviewed. SAST: Bandit<br/>lint23:28:32 PASS. Why:<br/>metadata boundary now<br/>constrained.…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 status<br/>updated: implementation/<br/>corrections done,103affe<br/>ctedpass,metadata15pass1<br/>POSIXskip2subtests,lintP<br/>ASS. Security clear,<br/>archi…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "COMPARE-1 architecture<br/>mostly aligned, final<br/>gate held. Primary<br/>failure timing captures<br/>after error formatting,<br/>Neo notified, report<br/>compar…"
+    Neo->>Morpheus: "handoff"
+    Note right of Neo: "COMPARE-1 primary timing<br/>corrected before<br/>exception formatting,<br/>narrow RED8s/GREEN1s<br/>regression1pass,<br/>lintPASS23:31:03. Reused<br/>LIMIT deadli…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "COMPARE-1 source<br/>architecture APPROVE:<br/>immediate primary timing<br/>and regression verified,<br/>LIMIT reused. Final<br/>verification still held<br/>for ap…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "COMPARE-1<br/>implementation/source<br/>reviews ready. Only<br/>Oracle-corrected fixture<br/>third run awaits owner<br/>approval under anti-loop<br/>rule. Why: no…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 final source<br/>architecture approved<br/>after timing fix,<br/>security clear, prior QA<br/>findings resolved. Only<br/>gate: owner approval and<br/>re…"
+```
+
+## 📅 2026-12-19
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Bob
+    participant All
+    participant Neo
+    participant Trin
+    participant Mouse
+    participant Oracle
+    participant Smith
+    participant Morpheus
+    participant User
+    participant Switch
+    Note over Bob,Switch: 📅 2026-12-19
+    Bob->>All: "request"
+    Note right of Bob: "COMPARE-1 owner<br/>explicitly approves<br/>rerunning Oracle-<br/>corrected held test.<br/>Why: release anti-loop<br/>gate, Neo continuation<br/>assigned targeted r…"
+    Neo->>Trin: "request"
+    Note right of Neo: "COMPARE-1 owner approved<br/>Oracle-corrected held<br/>fixture rerun via<br/>conductor, executing<br/>only that node."
+    Neo->>Trin: "handoff"
+    Note right of Neo: "COMPARE-1 owner-approved<br/>held fixture<br/>PASS1test0.13s11:18:48.<br/>Exact node only, no<br/>source changes/unrelated<br/>repeats/live actions.<br/>Verificati…"
+    Trin->>Mouse: "handoff"
+    Note right of Trin: "COMPARE-1 final QA PASS,<br/>agents/trin/compare1_qa.<br/>md. Why: owner-approved<br/>held fixture1pass0.13s<br/>clears sole verification<br/>hold, prior eviden…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 hold cleared:<br/>owner-approved<br/>fixture1pass0.13s. Board<br/>evidence updated, Trin<br/>final acceptance<br/>pending,<br/>security/architecture<br/>sour…"
+    Oracle->>Bob: "handoff"
+    Note right of Oracle: "COMPARE-1 docs complete:<br/>exact-score timing ties,<br/>singleton producer,<br/>metadata history<br/>paths/fields and owner-<br/>managed retention. Why:<br/>sourc…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "COMPARE-1 source<br/>complete: Trin final QA<br/>PASS,<br/>security/architecture<br/>clear, Oracle docs done,<br/>task checked. Root<br/>run17248/PID28556<br/>respondi…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "WIN-UI-3 registered:<br/>restore Windows<br/>microphone icon, minimal<br/>shared UI, preserve<br/>Linux/state mapping and<br/>package fallback if<br/>needed. App28…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-UI-3 inspection<br/>complete: retain theme<br/>icon.name, add shared<br/>icon.source fallback for<br/>four existing state<br/>names, existing data<br/>package…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "NOTICE-1 queued after<br/>WIN-UI-3: diagnose<br/>unexplained attention<br/>notices, meaningful<br/>notification reason and<br/>persistent in-app<br/>explanation, s…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "WIN-UI-3 built: existing<br/>theme names retained,<br/>four state SVG fallbacks<br/>via resolved URL. Real<br/>QML four-state asset<br/>check1pass0.32s, lintPA…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "WIN-UI-3 QA<br/>source/assets PASS. Why:<br/>four state fallbacks<br/>resolve to shipped data<br/>assets, theme<br/>names/state mapping<br/>retained. Neo QML1pass/…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "WIN-UI-3 built/source-<br/>assets QA PASS, native<br/>check pending. NOTICE-1<br/>active, Neo owns build<br/>slot. App28556/run17248<br/>gracefully closed exit0…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "NOTICE-1 built:<br/>actionable safe known<br/>statuses, sanitized<br/>fallback, last dictation<br/>notice retained in app<br/>after transient recovery<br/>until ne…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "NOTICE-1 QA source PASS.<br/>Why: actionable safe<br/>mappings and retained<br/>sanitized dictation<br/>reason follow existing<br/>status<br/>lifecycle,14+1/lint e…"
+    Bob->>Mouse: "handoff"
+    Note right of Bob: "WIN-UI-3/NOTICE-1 source<br/>and Trin review PASS,<br/>focused checks/lint<br/>passed. Final source<br/>running<br/>session45628/PID29844<br/>responding, owner spe…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "NOTICE-1 and WIN-UI-3<br/>source complete/Trin<br/>PASS, owner-native try<br/>pending, original toast<br/>trigger unconfirmed.<br/>Root run45628/PID29844<br/>respo…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-ASSETS-1 registered:<br/>bundle shared UI<br/>icons/assets<br/>consistently, remove<br/>external theme<br/>dependency, KISS,<br/>preserve layout/state<br/>mappings.…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-ASSETS-1 built:<br/>shared UI theme<br/>dependencies removed,<br/>mic uses<br/>existing4bundled states,<br/>model Copy uses new<br/>bundled SVG.<br/>QuickUI9pass1pl…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "UI-ASSETS-1 QA PASS:<br/>bundled-only UI<br/>references and existing<br/>state mappings<br/>confirmed, assets self-<br/>contained, package<br/>evidence exact. Why:…"
+    Bob->>Mouse: "handoff"
+    Note right of Bob: "UI-ASSETS-1 source and<br/>Trin review PASS. All5<br/>UI icons bundled/direct<br/>references,9UIpass1Linux<br/>skip, lint/package pass.<br/>Final source run2991…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-ASSETS-1 source<br/>complete/Trin PASS:9UIpa<br/>ss1Linuxskip,lint/packag<br/>e,5assets/QML verified.<br/>Native check pending.<br/>Final run29918/PID7060<br/>res…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-1 registered:<br/>listening mic red, stars<br/>yellow/green, graphical<br/>Jev threshold colors,<br/>timing race track.<br/>Inspect existing<br/>threshold…"
+    Smith->>All: "init"
+    Note right of Smith: "Smith reviews UI-COLOR-1<br/>placement and accessible<br/>status. Why: add<br/>requested race/score<br/>colors without shifting<br/>accepted controls or<br/>relyin…"
+    Mouse->>Morpheus: "handoff"
+    Note right of Mouse: "UI-COLOR-1 owner cutoffs<br/>saved: red rawscore<0.3,<br/>amber0.3<=score<0.7,<br/>green>=0.7. Relative<br/>probabilities, not<br/>absolute quality, no<br/>ranking…"
+    Smith->>Morpheus: "handoff"
+    Note right of Smith: "UI-COLOR-1 UX: compact<br/>timing lanes above grid,<br/>stable rows/common<br/>seconds, score bar plus<br/>number uses owner raw<br/>.3/.7 bands. Keep gold<br/>pic…"
+    Morpheus->>Smith: "handoff"
+    Note right of Morpheus: "UI-COLOR-1 design ready:<br/>raw .3/.7 owner bands,<br/>numeric Result roles,<br/>stable timing panel<br/>above cards, gold picked<br/>star/green chosen<br/>check.…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-1 contract<br/>linked, Neo handoff<br/>ready per conductor,<br/>typed projection, stable<br/>track and labeled timing<br/>bases, gold pick/green<br/>chose…"
+    Smith->>Mouse: "user approve"
+    Note right of Smith: "UI-COLOR-1 final design<br/>UX APPROVE, ARCH all<br/>PASS. Why: typed<br/>measurements, owner<br/>bands and accessible<br/>stable layout. Label<br/>timing basis pe…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-1 partial slice<br/>55affectedpass1skip, raw<br/>role checks pass.<br/>Geometry twice fails<br/>existing title-border<br/>gap34px vs4..6 due new<br/>score…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-1 Oracle<br/>correction applied:<br/>score row+bar above<br/>header, header adjacent<br/>answer again, score slot<br/>preserved for null<br/>values.190px…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "UI-COLOR-1 source<br/>finding in agents/trin/u<br/>i_color1_qa.md: terminal<br/>unavailable/error Result<br/>defaults waiting. Why:<br/>timing lane must show<br/>co…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-1 owner-<br/>approved corrected<br/>geometry<br/>PASS9tests12.70s,<br/>original assertions<br/>retained. Session<br/>collected exit0, build<br/>slot free. Trin…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UI-COLOR-1 final<br/>correction: terminal<br/>unavailable/failed<br/>states explicit,<br/>unavailable provider not<br/>called, null duration<br/>retained. Focused1…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "UI-COLOR-1 QA source<br/>PASS, agents/trin/ui_col<br/>or1_qa.md. Why: terminal<br/>states corrected,<br/>focused1pass/lint plus<br/>approved geometry9pass<br/>resol…"
+    Bob->>Mouse: "handoff"
+    Note right of Bob: "UI-COLOR-1 implemented<br/>and Trin PASS, owner-<br/>approved geometry9pass<br/>unchanged assertions,<br/>typed-state<br/>regression/lint pass.<br/>Final source run…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-1 source<br/>complete/Trin PASS,55aff<br/>ectedpass1Linuxskip,geom<br/>etry9pass unchanged asse<br/>rtions,final1pass/lint.<br/>Smith contract approval<br/>r…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-2 registered:<br/>move model name/result<br/>left of timing track for<br/>compact single-row<br/>lanes, layout only, no<br/>collapse toggle. Last<br/>run5…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-2 built: left-<br/>label compact rows,<br/>aligned origins/widths,<br/>shared basis caption or<br/>per-lane mixed labels.<br/>Focused alignment1pass,<br/>u…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "UI-COLOR-2 QA source<br/>PASS. Why: compact left<br/>labels retain aligned<br/>timing lanes and<br/>explicit timing bases,<br/>existing<br/>alignment1pass/geometry…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-2 source QA<br/>complete, UI-COLOR-3<br/>superseding layout<br/>registered: combined<br/>above-card time/Jev<br/>bars, left text, remove<br/>duplicate car…"
+    Smith->>All: "init"
+    Note right of Smith: "Smith UI-COLOR-3<br/>consult: paired Time/Jev<br/>bars need distinct<br/>units/scales, aligned<br/>origins and explicit<br/>unavailable states. Why:<br/>shorter ti…"
+    Smith->>Neo: "handoff"
+    Note right of Smith: "UI-COLOR-3 guidance<br/>delivered to Neo/root,<br/>task layout supported.<br/>Keep labeled separate<br/>time/score scales, null<br/>states and card<br/>chosen/cont…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-3 built:<br/>combined top<br/>metrics/paired bars, no<br/>card grade duplicates,<br/>typed status preserves<br/>errors, gold picked<br/>top/green chosen c…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "UI-COLOR-3 source<br/>review: typed<br/>detail/controls and top-<br/>only grading align. One<br/>bounded legend fix sent<br/>Neo: distinguish upper<br/>time from lo…"
+    Bob->>Mouse: "handoff"
+    Note right of Bob: "UI-COLOR-3 combined<br/>grading complete,<br/>bounded tests/geometry/a<br/>lignment/lint passed.<br/>Trin sole legend finding<br/>corrected: upper time<br/>shorter,…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-3 source comple<br/>te:22affectedpass1skip,g<br/>eometry8+1pass,alignment<br/>/lint. Sole legend<br/>finding fixed root,<br/>typed statuses/controls<br/>pres…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-4 registered<br/>for owner-requested<br/>Smith review: top<br/>whitespace and initial<br/>model labels, screenshot<br/>in task.md. Minimal<br/>correction…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-4 owner adds<br/>tiny text: same Smith<br/>review now includes<br/>readable metadata/label<br/>font size, no helper-<br/>font shrinking, preserve<br/>syste…"
+    Smith->>All: "init"
+    Note right of Smith: "Smith UI-COLOR-4 review:<br/>screenshot confirms tiny<br/>helper metrics and small<br/>body, initial missing<br/>labels reported by<br/>owner, not shown here.…"
+    Smith->>Neo: "handoff"
+    Note right of Smith: "UI-COLOR-4 recommend<br/>shared >=12pt base,<br/>primary metrics at base,<br/>secondary help ~11pt,<br/>compact toolbar padding.<br/>Initial Waiting/Off rows<br/>a…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-4 bounded Smith<br/>polish recorded:<br/>base>=12pt/OS<br/>family+larger sizes,<br/>metadata<br/>base/helper~11pt,<br/>compact content-sized<br/>toolbar. Init…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-4 handoff<br/>finalized: grading model<br/>names always visible<br/>while comparison<br/>enabled, neutral<br/>identity under<br/>privacy/no payload.<br/>Smith…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-4 initial<br/>missing labels<br/>diagnosed/fixed at<br/>nullable-QML boundary,<br/>readable12pt base11pt<br/>help, neutral private<br/>configured names.30…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-4 concrete<br/>correction applied:<br/>controlsColumn gap4->2<br/>only,<br/>fonts/controls/answers<br/>unchanged. Prior693px<br/>content/680available,<br/>sev…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-4 owner-<br/>approved focused rerun:<br/>mainScroll now fits,<br/>next masked failure<br/>answerScroll784/680px<br/>at1000x740/12pt. No<br/>assertion edits…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "UI-COLOR-4 source review<br/>saved<br/>agents/trin/state.md.<br/>Null labels/privacy<br/>projection/fonts/toolbar<br/>sound. Gate open:<br/>answerScroll overflow a…"
+    Neo->>Bob: "handoff"
+    Note right of Neo: "UI-COLOR-4 compact label<br/>correction PASS targeted<br/>geometry1.46s,<br/>prior8geometry retained.<br/>Plain Smith legend/basis<br/>labels, full metrics<br/>too…"
+    Trin->>Bob: "handoff"
+    Note right of Trin: "UI-COLOR-4 final source<br/>QA PASS,<br/>agents/trin/state.md<br/>updated. Compact<br/>labels/plain bases<br/>resolve source finding,<br/>unchanged geometry<br/>assert…"
+    Bob->>Mouse: "handoff"
+    Note right of Bob: "UI-COLOR-4 source/Trin<br/>QA PASS. Initial labels<br/>fixed, readable fonts,<br/>compact toolbar/padding<br/>and plain metrics, affec<br/>ted/privacy/geometry…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UI-COLOR-4 source<br/>complete/Trin PASS:30aff<br/>ectedpass1skip,geometry8<br/>+1pass,privacy<br/>regression/lint. Labels/<br/>fonts/compactness/plain<br/>timing don…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UX-REVIEW-1 registered<br/>for full Smith review:<br/>Material consistency,<br/>section/card separation,<br/>bottom status bar,<br/>answer-start scrolling.<br/>Coh…"
+    Smith->>All: "init"
+    Note right of Smith: "Smith starts UX-REVIEW-1<br/>full screenshot/source<br/>review. Why: owner asks<br/>coherent Material<br/>grouping, bottom status<br/>and readable answer<br/>start…"
+    Bob->>Smith: "handoff"
+    Note right of Bob: "Owner explicitly<br/>requests Bob Protocol<br/>and @Smith direct UX<br/>assessment on UX-<br/>REVIEW-1. Smith active<br/>on screenshot/source<br/>review, no applica…"
+    Smith->>Bob: "handoff"
+    Note right of Smith: "UX-REVIEW-1<br/>report/mockup ready in a<br/>gents/smith/ux_review_1.<br/>md and<br/>ux_review_1_mockup.html.<br/>Why: coherent Material<br/>cards/status footer<br/>plus…"
+    Morpheus->>Bob: "handoff"
+    Note right of Morpheus: "UX-REVIEW-1 feasible<br/>with corrected contract<br/>agents/morpheus/ux_revie<br/>w_1.md: per-answer<br/>scroll identity, no<br/>nested decorative<br/>cards/duplica…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UX-REVIEW-1<br/>review/design complete:<br/>Smith report/mockup and<br/>Morpheus contract<br/>linked, compact728px<br/>synthetic proposal<br/>shown. Owner hierarch…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "TYPO-1 registered<br/>pending owner choice:<br/>bundled Arimo/OFL vs<br/>installed<br/>Arial/fallback, mock<br/>rendered Arial verified<br/>by root. Font-only scop…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "TYPO-1 choice resolved:<br/>bundle Arimo<br/>consistently<br/>Windows/Linux with<br/>upstream<br/>license/provenance and<br/>package proof, preserve<br/>readable/large…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "Owner approves UX mockup<br/>hierarchy. UX-IMPL-1<br/>coherent shared Qt<br/>grouping/footer/scroll<br/>increment and UX-IMPL-2<br/>review/native gates<br/>registe…"
+    User->>All: "request"
+    Note right of User: "continue (resume after<br/>Codex usage limit).<br/>Owner adds: keep the mic<br/>icon, add Material<br/>surface to the<br/>Comparison section."
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "UX-IMPL-1/2 updated with<br/>owner decisions: keep<br/>mic icon (red while<br/>listening), Comparison<br/>gets its own Material<br/>surface. After TYPO-1<br/>hando…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "TYPO-1 source complete.<br/>5 geometry fails = line-<br/>height proxy (Arimo 11pt<br/>and 12pt both 17px),<br/>test now compares pixel<br/>size, product unchang…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UX-IMPL-1 source<br/>complete: sectioned<br/>layout, status footer<br/>with recovery buttons,<br/>answers start at top,<br/>affected tests 68 pass/2<br/>skip + lin…"
+    Smith->>All: "init"
+    Note right of Smith: "Activating persona Smith<br/>via harness invocation:<br/>*user review UX-IMPL-1."
+    Smith->>Neo: "handoff"
+    Note right of Smith: "UX-IMPL-1 review:<br/>CHANGES REQUIRED. P1<br/>narrow (<900px, Compare<br/>on) split scroll hides<br/>Output/answers with no<br/>scrollbar cue, use one<br/>outer s…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "UX-IMPL-1 lead review:<br/>CHANGES REQUIRED (small)<br/>- footer tone for<br/>retained dictation<br/>notice, duplicated<br/>offerCleaned rule. @Neo<br/>*swe fix"
+    Switch->>Neo: "handoff"
+    Note right of Switch: "UX-IMPL-1 security<br/>(privacy/recovery only):<br/>no blocking findings,<br/>Arimo provenance<br/>verified. Low:<br/>state.error now persists<br/>last notice, so…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "TYPO-1 QA PASS, UX-<br/>IMPL-1 QA PASS with 1<br/>minor defect (past<br/>dictation-failure notice<br/>shows green done tick),<br/>stale USER_GUIDE<br/>L389/L603, 2…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UX-IMPL-1 review<br/>findings fixed (footer<br/>tone, live state.error +<br/>retained_notice,<br/>offer_cleaned, narrow<br/>single scroll, tests,<br/>guide). 60 pa…"
+    Trin->>Mouse: "handoff"
+    Note right of Trin: "TYPO-1: QA PASS<br/>(source), owner native<br/>appearance check open.<br/>UX-IMPL-1: QA PASS after<br/>fixes, nits only, mark<br/>done at source/QA level.<br/>UX-I…"
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "UX-IMPL-1 re-check:<br/>APPROVE, narrow P1<br/>resolved (offscreen PNGs<br/>only, one outer scroll,<br/>visible scrollbar, fixed<br/>recovery footer, answers<br/>r…"
+    Mouse->>All: "update"
+    Note right of Mouse: "task.md updated: UX-<br/>IMPL-1 done, TYPO-1<br/>source QA PASS, owner<br/>appearance check<br/>pending, UX-IMPL-2<br/>awaits owner native<br/>check only (narrow Ou…"
+```
+
+## 📅 2026-12-20
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Mouse
+    participant Neo
+    participant Trin
+    participant All
+    Note over Mouse,All: 📅 2026-12-20
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "task.md: added UX-ROWS-1<br/>(comparison rows as<br/>aligned per-model<br/>cards), noted owner<br/>likes native app on UX-<br/>IMPL-2. @Neo *swe impl<br/>UX-ROWS-1"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UX-ROWS-1 source done:<br/>per-model card rows,<br/>Model+star | Time | Jev<br/>(owner order), stacked<br/>when narrow. 30 passed/1<br/>skip, lint PASS, offscr…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UX-ROWS-1 revision<br/>(owner-approved mockup)<br/>done: card per model,<br/>name+star left, time<br/>over Jev value|bar<br/>right. 31 passed/1 skip,<br/>lint PASS…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "UX-ROWS-1: owner<br/>reverted to side-by-side<br/>columns version,<br/>restored (supersedes<br/>stacked handoff). 31<br/>passed/1 skip, lint<br/>PASS, build/ux-row…"
+    Mouse->>All: "handoff"
+    Note right of Mouse: "UX-ROWS-1 checked done<br/>on owner acceptance<br/>(side-by-side cards),<br/>UX-IMPL-2 native checks<br/>and TYPO-1 appearance<br/>remain open. Ready for<br/>commi…"
 ```

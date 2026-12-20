@@ -236,6 +236,18 @@ def test_each_changed_problem_reaches_status_only_notifier(qt_app):
     session.close()
 
 
+def test_toggle_after_a_past_problem_reports_success(qt_app):
+    resources = runtime()
+    session = AppSession(resources, qt_app)
+    resources.dictation.last_error = "server unavailable"
+    session.refresh()
+    assert session.toggle_mic() is False
+    resources.dictation.last_error = None
+    assert session.toggle_mic() is True
+    assert session.presentation.plain.state.retained_notice
+    session.close()
+
+
 def test_socket_commands_use_hold_and_missing_config_guards(qt_app):
     resources = runtime(hold=True)
     entry = MagicMock()

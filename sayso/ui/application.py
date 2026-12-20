@@ -1,30 +1,28 @@
 """The single Qt application, with native commands and neutral services."""
 
 import logging
-import os
 import sys
 from contextlib import contextmanager
 
 from sayso.startup_error import StartupError
-from sayso.system.host import WINDOWS
 
 
 def prepare_environment() -> None:
     """An input-method server must not also be a direct IBus client."""
-    for variable in ("QT_IM_MODULE", "QT_IM_MODULES"):
-        os.environ.pop(variable, None)
+    from sayso.system.host import desktop
+
+    desktop.prepare_environment()
 
 
 @contextmanager
-def owned_session(app, factory, make_session, *, initial=None, instance=None):
+def owned_session(
+    app, factory, make_session, *, initial=None, instance=None, guard=None
+):
     """Own the one command channel and runtime for a host.
 
     Yields the host's session, or None after handing `initial` to the app that
     already owns the channel. Every host (Qt window, terminal) shares this.
     """
-    dispatcher = app.eventDispatcher().metaObject().className()
-    if not WINDOWS and "Glib" not in dispatcher:
-        raise StartupError("SaySo requires Qt's GLib event dispatcher.")
     from sayso.system.instance import CommandServer
     from sayso.system.launch import send_when_ready
 
@@ -36,10 +34,8 @@ def owned_session(app, factory, make_session, *, initial=None, instance=None):
                 send_when_ready(initial)
             yield None
             return
-        if not WINDOWS:
-            from sayso.linux.startup import guard_owner
-
-            guard_owner()
+        if guard is not None:
+            guard(app)
         runtime = factory()
         session = make_session(runtime)
         server.serve(session.command)
@@ -55,23 +51,16 @@ def owned_session(app, factory, make_session, *, initial=None, instance=None):
             server.close()
 
 
-def _preferences():
-    """The desktop font and accent; Qt already follows them on Windows."""
-    if WINDOWS:
-        return None
-    from sayso.linux.startup import desktop_preferences
-
-    return desktop_preferences()
-
-
-def run_application(app, factory, *, initial=None, instance=None) -> int:
+def run_application(
+    app, factory, *, initial=None, instance=None, guard=None, preferences=None
+) -> int:
     from sayso.ui.app import AppSession
 
     def make_session(runtime):
-        return AppSession(runtime, app, preferences=_preferences())
+        return AppSession(runtime, app, preferences=preferences)
 
     with owned_session(
-        app, factory, make_session, initial=initial, instance=instance
+        app, factory, make_session, initial=initial, instance=instance, guard=guard
     ) as session:
         if session is None:
             return 0
@@ -86,14 +75,17 @@ def run(initial=None) -> int:
     from PySide6.QtGui import QGuiApplication
 
     from sayso.runtime import create_runtime
+    from sayso.system.host import desktop
 
     logging.basicConfig(level=logging.INFO)
     app = QGuiApplication(sys.argv)
     try:
         return run_application(
             app,
-            create_runtime,
+            lambda: create_runtime(desktop),
             initial=initial,
+            guard=desktop.guard_owner,
+            preferences=desktop.desktop_preferences(),
         )
     except StartupError as error:
         logging.getLogger("sayso.app").error("SaySo could not start: %s", error)

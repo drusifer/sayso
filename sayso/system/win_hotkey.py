@@ -17,6 +17,15 @@ RELEASE_POLL_MS = 30
 TAKEN = "Another app already uses {name}."
 
 
+def repeat(callback, interval):
+    """Keep native desktop monitoring scheduled on the owning Qt thread."""
+    timer = QTimer()
+    timer.setInterval(interval)
+    timer.timeout.connect(callback)
+    timer.start()
+    return timer
+
+
 class _Messages(QAbstractNativeEventFilter):
     """Qt owns the message loop, so the key is noticed on its way through."""
 
@@ -24,7 +33,7 @@ class _Messages(QAbstractNativeEventFilter):
         super().__init__()
         self._handle = handle
 
-    def nativeEventFilter(self, event_type, message):  # noqa: N802
+    def nativeEventFilter(self, event_type, message):  # noqa: N802,V105 - Qt callback
         if bytes(event_type) == b"windows_generic_MSG":
             self._handle(int(message))
         return False, 0

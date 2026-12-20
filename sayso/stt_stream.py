@@ -314,6 +314,7 @@ class StreamingSTT:
         if kind == "Word":
             text = (event.get("text") or "").strip()
             if text:
+                logger.info("STT word event received")
                 self._type_text(text + " ")
         elif kind == "Marker":
             self._marker_ack = True

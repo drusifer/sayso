@@ -30,11 +30,13 @@ class FirstCleaner(ModelGroup):
             return ()
         return tuple(replace(c, picked=c.name == used) for c in race.snapshot())
 
-    def clean(self, text: str, context: str = "", *, mode: Mode = CLEANUP) -> str:
+    def clean(
+        self, text: str, context: str = "", *, mode: Mode = CLEANUP, measure=None
+    ) -> str:
         validated = validate_mode(mode)
         self.verdict = ""
         self._latest = None
-        race = self._race(text, context, validated)
+        race = self._race(text, context, validated, measure)
         self._latest = (text, validated, race, "")
         deadline = race.started + self.limit
         while answer := race.next(deadline):
@@ -42,6 +44,8 @@ class FirstCleaner(ModelGroup):
                 self._latest = (text, validated, race, answer.name)
                 self.verdict = f"{answer.name} was first back ({answer.seconds:.2f}s)."
                 logger.info("First back name=%s mode=%s", answer.name, validated)
+                if measure is not None:
+                    measure.decision(selected=(answer.name,), reason="first")
                 return answer.cleaned
         raise no_answer_error(validated)
 

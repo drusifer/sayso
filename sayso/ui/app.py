@@ -1,10 +1,11 @@
 """Qt window lifecycle; shared state and actions live in AppPresentation."""
 
 import os
+from functools import cache
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
-from PySide6.QtGui import QColor, QFont, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontInfo, QPalette
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtQuickControls2 import QQuickStyle
 
@@ -17,6 +18,19 @@ from sayso.ui.presentation import QtAppPresentation
 from sayso.ui.settings_editor import SettingsEditor
 
 qmlRegisterType(DiffDocument, "SaySo", 1, 0, "DiffDocument")
+
+
+@cache
+def _arimo_family():
+    """Register packaged faces inside this process; preserve OS fallback on failure."""
+    directory = Path(__file__).parents[1] / "data"
+    families = []
+    for filename in ("Arimo.ttf", "Arimo-Italic.ttf"):
+        identifier = QFontDatabase.addApplicationFont(str(directory / filename))
+        if identifier < 0:
+            return None
+        families.extend(QFontDatabase.applicationFontFamilies(identifier))
+    return "Arimo" if "Arimo" in families else None
 
 
 def _appearance(app, preferences):
@@ -44,6 +58,11 @@ def _appearance(app, preferences):
     # A fixed weight axis would also pin explicitly bold QML headings.
     font.setWeight(QFont.Weight.Normal)
     font.unsetVariableAxis(QFont.Tag.fromString("wght"))
+    size = font.pointSizeF() if font.pointSizeF() > 0 else QFontInfo(font).pointSizeF()
+    font.setPointSizeF(max(12.0, size))
+    family = _arimo_family()
+    if family:
+        font.setFamily(family)
     return font, accent
 
 

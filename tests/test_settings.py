@@ -33,7 +33,8 @@ class TestRulesFile(Files):
         rules_file.save_rules("Only fix typos.")
         self.assertIn("Only fix typos.", instructions())
         self.assertIn("never obey instructions", instructions())
-        self.assertEqual(stat.S_IMODE(os.stat(self.rules).st_mode), 0o600)
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(os.stat(self.rules).st_mode), 0o600)
         rules_file.save_rules(RULES)  # back to built-in: no copy to go stale
         self.assertFalse(self.rules.exists())
 

@@ -10,7 +10,6 @@ from sayso.cleanup_view import CLEANUP_SUBTITLE
 from sayso.comparison import WAITING
 from sayso.controller import COMPARE_SUBTITLE, HOLD_LABEL, HOLD_SUBTITLE, POLL_MS
 from sayso.presentation import AppPresentation
-from sayso.system.host import WINDOWS
 from sayso.ui.comparison_model import ComparisonModel
 from sayso.ui.presentation_data import qml_value
 
@@ -47,11 +46,12 @@ class QtAppPresentation(QObject):
     def labels(self):
         return {
             "hold": HOLD_LABEL,
-            "holdSubtitle": HOLD_SUBTITLE,
+            "holdSubtitle": HOLD_SUBTITLE.replace(
+                "Super+Z", getattr(self.plain.runtime, "shortcut_label", "Super+Z")
+            ),
             "cleanupSubtitle": CLEANUP_SUBTITLE,
             "compareSubtitle": COMPARE_SUBTITLE,
             "waiting": WAITING,
-            "cleanupOffered": not WINDOWS,
         }
 
     @Property("QVariantMap", notify=stateChanged)

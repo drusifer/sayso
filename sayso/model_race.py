@@ -47,7 +47,10 @@ class Candidate:
 class Race:
     """One passage sent to every model; answers are read as they arrive."""
 
-    def __init__(self, cleaners, text: str, context: str, mode: Mode = CLEANUP) -> None:
+    def __init__(
+        self, cleaners, text: str, context: str, mode: Mode = CLEANUP, measure=None
+    ) -> None:
+        self._measure = measure
         self.mode = validate_mode(mode)
         self.started = time.monotonic()
         self._results = [Candidate(c.name, pending=True) for c in cleaners]
@@ -63,15 +66,18 @@ class Race:
 
     def _ask(self, index: int, cleaner, text: str, context: str) -> None:
         try:
+            cleaned = cleaner.clean(text, context, mode=self.mode)
+            seconds = time.monotonic() - self.started
             result = Candidate(
                 cleaner.name,
-                cleaned=cleaner.clean(text, context, mode=self.mode).strip(),
+                cleaned=cleaned.strip(),
             )
         except CleanupError as error:
+            seconds = time.monotonic() - self.started
             result = Candidate(cleaner.name, error=str(error))
         except Exception:
+            seconds = time.monotonic() - self.started
             result = Candidate(cleaner.name, error="Failed.")  # may quote text
-        seconds = time.monotonic() - self.started
         logger.info(
             "Model finished name=%s elapsed_ms=%d failed=%s mode=%s",
             cleaner.name,
@@ -80,6 +86,14 @@ class Race:
             self.mode,
         )
         result = replace(result, seconds=seconds)
+        if self._measure is not None:
+            self._measure.measure(
+                model=cleaner.name,
+                seconds=seconds,
+                completed=self.started + seconds,
+                outcome="failed" if result.error else "success",
+                basis="race_start",
+            )
         self._results[index] = result
         self._arrived.put(result)
 
@@ -117,17 +131,31 @@ class ModelGroup:
             if self._switches.is_on(cleaner.name) and cleaner.available
         ]
 
-    def _race(self, text: str, context: str, mode: Mode = CLEANUP) -> Race:
+    def _race(
+        self, text: str, context: str, mode: Mode = CLEANUP, measure=None
+    ) -> Race:
         validated = validate_mode(mode)
         if len(text) > MAX_INPUT_CHARS:
             raise CleanupError("Dictation is too long for cleanup; original text kept.")
         known_names()  # a bad list fails here, not as "no model returned"
         cleaners = self._usable()
+        if measure is not None:
+            for cleaner in self._cleaners:
+                if self._switches.is_on(cleaner.name) and cleaner not in cleaners:
+                    measure.measure(
+                        model=cleaner.name,
+                        seconds=None,
+                        completed=None,
+                        outcome="unavailable",
+                        basis="race_start",
+                    )
         if not cleaners:
             if self._switches.unreadable:
                 raise CleanupError(self._switches.error)
             raise CleanupError("Every model is unchecked or not set up.")
-        return Race(cleaners, text, model_context(validated, context), validated)
+        return Race(
+            cleaners, text, model_context(validated, context), validated, measure
+        )
 
     @property
     def available(self) -> bool:

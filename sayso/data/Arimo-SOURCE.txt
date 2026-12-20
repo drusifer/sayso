@@ -1,0 +1,13 @@
+Arimo variable regular and italic, bundled unchanged (filenames shortened).
+Acquired 2026-12-19 from the official Google Fonts distribution:
+https://github.com/google/fonts/tree/903d46673260c1f4c7f7ef67f5190fb03eab5042/ofl/arimo
+Upstream project: https://github.com/googlefonts/arimo
+License: SIL Open Font License 1.1; full upstream text in Arimo-OFL.txt.
+
+Arimo[wght].ttf -> Arimo.ttf
+SHA256 e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca
+Arimo-Italic[wght].ttf -> Arimo-Italic.ttf
+SHA256 a80fc54fd0233c1dfe298577c4d00f5ae81d5bb83510975e473c47e699b7f4ed
+
+Fonts load only into SaySo's Qt process. No system font installation or download
+occurs at application startup. Existing package data includes both fonts and texts.

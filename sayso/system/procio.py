@@ -38,13 +38,26 @@ def terminate(process, *, wait=False) -> None:
     with contextlib.suppress(ProcessLookupError):
         if os.name == "posix" and isinstance(process.pid, int):
             os.killpg(process.pid, signal.SIGKILL)
-        elif process.poll() is None:
-            process.kill()  # native tree handling is verified on each OS later
+        else:
+            process.kill()  # Windows wrapper closes its job even after parent exit.
     if wait:
         try:
             process.wait(timeout=1)
         except subprocess.TimeoutExpired:
             raise ProcessTimeoutError("Process shutdown timed out.") from None
+
+
+def spawn(command, *, popen=subprocess.Popen, **options):
+    """The process edge selects native ownership; provider code is platform neutral."""
+    options.setdefault("stdin", subprocess.PIPE)
+    options.setdefault("stdout", subprocess.PIPE)
+    options.setdefault("stderr", subprocess.DEVNULL)
+    options.setdefault("start_new_session", True)
+    if os.name == "nt":
+        from sayso.win.processes import spawn as owned_spawn
+
+        return owned_spawn(command, popen=popen, **options)
+    return popen(command, **options)
 
 
 class _Reader:

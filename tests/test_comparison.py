@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from sayso.cleanup import CleanupError, request_text
-from sayso.comparison import Comparison, _group_result
+from sayso.comparison import Comparison, Result, _group_result, _unanswered
 from sayso.model_race import Candidate
 from sayso.other_models import ClaudeCleaner
 from sayso.text_diff import SAME, changes
@@ -14,6 +14,23 @@ from sayso.voice_command import CLEANUP, PROMPT
 
 
 class TestComparison(unittest.TestCase):
+    def test_terminal_states_do_not_look_like_waiting(self):
+        self.assertEqual(
+            _unanswered(Result("A", "Working…"), "Failed.").response_state, "failed"
+        )
+        self.assertEqual(
+            _unanswered(Result("A", "Working…"), None).response_state, "unavailable"
+        )
+        self.bad.available = False
+        self.comparison.set_enabled(True)
+        self.comparison.start("hello", "")
+        for job in self.jobs:
+            job()
+        result = next(r for r in self.comparison.results if r.name == "Codex")
+        self.assertEqual(result.response_state, "unavailable")
+        self.assertIsNone(result.seconds)
+        self.bad.clean.assert_not_called()
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

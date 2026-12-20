@@ -30,6 +30,8 @@ def status_text(state) -> Text:
         text.append(f"\n{mic.hint}", style="grey70")
     if state.error:
         text.append(f"\n{state.error}", style="bold red")
+    elif state.retained_notice:
+        text.append(f"\n{state.retained_notice}", style="yellow")
     text.append(
         f"\nMicrophone: {state.microphone_name or 'none found'}", style="grey50"
     )

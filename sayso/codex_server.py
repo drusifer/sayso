@@ -92,8 +92,10 @@ def server_arguments() -> list[str]:
 
 
 def _executable() -> str | None:
-    return shutil.which("codex") or shutil.which(
-        str(Path.home() / ".local" / "bin" / "codex")
+    from sayso.system.executable import resolve
+
+    return resolve("codex", which=shutil.which) or resolve(
+        str(Path.home() / ".local" / "bin" / "codex"), which=shutil.which
     )
 
 
@@ -139,13 +141,12 @@ class CodexCleaner:
         with self._lock:
             if self._cancelled:
                 raise CleanupError("Cancelled.")
-            self._process = subprocess.Popen(  # nosec B603
+            from sayso.system.procio import spawn
+
+            self._process = spawn(
                 command,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                popen=subprocess.Popen,
                 cwd=self._directory.name,
-                start_new_session=True,
             )
         self._connection = AcpConnection(self._process, MAX_BYTES)
         client = {"name": "sayso", "version": "1"}

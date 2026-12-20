@@ -4,7 +4,19 @@
 import asyncio
 import threading
 
+from sayso.notification_text import safe_status
 from sayso.system.notify import Notifications
+
+
+def test_known_statuses_explain_action_without_repeating_arbitrary_text():
+    assert "last words" in safe_status(
+        "Final transcription could not be confirmed.", "problem"
+    )
+    assert "Copy" in safe_status(
+        "Original text kept. The cleaned text is in Output text.", "cleanup"
+    )
+    assert "SECRET" not in safe_status("SECRET raw failure", "cleanup")
+    assert "needs attention" not in safe_status("SECRET raw failure", "problem")
 
 
 class Backend:

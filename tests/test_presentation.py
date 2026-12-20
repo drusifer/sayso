@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from sayso.comparison import Result
-from sayso.presentation import AppPresentation
+from sayso.presentation import AppPresentation, FooterState
 from sayso.text_diff import ADDED
 
 
@@ -109,6 +109,66 @@ def test_automatic_correction_is_a_host_intent_and_notice_errors_are_deduplicate
     core.notifications.notify.assert_called_once_with(
         "unavailable", "problem", high=True
     )
+
+
+def test_transient_notice_reason_survives_reconnect_until_next_dictation():
+    core = resources()
+    core.cleanup.result, core.cleanup.diff, core.cleanup.old_text = "", (), ""
+    app = AppPresentation(core)
+    core.dictation.mic_on = True
+    core.dictation.last_error = "Final transcription could not be confirmed."
+    app.refresh()
+    core.dictation.last_error = None
+    core.dictation.connected = True
+    state = app.refresh()
+    assert state.error is None  # over: not a live failure any more
+    assert "last words" in state.retained_notice
+    core.dictation.mic_on = False
+    state = app.refresh()
+    assert state.error is None
+    assert "Last dictation notice" in state.retained_notice
+    assert state.footer.tone == "attention"
+    assert state.footer.message == state.retained_notice
+    core.dictation.mic_on = True
+    state = app.refresh()
+    assert state.retained_notice is None
+    assert state.footer.tone == "active"
+
+
+def test_cleanup_and_settings_reasons_remain_in_repeated_presentations():
+    core = resources()
+    core.cleanup.error = "Original text kept. The cleaned text is in Output text."
+    core.cleanup.settings_error = "Model settings cannot be read."
+    app = AppPresentation(core)
+    for _ in range(3):
+        message = app.refresh().cleanup.view.message
+        assert core.cleanup.error in message
+        assert core.cleanup.settings_error in message
+
+
+def test_footer_priority_and_persistence_derive_from_existing_state():
+    core = resources()
+    core.cleanup.result, core.cleanup.diff, core.cleanup.old_text = "", (), ""
+    app = AppPresentation(core)
+    assert app.state.footer == FooterState("ready", "Ready.")
+    core.dictation.mic_on = core.dictation.connected = True
+    assert app.refresh().footer == FooterState("active", "Listening. Speak now.")
+    core.dictation.mic_on = False
+    core.cleanup.status = "Cleanup applied."
+    assert app.refresh().footer == FooterState("done", "Cleanup applied.")
+    core.cleanup.unsent = "kept correction"
+    core.cleanup.error = "Correction interrupted."
+    core.dictation.mic_on = True
+    footer = app.refresh().footer  # recovery outlives the next activity
+    assert footer == FooterState("attention", "Correction interrupted.")
+    core.dictation.last_error = "Microphone unavailable"
+    lines = app.refresh().footer.message.split("\n")
+    assert lines == ["Microphone unavailable", "Correction interrupted."]
+    core.cleanup.presentation_private = True
+    core.cleanup.error = "Password field."
+    footer = app.refresh().footer
+    assert footer.tone == "attention"
+    assert footer.message.startswith("Password field.")
 
 
 def test_comparison_ids_resolve_only_current_results_and_core_guards_choices():

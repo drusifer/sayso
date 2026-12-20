@@ -30,6 +30,15 @@ class NativeCase(unittest.TestCase):
     def called(self):
         return [call[0] for call in self.windows.calls]
 
+    def test_desktop_probe_closes_handle_and_fails_closed(self):
+        self.assertTrue(self.native.desktop_available())
+        self.assertEqual(self.called()[-1], "CloseDesktop")
+        self.windows.fail.add("GetUserObjectInformationW")
+        self.assertFalse(self.native.desktop_available())
+        self.assertEqual(self.called()[-1], "CloseDesktop")
+        self.windows.fail.add("OpenInputDesktop")
+        self.assertFalse(self.native.desktop_available())
+
 
 @unittest.skipUnless(ctypes.sizeof(ctypes.c_void_p) == 8, "64-bit layouts")
 class TestLayouts(unittest.TestCase):

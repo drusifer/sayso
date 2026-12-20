@@ -35,8 +35,8 @@ class NoGtk(MetaPathFinder):
             raise ImportError('GTK loaded in Qt process: ' + fullname)
 sys.meta_path.insert(0, NoGtk())
 from sayso.ui import app, application
-from sayso.linux import startup
 from sayso import runtime, cleanup_mode
-from sayso.linux import ibus_engine, portal_shortcut
+if sys.platform.startswith('linux'):
+    from sayso.linux import startup, ibus_engine, portal_shortcut
 assert 'gi.repository.Gtk' not in sys.modules
 """)

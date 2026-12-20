@@ -19,6 +19,9 @@ SHORT = ctypes.c_int16
 HANDLE = PTR = ctypes.c_void_p
 
 PROTOTYPES = {
+    "OpenInputDesktop": (HANDLE, DWORD, BOOL, DWORD),
+    "GetUserObjectInformationW": (BOOL, HANDLE, INT, PTR, DWORD, PTR),
+    "CloseDesktop": (BOOL, HANDLE),
     "SendInput": (UINT, UINT, PTR, INT),
     "RegisterHotKey": (BOOL, HANDLE, INT, UINT, UINT),
     "UnregisterHotKey": (BOOL, HANDLE, INT),
@@ -34,6 +37,9 @@ PROTOTYPES = {
 }
 LIBRARIES = {
     "user32": (
+        "OpenInputDesktop",
+        "GetUserObjectInformationW",
+        "CloseDesktop",
         "SendInput",
         "RegisterHotKey",
         "UnregisterHotKey",
@@ -55,6 +61,19 @@ WM_HOTKEY = 0x0312
 
 
 class FakeWindows:
+    def _OpenInputDesktop(self, flags, inherit, access):
+        return 0 if "OpenInputDesktop" in self.fail else 123
+
+    def _GetUserObjectInformationW(self, handle, index, buffer, size, needed):
+        if "GetUserObjectInformationW" in self.fail:
+            return 0
+        name = ctypes.create_unicode_buffer("Default")
+        ctypes.memmove(buffer, name, ctypes.sizeof(name))
+        return 1
+
+    def _CloseDesktop(self, handle):
+        return 1
+
     def __init__(self):
         self.calls: list[tuple] = []
         self.events: list[list[tuple]] = []

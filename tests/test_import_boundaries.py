@@ -13,7 +13,7 @@ def test_native_and_toolkit_imports_stay_in_their_owned_packages():
     for path in SOURCE.rglob("*.py"):
         relative = path.relative_to(SOURCE)
         area = relative.parts[0]
-        tree = ast.parse(path.read_text())
+        tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             modules = []
             if isinstance(node, ast.Import):

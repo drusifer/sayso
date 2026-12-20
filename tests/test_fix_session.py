@@ -31,7 +31,7 @@ class Run:
     def __init__(self, tmp_path, answer="the session ended.") -> None:
         self.entry = MagicMock(private_field=False)
         self.entry.commit_passage.return_value = True
-        self.entry.begin_passage.side_effect = lambda: SimpleNamespace(
+        self.entry.begin_passage.side_effect = lambda **kwargs: SimpleNamespace(
             sensitive=False, context="field context", landed="", abandoned=False
         )
         self.entry.replace_passage.return_value = True

@@ -14,6 +14,13 @@ ROLES = (
     "chosen",
     "revision",
     "canChoose",
+    "score",
+    "seconds",
+    "responseState",
+    "timingBasis",
+    "scoreTone",
+    "timeScale",
+    "responseDetail",
 )
 
 
@@ -40,6 +47,16 @@ class ComparisonModel(QAbstractListModel):
 
     def update(self, state):
         cleanup = state.cleanup
+        scale = max(
+            [
+                1.0,
+                *(
+                    r.seconds
+                    for r in cleanup.comparison.results
+                    if r.seconds is not None
+                ),
+            ]
+        )
         rows = [
             (
                 result.name,
@@ -51,6 +68,19 @@ class ComparisonModel(QAbstractListModel):
                 cleanup.chosen == result.name,
                 state.revision,
                 cleanup.can_choose and bool(result.diff),
+                result.score,
+                result.seconds,
+                result.response_state,
+                result.timing_basis,
+                "neutral"
+                if result.score is None
+                else "red"
+                if result.score < 0.3
+                else "amber"
+                if result.score < 0.7
+                else "green",
+                scale,
+                result.response_detail,
             )
             for result in cleanup.comparison.results
         ]

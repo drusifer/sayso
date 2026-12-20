@@ -2,15 +2,21 @@
 
 # ruff: noqa: S101
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 from PySide6.QtCore import QObject, QPointF, Qt
-from PySide6.QtGui import QFont, QGuiApplication
+from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
+from PySide6.QtQml import QQmlProperty
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtTest import QTest
 
-from sayso.comparison import Result
+from sayso.comparison import Comparison, Result
+from sayso.controller import state_view
+from sayso.presentation import AppPresentation
 from sayso.text_diff import ADDED, REMOVED, SAME
 from sayso.ui.app import AppSession
+from sayso.ui.comparison_model import ROLES, ComparisonModel
 from sayso.ui.settings_editor import SettingsEditor
 from tests.quick_helpers import item
 from tests.test_presentation import resources
@@ -40,6 +46,126 @@ def test_real_qml_load_binds_controller_and_keeps_meter_separate(app):
     core.close.assert_called_once()
     window.close()
     QTest.qWait(1)
+
+
+def test_initial_comparison_labels_come_from_core_waiting_rows(app, tmp_path):
+    core = resources()
+    models = []
+    for name in ("Gemini", "Claude", "Codex", "Inkling"):
+        model = MagicMock(available=True)
+        model.name = name
+        models.append(model)
+    comparison = Comparison(models, tmp_path / "compare", primary=lambda: "Gemini")
+    comparison.set_enabled(True)
+    core.cleanup.comparison = comparison
+    session = AppSession(core, app)
+    try:
+        session.show()
+        app.processEvents()
+        for model in models:
+            assert model.name in item(session, "timingLabel-" + model.name).property(
+                "text"
+            )
+            assert item(session, "modelTitle-" + model.name).property("visible")
+            model.clean.assert_not_called()
+        assert session.window.property("font").pointSizeF() >= 12
+        assert item(session, "timingLabel-Gemini").property("font").pointSizeF() >= 12
+        comparison._results = (
+            Result(
+                "Gemini",
+                "scored",
+                ((SAME, "SECRET"),),
+                score=0.9,
+                seconds=2,
+                picked=True,
+                response_state="success",
+            ),
+        )
+        session.refresh()
+        assert item(session, "jevValue-Gemini").property("text") == "90%"
+        core.cleanup.presentation_private = True
+        session.refresh()
+        for model in models:
+            row = item(session, "summaryRow-" + model.name)
+            assert item(session, "timingLabel-" + model.name).property("text") == (
+                model.name
+            )
+            assert item(session, "timeValue-" + model.name).property("text") == (
+                "Waiting"
+            )
+            assert item(session, "jevValue-" + model.name).property("text") == "—"
+            assert "not timed" in row.property("detail")
+            assert "not judged" in row.property("detail")
+        for row in session.presentation.plain.state.cleanup.comparison.results:
+            assert row.score is None
+            assert row.seconds is None
+            assert not row.diff
+            assert not row.picked
+    finally:
+        session.close()
+
+
+def test_microphone_states_use_bundled_icons_without_theme_dependency(app):
+    core = resources()
+    session = AppSession(core, app)
+    try:
+        for on, connected, error in (
+            (False, False, None),
+            (True, True, None),
+            (True, False, None),
+            (True, False, "offline"),
+        ):
+            core.dictation.mic_on = on
+            core.dictation.connected = connected
+            core.dictation.last_error = error
+            session.refresh()
+            icon = item(session, "microphoneIcon")
+            assert QQmlProperty.read(icon, "icon.name") == ""
+            name = state_view(on, error, connected, False).icon_name
+            source = QQmlProperty.read(icon, "icon.source")
+            expected = state_view(on, error, connected, False)
+            assert expected.listening == (on and connected)
+            assert source.toLocalFile().endswith(f"/{name}.svg")
+            assert QSvgRenderer(source.toLocalFile()).isValid()
+            color = QQmlProperty.read(icon, "icon.color")
+            assert (color.red() > 2 * color.green()) is expected.listening
+    finally:
+        session.close()
+
+
+def test_probability_roles_use_raw_boundaries_and_keep_timing(app):
+    core = resources()
+    values = (None, 0.29999, 0.3, 0.69999, 0.7)
+    core.cleanup.comparison = SimpleNamespace(
+        enabled=True,
+        results=tuple(
+            Result(
+                str(i),
+                "",
+                score=score,
+                seconds=0.5,
+                response_state="success",
+                timing_basis="race-start elapsed",
+            )
+            for i, score in enumerate(values)
+        ),
+    )
+    model = ComparisonModel()
+    model.update(AppPresentation(core).state)
+
+    def role(row, name):
+        return model.data(model.index(row), Qt.UserRole + ROLES.index(name))
+
+    assert [role(i, "scoreTone") for i in range(5)] == [
+        "neutral",
+        "red",
+        "amber",
+        "amber",
+        "green",
+    ]
+    assert [role(i, "score") for i in range(5)] == list(values)
+    assert role(0, "seconds") == 0.5
+    assert role(0, "timingBasis") == "race-start elapsed"
 
 
 def test_settings_editor_keeps_one_draft_and_cancel_writes_nothing(settings_files):
@@ -81,13 +207,66 @@ def test_comparison_delegates_and_selection_survive_updates_and_reordering(app):
     core.cleanup.comparison = SimpleNamespace(
         enabled=True,
         results=(
-            Result("A", "0.1s", ((SAME, "first answer"),)),
-            Result("B", "0.2s", ((SAME, "second answer"),)),
+            Result(
+                "A",
+                "★ Jev 80% · 0.1s",
+                ((SAME, "first answer"),),
+                score=0.8,
+                picked=True,
+                seconds=0.1,
+                response_state="success",
+            ),
+            Result(
+                "B",
+                "12.34s",
+                ((SAME, "second answer"),),
+                score=0.2,
+                seconds=12.34,
+                response_state="success",
+            ),
         ),
     )
     session = AppSession(core, app)
     session.show()
+    app.processEvents()
+
+    def left(name):
+        return item(session, name).mapToScene(QPointF()).x()
+
+    normal = session.window.property("font")
+    large = QFont(normal)
+    large.setPointSize(18)
+    for size, font in (((1180, 870), normal), ((420, 700), large)):
+        session.window.setProperty("font", font)
+        session.window.resize(*size)
+        QTest.qWait(20)
+        for name in ("timeValue-A", "timeValue-B", "jevValue-A"):
+            value = item(session, name)
+            assert value.property("implicitWidth") <= value.width()
+        for column in ("timingLabel", "pick", "timeValue", "timingLane", "jevScore"):
+            a, b = item(session, column + "-A"), item(session, column + "-B")
+            if column != "pick":  # the star follows its own model name
+                assert abs(left(column + "-A") - left(column + "-B")) <= 1
+            assert abs(a.width() - b.width()) <= 1
+        row = item(session, "summaryRow-A")
+        for column in ("pick-A", "timeValue-A", "jevScore-A"):
+            part = item(session, column)
+            assert left(column) + part.width() <= left("summaryRow-A") + row.width()
+        assert left("timeValue-A") < left("timingLane-A")
+        assert left("jevValue-A") < left("jevScore-A")
+    assert "0.1s" not in item(session, "modelTitle-A").property("text")
+    assert "Jev" not in item(session, "modelTitle-A").property("text")
+    assert item(session, "timeValue-A").property("text") == "0.10 s"
+    assert item(session, "jevValue-A").property("text") == "80%"
+    session.window.setProperty("font", normal)
+    session.window.resize(1180, 870)
+    QTest.qWait(20)
     editor = item(session, "result-AText")
+    copy_icon = item(session, "copyModel-A")
+    assert QQmlProperty.read(copy_icon, "icon.name") == ""
+    copy_source = QQmlProperty.read(copy_icon, "icon.source").toLocalFile()
+    assert copy_source.endswith("/edit-copy-symbolic.svg")
+    assert QSvgRenderer(copy_source).isValid()
     editor.select(0, 5)
     selected = editor.property("selectedText")
     core.cleanup.status = "Status changed"
@@ -159,7 +338,36 @@ def test_enabled_waiting_box_keeps_body_and_selection_when_answer_arrives(app):
     session.close()
 
 
-def test_native_font_is_used_by_main_diff_and_settings(app, settings_files):
+def test_long_answer_starts_at_top_and_keeps_place_until_new_passage(app):
+    long = ((SAME, "line\n" * 60), (ADDED, "late change"))
+    first = Result("A", "", long)
+    core = resources()
+    core.cleanup.comparison = SimpleNamespace(
+        enabled=True, results=(first, Result("B", "Waiting"))
+    )
+    session = AppSession(core, app)
+    try:
+        session.show()
+        QTest.qWait(60)
+        editor = item(session, "result-AText")
+        flick = item(session, "result-A").property("contentItem")
+        assert editor.property("cursorPosition") == 0
+        assert flick.property("contentY") == 0
+        editor.select(0, 4)
+        flick.setProperty("contentY", 100)
+        core.cleanup.comparison.results = (first, Result("B", "", ((SAME, "done"),)))
+        session.refresh()
+        assert flick.property("contentY") == 100
+        assert editor.property("selectedText") == "line"
+        core.cleanup.presentation_key = 2  # the same words, in a new dictation
+        session.refresh()
+        assert flick.property("contentY") == 0
+        assert not editor.property("selectedText")
+    finally:
+        session.close()
+
+
+def test_bundled_font_is_used_by_main_diff_and_settings(app, settings_files):
     core = resources()
     sample = "All right, let's keep this open and try it with the desktop font."
     core.talk_mode.hold = True
@@ -197,7 +405,7 @@ def test_native_font_is_used_by_main_diff_and_settings(app, settings_files):
     QTest.qWait(80)
     for name in ("holdSwitch", "modelChoice", "outputText", "mainDiffText"):
         font = item(session, name).property("font")
-        assert font.family() == "Noto Sans"
+        assert font.family() == "Arimo"
         assert font.pointSizeF() == 12
         assert font.weight() == 400
     base = session.window.property("font")
@@ -206,10 +414,10 @@ def test_native_font_is_used_by_main_diff_and_settings(app, settings_files):
     assert item(session, "status").property("font").weight() == 400
     assert item(session, "modelTitle-Gemini").property("font").weight() == 400
     document = item(session, "mainDiffText").property("textDocument").textDocument()
-    assert document.defaultFont().family() == "Noto Sans"
+    assert document.defaultFont().family() == "Arimo"
     assert document.defaultFont().weight() == 400
     helper = item(session, "holdDescription").property("font")
-    assert helper.family() == "Noto Sans"
+    assert helper.family() == "Arimo"
     assert helper.weight() == 400
     header = item(session, "microphoneHeader")
     icon, title = item(session, "microphoneIcon"), item(session, "status")
@@ -219,12 +427,35 @@ def test_native_font_is_used_by_main_diff_and_settings(app, settings_files):
     item(session, "settingsDialog").open()
     QTest.qWait(300)
     font = item(session, "serverAddress").property("font")
-    assert font.family() == "Noto Sans"
+    assert font.family() == "Arimo"
     assert font.weight() == 400
     session.close()
 
 
+def test_arimo_faces_keep_large_size_and_safe_load_fallback(app, monkeypatch):
+    from sayso.ui import app as ui_app
+
+    original = app.font()
+    try:
+        large = QFont(original)
+        large.setPointSizeF(18)
+        app.setFont(large)
+        font, _ = ui_app._appearance(app, None)
+        assert font.family() == "Arimo"
+        assert font.pointSizeF() == 18
+        assert any("Italic" in style for style in QFontDatabase.styles("Arimo"))
+        monkeypatch.setattr(QFontDatabase, "addApplicationFont", lambda _path: -1)
+        assert ui_app._arimo_family.__wrapped__() is None
+        monkeypatch.setattr(ui_app, "_arimo_family", lambda: None)
+        fallback, _ = ui_app._appearance(app, None)
+        assert fallback.family() == large.family()
+        assert fallback.pointSizeF() == 18
+    finally:
+        app.setFont(original)
+
+
 def test_native_preferences_use_pango_and_missing_schema_falls_back(monkeypatch):
+    pytest.importorskip("gi", reason="Linux Pango/Gio preference adapter")
     from unittest.mock import MagicMock
 
     from sayso.linux import startup

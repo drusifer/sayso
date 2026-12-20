@@ -54,12 +54,16 @@ A terminal view of the same app is available with `sayso tui` (needs `pip instal
 
 ## Windows (from source, early)
 
-Dictation only: no Cleanup, `prompt` or `fix`. Needs Python 3.11 or newer.
+The source checkout includes shared Cleanup, Compare models, `prompt` and `fix`
+workflows on Windows. Independent QA/security review and native acceptance remain
+pending; this is not a claim about the published Linux release.
+
+Install Python, Git, GNU Make and `bobp`, then use the native Windows Makefile:
 
 ```powershell
-python -m venv venv
-venv\Scripts\python -m pip install -e .
-venv\Scripts\sayso show
+bobp make help
+bobp make setup
+bobp make run
 ```
 
 Enter your server address and API key under **Settings**. Then click into a text field and
@@ -67,16 +71,26 @@ press **F9** to start or stop, or turn on **Hold to talk** and hold it. F9 is ta
 every app while SaySo runs. `venv\Scripts\sayso quit` closes it. Settings and the log are
 in `%LOCALAPPDATA%\sayso`.
 
-To develop it you also need Git and GNU Make. `make bootstrap` installs mise (with winget),
-Task and gitleaks; `make setup` and `make test` then work as on Linux.
+The Makefile uses `cmd.exe` on Windows and explicit, overridable tool paths. Its
+default Python location is `%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe`;
+for another installation pass `SYSTEM_PY="C:/path/to/python.exe"`. Setup preserves
+an existing venv interpreter. Task and mise are not build prerequisites. Windows
+`bootstrap`, desktop install and release targets are unsupported. See
+[SDLC](docs/SDLC.md) for prerequisites and `bobp make test-q ARGS="..."` for focused checks.
 
 Limits:
 
-- **Password boxes are not detected.** Words dictated into one are typed and also stay in
-  SaySo's Output text.
-- Words go to whichever window is in front when they arrive.
+- Output retains dictation independently of typing into another app, including when
+  focus is unknown, missing or noneditable. A positively identified password field is
+  the exception: its passage is withheld with an explicit status message and a failure
+  sound once per suppression episode. Native typing
+  still requires a safe target; secure/unavailable desktop detection stops capture.
+  The latest retention change awaits independent review and native retry.
 - Windows does not let SaySo type into apps that run as administrator.
-- Locking the screen does not stop the microphone.
+- Windows types raw dictation without an inline preview. Cleanup and prompt results use
+  explicit copy recovery; `fix` offers a correction based on remembered dictation.
+  Check the result and remove the old/spoken text yourself before pasting. Destructive
+  replacement remains disabled pending separate acceptance.
 - There is no installer or Start menu entry yet.
 
 ## Upgrading
@@ -130,6 +144,10 @@ copying of the cleaned result or answer from the window.
 **Best (Jev)** runs the checked models and lets TypeSafe's Jev pick the answer;
 **First** uses whichever good answer comes back first.
 
+Equal full-precision Jev scores prefer the earliest completed response, including
+identical answers. Enabled comparisons keep local metadata-only timing/score history
+with no automatic deletion; see [comparison history and text handling](docs/USER_GUIDE.md#text-handling).
+
 **Where your text goes.** With Cleanup on, your transcript, your names list and (in
 cleanup mode only — never for a prompt, and a `fix` sends nothing) any text box context go to the model providers
 in use: the chosen model; every checked model with **Best (Jev)**, **First** or
@@ -140,9 +158,9 @@ TypeSafe. See the [user guide](https://github.com/drusifer/sayso/blob/main/docs/
 [text handling](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#text-handling).
 
 Desktop sounds mark connection open, connection close, applied cleanup and failure.
-From a source checkout, `make run` runs the Qt source without installing it or stopping
-another app. Quit the current instance first to see changed source; otherwise a second
-start shows the existing window. `sayso quit` stops a current Qt instance.
+From a source checkout, `bobp make run` runs the Qt source without installing it.
+Linux first requests graceful release of known SaySo owners; Windows uses normal
+startup ownership handling. `sayso quit` stops a current Qt instance.
 
 ## Develop
 

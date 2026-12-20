@@ -166,7 +166,7 @@ def test_main_diff_choice_and_compare_hide_do_not_rewrite_field(qt_app):
 
 def real_core_session(tmp_path, qt_app):
     entry = MagicMock(private_field=False)
-    entry.begin_passage.side_effect = lambda: SimpleNamespace(
+    entry.begin_passage.side_effect = lambda **kwargs: SimpleNamespace(
         sensitive=False,
         context="field context",
         valid=True,

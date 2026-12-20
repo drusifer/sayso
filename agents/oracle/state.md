@@ -1,6 +1,7 @@
 # Oracle State
 
 ## Context
+- 2026-12-18 WIN-7: Windows developer docs now follow Tank's native cmd/POSIX Makefile, explicit Python override and preserved venv. Shared feature integration/native acceptance still pending; no shipped parity claim. README/USER_GUIDE only plus own state/chat edited. Existing protocol migration preserved.
 - Sprint6 source is Qt-only, DRY/KISS, no GTK fallback. Phase0-5 source/synthetic gates approved; real desktop O1-O6 remain pending.
 - Oracle owns docs only. Neo Phase6.1 source setup/shortcut/autostart; Tank6.2 tooling/SDLC.
 - README/USER_GUIDE updated 2026-12-11 for Qt dependencies (GObject/IBus system bindings, no GTK/Pulse commands), fixed CLI verbs/help, receipt vs microphone status, source-only run/preview, explicit install/setup/upgrade, oldservice removal, configformats/modes preserved and ~400MB runtime. Existing feature/privacy limits retained. Published version may differ from unreleased checkout.
@@ -9,6 +10,11 @@
 - Flagged main.setup copy_config-before-guard ordering to Neo for implementation correction; no app edits by Oracle.
 
 ## Current Task
+- COMPARE-1 docs complete 2026-12-19: source-checked comparison_history Run/History, comparison.start, platform log paths and Neo report. README/USER_GUIDE explain exact-score/completion tie order, single producer, metadata-only start/finish JSONL fields/locations, no deletion/rotation, write-failure isolation, null-score meaning and interrupted start records. No builds; parent reports held fixture approved/passed.
+- WIN-FIX-2 cue correction: parent directed review of shared core; verified CleanupMode._suppress deduplicates on_failed by session.private, runtime binds it to FAILED cue. README/USER_GUIDE now include once-per-episode failure sound. Earlier runtime-only inspection was incomplete, corrected without source change.
+- WIN-FIX-2 docs (2026-12-18): superseded unknown-focus suppression wording in README/USER_GUIDE with independent Output retention AND optional insertion. Positive-password exception/status explicit, unknown metadata not positive evidence. Source reviewed cleanup_mode._on_text and Windows _observe_password. Failure cue requirement not claimed yet because runtime report currently only status/notification; parent notified. Independent reviews/native retry pending. No builds.
+- WIN-7 final source wording (2026-12-18): verified runtime(host), win/host NoReplacement, text_entry privacy/lifecycle and fix_delivery. README/USER_GUIDE now say shared workflows implemented, QA/security/native acceptance pending; explain raw Windows words, copied cleanup/prompt, remembered-dictation fix, manual removal and Windows provider key location. No builds. Final native claims require owner evidence.
+- WIN-7 documentation preparation complete: replaced stale manual-venv/mise/Task bootstrap instructions; documented F9/config location, source-only run and copy fallback; corrected Linux graceful owner-release wording against Makefile/SDLC. No tests/builds or native actions.
 **Latest groom (2026-12-14, main a67db2f): COMPLETE.** Updated README, USER_GUIDE, ARCH, DECISIONS (ADR0021/22 status +0023 actual QML consumers), QML_PRESENTATION, TEST_STRATEGY metadata/environment, active sprint parity status. Current native font/accent/regular-text UX acceptance is separated from exhaustive native acceptance; pre-UX wheel proof labeled historical. Archive/releases/old sprint evidence left dated. Sourcechecked CLI/manifest/QML/session/presenter/native Gio-Pango preferences/tests, no app calls. No deleted Widgets or preview launch paths in active module/CLI tables; unsupported old gapplication note intentionally retained.
 - Checks:18 active/onboarding local Markdown targets all resolve; consolidated sprint6 security anchors resolve; no live docs/task/README rubric blocks. README→AGENTS→BOB_AGENTS→skills/templates paths resolve. No OBJECTIVES/MINDMAP or bobp/templates source tree here. bobp diff . finds ONLY intentional generated sec skill drift; preserved without regeneration/external repo sync. No source/build/dependency/task changes or tests/commit/push.
 - Tank separately edited SDLC only; doc-inspection SDLC rubric PASS TRUE=S WHOLE=A CLEAN=A CLASS=S CHECK=A GAPS=S, not fresh rebuild conformance. Existing decision changes remain supported by source/gates; no new decision invented. Grooming Gate: ACCURACY=S USABILITY=S CONSISTENCY=S SYNC=A (intentional sec-skill drift, no mirror source tree). No documentation blocker. Diff check clean; source idle. Parent handles Bob checkpoint and any commit request.
@@ -25,6 +31,10 @@
 - Earlier Oracle rename/groom work preserved; no chat archive/report invoked.
 
 ## Next Steps
+- COMPARE-1 documentation complete; parent reconciles task/review status. No further tests/builds or native/provider actions needed for this prose change.
+- WIN-FIX-2: add once-per-episode failure-cue wording only when implementation verified; parent owns source reviews and native retry. Earlier unknown-withholding descriptions are superseded.
+- Current docs reflect built WIN-5/6 with independent gates/native acceptance pending. Parent may update gate wording after verdicts; preserve copy-only limitations. No further automatic work.
+- Await Neo WIN-5/6 final evidence, then replace pending integration wording with verified feature behavior and retain native acceptance limits. Parent owns final gates. Do not claim full parity or destructive replacement approval from this documentation pass.
 0. This requested groom is complete. Return to parent; no automatic tests, launch, install, commit or push. Current accepted source a67db2f; docs-only grooming now dirty. Intentional sec skill modification must not be overwritten by a sync command.
 1. Parent routes Phase6 independent gates;6.3 is source-verified complete. If runtime contracts change during review, update corresponding guide wording.
 2. Parent routes Phase6 QA/security/lead. Do not claim actual installed upgrade/login/runtime tested; O1-O6 remain pending.

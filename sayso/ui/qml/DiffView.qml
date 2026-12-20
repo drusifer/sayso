@@ -8,6 +8,7 @@ ScrollView {
     property bool canChoose: false
     property string accessibleTitle: "Changes"
     property string placeholderText: ""
+    property int passage: 0
     signal chosen()
     clip: true
     contentWidth: availableWidth
@@ -19,17 +20,23 @@ ScrollView {
         readOnly: true
         selectByMouse: true
         wrapMode: TextEdit.Wrap
-        topInset: 0
+        background: null  // the surrounding card is the one boundary
+        leftPadding: 12
+        rightPadding: 12
+        topPadding: 8
+        bottomPadding: 8
         textFormat: TextEdit.RichText
         Accessible.name: view.accessibleTitle
         DiffDocument {
             id: diff
             document: text.textDocument
             segments: view.segments
+            passage: view.passage
+            // A new answer is read from its beginning; unchanged answers are left alone.
             onChanged: {
-                text.cursorPosition = firstChange
+                text.cursorPosition = 0
                 if (view.contentItem)
-                    view.contentItem.contentY = Math.max(0, text.cursorRectangle.y - 20)
+                    view.contentItem.contentY = 0
             }
         }
         TapHandler {

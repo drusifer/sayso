@@ -26,7 +26,8 @@ class TestModelNames(unittest.TestCase):
         model_names.save({"Claude": " opus[1m] ", "Codex": ""})
         self.assertEqual(self.file().read_text(), "# mine\nCLAUDE_MODEL=opus[1m]\n")
         self.assertEqual(model_names.current("Claude"), "opus[1m]")
-        self.assertEqual(stat.S_IMODE(os.stat(self.file()).st_mode), 0o600)
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(os.stat(self.file()).st_mode), 0o600)
         model_names.save({"Claude": model_names.DEFAULTS["Claude"][1]})
         self.assertEqual(self.file().read_text(), "# mine\n")
 

@@ -8,13 +8,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from sayso.best_cleanup import NAME, BestCleaner
+from sayso.best_cleanup import NAME, BestCleaner, _winner
 from sayso.cleanup import CleanupError
 from sayso.cleanup_mode import CleanupMode
 from sayso.comparison import Comparison
 from sayso.jev_judge import PROMPT_QUESTION, JevJudge
 from sayso.model_choice import ModelChoice
-from sayso.model_race import Race
+from sayso.model_race import Candidate, Race
 from sayso.model_switches import ModelSwitches
 from sayso.text_diff import SAME
 from sayso.voice_command import CLEANUP, PROMPT
@@ -44,6 +44,36 @@ class Case(unittest.TestCase):
 
 
 class TestBestCleaner(Case):
+    def test_identical_winners_select_only_earliest_producer(self):
+        entries = (
+            Candidate("A", seconds=2, cleaned="One."),
+            Candidate("B", seconds=1, cleaned="One."),
+            Candidate("C", seconds=3, cleaned="Two."),
+        )
+        best = self.best()
+        self.judge.pick.return_value = (0, [0.8, 0.2])
+        best._judged("one", "", CLEANUP, entries, ["One.", "Two."])
+        self.assertEqual(
+            [e.picked for e in best.candidates("one")], [False, True, False]
+        )
+        self.assertEqual([e.score for e in best.candidates("one")], [0.8, 0.8, 0.2])
+        best._unjudged("one", CLEANUP, entries[:2], "One.")
+        self.assertEqual([e.picked for e in best.candidates("one")], [False, True])
+
+    def test_raw_score_then_measured_completion_then_configured_order(self):
+        entries = (
+            Candidate("A", seconds=2, cleaned="One."),
+            Candidate("B", seconds=1, cleaned="Two."),
+        )
+        answers = ["One.", "Two."]
+        self.assertEqual(_winner(answers, entries, [0.5, 0.5]), 1)
+        self.assertEqual(_winner(answers, entries, [0.5001, 0.4999]), 0)
+        entries = (entries[0], Candidate("B", seconds=2, cleaned="Two."))
+        self.assertEqual(_winner(answers, entries, [0.5, 0.5]), 0)
+        for scores in ([float("nan"), 0.5], [1.1, -0.1], [0.5]):
+            with self.assertRaises(CleanupError):
+                _winner(answers, entries, scores)
+
     def test_the_time_jev_added_is_measured_on_its_own(self):
         self.judge.pick.return_value = (0, [0.9, 0.1])
         best = self.best()
@@ -70,8 +100,8 @@ class TestBestCleaner(Case):
         self.assertEqual(best.clean("one"), "One.")
         self.judge.pick.assert_not_called()
         self.assertIn("Jev was not asked", best.verdict)
-        for candidate in best.candidates("one"):
-            self.assertEqual((candidate.score, candidate.picked), (None, False))
+        self.assertEqual(sum(c.picked for c in best.candidates("one")), 1)
+        self.assertTrue(all(c.score is None for c in best.candidates("one")))
 
     def test_a_jev_failure_is_loud_and_nothing_is_substituted(self):
         self.judge.pick.side_effect = CleanupError("Jev failed (Timeout).")
@@ -171,9 +201,12 @@ class TestBestCleaner(Case):
         )
         for candidate in best.candidates("explain TCP", PROMPT):
             self.assertEqual(
-                (candidate.score, candidate.picked, candidate.note),
-                (None, False, "Jev not asked"),
+                (candidate.score, candidate.note),
+                (None, "Jev not asked"),
             )
+        self.assertEqual(
+            sum(c.picked for c in best.candidates("explain TCP", PROMPT)), 1
+        )
 
     def test_prompt_mode_jev_failure_does_not_substitute_and_marks_not_scored(self):
         self.judge.pick.side_effect = CleanupError("Jev failed (Timeout).")

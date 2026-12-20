@@ -3,6 +3,7 @@
 import logging
 from pathlib import Path
 
+from sayso.model_race import ModelGroup
 from sayso.voice_command import CLEANUP, Mode, validate_mode
 
 logger = logging.getLogger("sayso.model_choice")
@@ -48,8 +49,14 @@ class ModelChoice:
     def prepare(self) -> None:
         self.cleaners[self.selected].prepare()
 
-    def clean(self, text: str, context: str = "", *, mode: Mode = CLEANUP) -> str:
+    def clean(
+        self, text: str, context: str = "", *, mode: Mode = CLEANUP, measure=None
+    ) -> str:
         validated = validate_mode(mode)
+        if measure is not None and isinstance(self.cleaners[self.selected], ModelGroup):
+            return self.cleaners[self.selected].clean(
+                text, context, mode=validated, measure=measure
+            )
         return self.cleaners[self.selected].clean(text, context, mode=validated)
 
     def cancel(self) -> None:

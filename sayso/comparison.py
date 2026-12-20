@@ -8,6 +8,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from sayso.cleanup import CleanupError
+from sayso.comparison_history import Run
+from sayso.model_race import LIMIT
 from sayso.text_diff import SAME, Segments, changes
 from sayso.voice_command import (
     CLEANUP,
@@ -31,6 +33,11 @@ class Result:
     on: bool = True  # the box's checkbox
     locked: bool = False  # the chosen cleanup model always runs
     picked: bool = False  # Jev chose this one
+    score: float | None = None
+    seconds: float | None = None
+    response_state: str = "waiting"
+    timing_basis: str = "provider duration"
+    response_detail: str = ""
 
 
 def _result(
@@ -44,13 +51,34 @@ def _result(
     """Every answer is timed; cleanups are diffed, prompt answers stay plain."""
     if error:
         timing = "" if seconds is None else f"{seconds:.1f}s "  # none: no answer
-        return Result(name, f"{timing}{error}")
+        return Result(
+            name,
+            f"{timing}{error}",
+            seconds=seconds,
+            response_state="failed",
+            response_detail=error,
+        )
     if mode == PROMPT:
-        return Result(name, f"{seconds:.1f}s", ((SAME, cleaned.strip()),))
+        return Result(
+            name,
+            f"{seconds:.1f}s",
+            ((SAME, cleaned.strip()),),
+            seconds=seconds,
+            response_state="success",
+        )
     diff = changes(text, cleaned)
     if diff:
-        return Result(name, f"{seconds:.1f}s", diff)
-    return Result(name, f"{seconds:.1f}s No changes", ((SAME, text.strip()),))
+        return Result(
+            name, f"{seconds:.1f}s", diff, seconds=seconds, response_state="success"
+        )
+    return Result(
+        name,
+        f"{seconds:.1f}s No changes",
+        ((SAME, text.strip()),),
+        seconds=seconds,
+        response_state="success",
+        response_detail="No changes",
+    )
 
 
 def _group_result(candidate, text: str, mode: Mode = CLEANUP) -> Result:
@@ -58,7 +86,7 @@ def _group_result(candidate, text: str, mode: Mode = CLEANUP) -> Result:
     score = "" if candidate.score is None else f"Jev {candidate.score:.0%}"
     mark = " ".join(filter(None, (STAR if candidate.picked else "", score)))
     if candidate.pending:
-        return Result(candidate.name, "Working…")
+        return Result(candidate.name, "Working…", timing_basis="race-start elapsed")
     result = _result(
         candidate.name,
         candidate.seconds,
@@ -68,7 +96,13 @@ def _group_result(candidate, text: str, mode: Mode = CLEANUP) -> Result:
         mode,
     )
     summary = " · ".join(filter(None, (mark, candidate.note, result.summary)))
-    return replace(result, summary=summary, picked=candidate.picked)
+    return replace(
+        result,
+        summary=summary,
+        picked=candidate.picked,
+        score=candidate.score,
+        timing_basis="race-start elapsed",
+    )
 
 
 def _cached_box(boxes: dict, candidate, text: str, mode: Mode = CLEANUP) -> Result:
@@ -85,7 +119,12 @@ def _cached_box(boxes: dict, candidate, text: str, mode: Mode = CLEANUP) -> Resu
 def _unanswered(old: Result, error: str | None) -> Result:
     if old.summary != "Working…":
         return old
-    return Result(old.name, error or "Not run.")
+    return Result(
+        old.name,
+        error or "Not run.",
+        response_state="failed" if error else "unavailable",
+        response_detail=error or "Not run.",
+    )
 
 
 def _background(job: Callable[[], None]) -> None:
@@ -103,6 +142,7 @@ class Comparison:
         primary: Callable[[], str] = lambda: "Gemini",
         groups=(),
         switches=None,
+        history=None,
     ) -> None:
         # "Best" and "First": when chosen, they run the models and fill their boxes.
         self._groups = {group.name: group for group in groups}
@@ -115,6 +155,8 @@ class Comparison:
         self._submit = submit
         self._lock = threading.Lock()
         self._generation = 0
+        self._history = history
+        self._run = None
         self._results: tuple[Result, ...] = ()
         try:
             self.enabled = path.read_text().strip() == "on"
@@ -150,6 +192,15 @@ class Comparison:
         return (primary, *(name for name in names if name != primary))
 
     @property
+    def waiting_results(self) -> tuple[Result, ...]:
+        """Configuration identities only, with no retained passage measurements."""
+        return (
+            tuple(self._box(name, None) for name in self._names())
+            if self.enabled
+            else ()
+        )
+
+    @property
     def results(self) -> tuple[Result, ...]:
         """While comparing there is always a box for every model."""
         if not self.enabled:
@@ -164,7 +215,13 @@ class Comparison:
         on = locked or self._is_on(name)
         if result is None:
             result = Result(name, "Waiting for dictation" if on else "Off")
-        return replace(result, on=on, locked=locked)
+        return replace(
+            result,
+            on=on,
+            locked=locked,
+            response_state=result.response_state if on else "off",
+            timing_basis="race-start elapsed" if self._group() else "provider duration",
+        )
 
     @property
     def error(self) -> str | None:
@@ -190,8 +247,11 @@ class Comparison:
         except OSError:
             logger.warning("The comparison preference could not be saved.")
 
-    def clear(self) -> None:
+    def clear(self, outcome="cancelled") -> None:
         with self._lock:
+            if self._run is not None:
+                self._run.finish(outcome)
+                self._run = None
             self._generation += 1
             self._results = ()
             self._live = None
@@ -204,7 +264,7 @@ class Comparison:
         The primary does the real cleanup, so it is not called a second time here.
         """
         validated = validate_mode(mode)
-        self.clear()
+        self.clear("superseded")
         if not self.enabled:
             return None
         effective_context = model_context(validated, context)
@@ -215,13 +275,31 @@ class Comparison:
             names = (primary, *(cleaner.name for cleaner in others))
         with self._lock:
             generation = self._generation
+            run = self._run = (
+                Run(names, primary, validated, self._history) if self._history else None
+            )
             self._results = tuple(Result(name, "Working…") for name in names)
         for cleaner in others:
             self._submit(
-                self._job(generation, cleaner, text, effective_context, validated)
+                self._job(generation, cleaner, text, effective_context, validated, run)
             )
 
-        def report(seconds: float, cleaned: str, error: str | None) -> None:
+        def report(
+            seconds: float, cleaned: str, error: str | None, completed=None
+        ) -> None:
+            if run is not None:
+                if not group:
+                    run.measure(
+                        model=primary,
+                        seconds=seconds,
+                        completed=completed
+                        if completed is not None
+                        else time.monotonic(),
+                        outcome="failed" if error else "success",
+                    )
+                    run.decision()
+                elif error and not run.resolved:
+                    run.decision()
             if group:
                 with self._lock:
                     if generation == self._generation:
@@ -230,7 +308,12 @@ class Comparison:
                 result = _result(primary, seconds, text, cleaned, error, validated)
                 self._store(generation, result)
 
+        report.measure = run
         return report
+
+    def sync(self) -> None:
+        if self._run is not None and time.monotonic() - self._run.started >= LIMIT:
+            self._run.finish("partial")
 
     def _store(self, generation: int, result: Result) -> None:
         with self._lock:
@@ -258,18 +341,43 @@ class Comparison:
                 )
 
     def _job(
-        self, generation, cleaner, text, context, mode: Mode = CLEANUP
+        self, generation, cleaner, text, context, mode: Mode = CLEANUP, run=None
     ) -> Callable[[], None]:
         def work() -> None:
             started = time.monotonic()
             cleaned, failure = "", None
+            if not cleaner.available:
+                if run is not None:
+                    run.measure(
+                        model=cleaner.name,
+                        seconds=None,
+                        completed=None,
+                        outcome="unavailable",
+                    )
+                self._store(
+                    generation,
+                    Result(
+                        cleaner.name, "Not available.", response_state="unavailable"
+                    ),
+                )
+                return
             try:
                 cleaned = cleaner.clean(text, context, mode=mode)
+                completed = time.monotonic()
             except CleanupError as error:
+                completed = time.monotonic()
                 failure = str(error)
             except Exception:
+                completed = time.monotonic()
                 failure = "Failed."  # diagnostics may contain the text
-            elapsed = time.monotonic() - started
+            elapsed = completed - started
+            if run is not None:
+                run.measure(
+                    model=cleaner.name,
+                    seconds=elapsed,
+                    completed=completed,
+                    outcome="failed" if failure else "success",
+                )
             result = _result(cleaner.name, elapsed, text, cleaned, failure, mode)
             self._store(generation, result)
 

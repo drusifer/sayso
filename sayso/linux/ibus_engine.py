@@ -261,8 +261,10 @@ class IBusTextEntry:
         """Schedules commit on the GTK main thread."""
         GLib.idle_add(self.commit, text)
 
-    def begin_passage(self) -> Passage:
+    def begin_passage(self, *, preview=True) -> Passage | None:
         """Start visible native composition after activating our input method."""
+        if not preview:
+            return None
         if self._passage is not None:
             self.invalidate_passage(self._passage)
         engine = SaySoEngine.current
@@ -328,6 +330,10 @@ class IBusTextEntry:
     def release_passage(self, token: Passage) -> None:
         """The mic is off; from now on, interaction means the user has moved on."""
         token.released = True
+
+    def input_stopped(self, token) -> None:
+        if token is not None:
+            self.release_passage(token)
 
     def seal_passage(self, token: Passage) -> None:
         """After final words, normal typing finalizes raw composition."""

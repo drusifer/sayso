@@ -1,6 +1,7 @@
 # Switch state
 
 ## Context
+- **2026-12-18 WIN-4:** Windows parity design reviewed; no blocking architectural findings. Single chronological review `reviews/sprint8.md`. Implementation gate remains pending; no tests/scans/native calls. Current code observations sent to Neo: sticky sensitivity, irreversible foreground abandonment, nonblocking UIA/primitive snapshots. core.hooksPath empty and legacy hook coverage routed to Tank. Existing SEC-011 expires 2027-03-09; Windows destructive replacement not accepted.
 
 - **Sprint 6 review:** [sprint6.md](reviews/sprint6.md) is the single chronological security record: Windows design, Linux design/phases 0–7 and presentation follow-ups. All 12 former review bodies, dated verdicts/findings/evidence/limitations are retained there, plus the later Material state/chat sign-off. Past next actions and unverified checks remain historical, not current assignments.
 - **Durable owner rule (2026-12-14):** One review Markdown file per sprint (`reviews/sprint<N>.md`). Append dated design, phase and re-check sections to that file; do not create another review document per phase. Keep individual findings separate. Root updated the sec skill contract; preserve this rule even if installed skills are regenerated.
@@ -47,6 +48,16 @@ The following dated observations retain their original evidence. Earlier “not 
 - Owner Gate 2a: NOT adequate acceptance. Build Phase 5 with ENABLED False is fine; no accepted-risks.json entry. Needs one short plain statement shown to owner, reply recorded verbatim (then 90-day expiry, 2027-03-09 if accepted 2026-12-09). Task 5.3 code review of the diff still pending Neo's 5.1.
 
 ## Current Task
+- **UX-IMPL-1 privacy/recovery review (2026-12-19):** Source read only; no blocking findings. Private state empties payloads, recovery Copy routes correct and revision-checked, Arimo fonts+OFL match google/fonts commit 903d466 by SHA-256. Low: persistent `state.error` makes `QtSession.toggle_mic` report failure and TUI keep stale red text (to Neo); info: wheel license metadata omits OFL-1.1. security-scan not run (Trin held builds): still owed.
+- **COMPARE-1 security recheck23:29:** Schema-boundary correction resolved by exact fields/aliases/enums/finite values/selection validation and UTC start timestamp. Safe append reviewed, no changed-code blocker. History15pass1skip and affected103pass explicitly deselect held fixture; lint23:28:32 evidence reused. Overall test/anti-loop hold remains; no builds/reruns by Switch.
+- **COMPARE-1 implementation preparation:** Append-only owner correction accepted; rotation advice superseded. Read current sink/paths/lifecycle, sent Neo continuation required schema/value validation (arbitrary dict sink currently accepts content fields). No demonstrated production leak; final gate pending tests/owner anti-loop approval. No builds/scans.
+- **COMPARE-1 design reviewed:** Architecture clear; required metadata sink hardening sent to Morpheus/root (owned private directory, safe regular/no-link active/rotation files, private permissions, nonblocking failure). Record in sprint8.md. No builds/provider calls/artifact edits.
+- **WIN-FIX-2 final security recheck22:58:** SEC-017 fixed; positive password survives optional metadata failures.28affected/lint22:58:12 evidence inspected, no reruns. No blocking findings under explicit owner independent Output policy. Review/finding updated.
+- **WIN-FIX-2 preliminary review:** Owner approves unknown-focus Output; no policy objection. SEC-017 blocker: later metadata failure erases known password classification; Neo notified with narrow regression. No scans/builds/native actions; final gate after fix.
+- **WIN-FIX-1 source security gate complete (2026-12-18):** Local Qt snapshot/Settings secret protection, public transcript-only fallback, separate editability and bounded landed inspected; no blocking findings. Trin source pass and Neo85/final27 checks/lint22:44:27 reused. No builds/probes/restart. Native self-focus retry pending; review appended to sprint8.md.
+- **2026-12-18 WIN-7 final source gate complete:** SEC-016 fixed and regressions inspected. No changed-code blocker. History secret scan PASS (67 commits,22:27:30); Bandit from Neo passed lint22:26:13 accepted per existing SDLC. No added targets/hooks or redundant tests. ACL/native/peer-owner, uncommitted scan and SEC-007 limits explicitly retained in sprint8 review.
+- **2026-12-18 WIN-7 preliminary implementation review:** Incomplete pending QA repairs and SEC-016 private/unbounded token.landed correction. Neo notified. Owned job and bounded COM worker reviewed read-only. No builds/scans; shared log Neo-owned.
+- **2026-12-18 WIN-4 design complete (100%):** Architecture gate clear, not implementation acceptance. Preserve existing SEC-014/015 until actual code evidence reviewed.
 
 - **Status:** Complete; documentation consolidation only.
 - **Assigned task:** None.
@@ -56,6 +67,15 @@ The following dated observations retain their original evidence. Earlier “not 
 - **Blockers:** None.
 
 ## Next Steps
+- COMPARE-1 source security clear; conductor must resolve separate approval-held cleanup fixture and other gates. Do not interpret this review as approval to retry. Append-only history and Windows ACL/SEC-007/scan limits preserved.
+- COMPARE-1: inspect persistence schema correction and authorized focused evidence; append final security verdict only after QA. Existing safe-open checks read, Windows ACL unclaimed; no arbitrary retention cap/deletion.
+- COMPARE-1 implementation gate: inspect schema allowlist/content exclusion, safe file create/reopen/rotation, bounded outcomes/records, generation closure; no tests/scans until code is ready and build slot coordinated.
+- WIN-FIX-2 security gate clear; Morpheus final check then conductor native retry. Preserve unknown-retention owner decision and known-password exception; no further code/scans assigned.
+- WIN-FIX-2: verify SEC-017 correction preserving positive password despite optional metadata failure, plus narrow tests; append final review. Do not reimpose superseded unknown-retention policy.
+- WIN-FIX-1: Morpheus final architecture review, then conductor-owned native retry. Preserve current runtime/log; no broader scan or privacy exemption needed.
+- WIN-7 security complete: Morpheus architecture gate next, conductor reports native/coverage limits. Do not re-run unchanged scans or claim SEC-014/015 native acceptance complete.
+- Final review: check SEC-016 fix/tests, QA clearance, run coordinated security scan, inspect final diff; preserve Windows ACL/pipe-owner limits and separate native acceptance.
+- **Current Windows work:** Append next implementation review to `reviews/sprint8.md` after QA; inspect final diff and focused evidence, coordinate scans with shared build log, verify noted privacy/focus/UIA concerns and provider job ownership. No destructive Windows replacement approval inferred.
 
 - Root finishes the requested prep-clear checkpoint after this handoff.
 - On a future assigned Sprint 6 security review, append a dated section to `reviews/sprint6.md`; read only the relevant section and findings. Do not re-run completed gates or expand scope merely for consolidation.

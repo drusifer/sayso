@@ -8,6 +8,7 @@ import time
 
 import pytest
 
+from sayso.system import procio
 from sayso.system.procio import (
     ProcessClosedError,
     ProcessOverflowError,
@@ -17,8 +18,9 @@ from sayso.system.procio import (
 
 
 def child(code):
-    return subprocess.Popen(
+    return procio.spawn(
         [sys.executable, "-u", "-c", code],
+        popen=subprocess.Popen,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

@@ -1,12 +1,32 @@
 """Setup's read-only owner check uses private fixture resources only."""
 
 # ruff: noqa: S101
+import os
 import socket
 
 import pytest
 from PySide6.QtGui import QGuiApplication
+from PySide6.QtNetwork import QLocalServer
 
-from sayso.system.instance import owner_present
+from sayso.system.instance import endpoint_name, owner_present
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows named pipe owner probe")
+def test_named_pipe_probe_sends_no_command_and_preserves_listener(tmp_path):
+    app = QGuiApplication.instance() or QGuiApplication([])
+    listener = QLocalServer()
+    assert listener.listen(endpoint_name(tmp_path / "ipc"))
+    try:
+        assert owner_present(directory=tmp_path)
+        app.processEvents()
+        listener.waitForNewConnection(100)
+        client = listener.nextPendingConnection()
+        assert client is not None
+        assert bytes(client.readAll()) == b""
+        assert listener.isListening()
+        client.abort()
+    finally:
+        listener.close()
 
 
 def test_absent_owner_does_not_create_runtime_resources(tmp_path):
@@ -24,6 +44,7 @@ def test_existing_lock_is_conservatively_preserved_without_takeover(tmp_path):
     assert lock.stat().st_mtime_ns == before.st_mtime_ns
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Unix socket inode preservation")
 def test_endpoint_probe_sends_nothing_and_never_unlinks_live_or_stale_socket(tmp_path):
     app = QGuiApplication.instance() or QGuiApplication([])
     endpoint = tmp_path / "ipc"

@@ -1,6 +1,7 @@
 """Whole-form validation uses temporary files and the existing file formats."""
 
 # ruff: noqa: S101
+import os
 import re
 import stat
 
@@ -56,7 +57,8 @@ def test_saves_only_edited_files_privately_and_restore_removes_override(settings
     assert not (settings_files / "stt.env").exists()
     assert "CODEX_MODEL=model-2" in (settings_files / "models.env").read_text()
     for path in settings_files.iterdir():
-        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        if os.name == "posix":
+            assert stat.S_IMODE(path.stat().st_mode) == 0o600
     draft = SettingsDraft()
     draft.restore_rules()
     assert (settings_files / "rules.txt").exists()  # only Save changes disk

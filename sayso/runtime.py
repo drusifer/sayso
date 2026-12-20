@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 from sayso import server_config
 from sayso.stt_stream import StreamingSTT, asr_url
-from sayso.system.host import WINDOWS
 from sayso.system.paths import config_dir
 
 logger = logging.getLogger("sayso.runtime")
@@ -21,6 +20,7 @@ class Runtime:
     sounds: object
     audio: object
     notifications: object
+    shortcut_label: str = "Super+Z"
 
     def close(self) -> None:
         from sayso.controller import release_resources
@@ -54,11 +54,7 @@ def stream_factory(text_entry, sounds, audio):
     return new_stream
 
 
-def create_runtime() -> Runtime:
-    if WINDOWS:
-        from sayso.win.runtime import create_runtime as create_windows_runtime
-
-        return create_windows_runtime()
+def create_runtime(host) -> Runtime:
     from sayso.best_cleanup import BestCleaner
     from sayso.cleanup import AgyCleaner
     from sayso.cleanup_mode import CleanupMode
@@ -67,27 +63,21 @@ def create_runtime() -> Runtime:
     from sayso.dictation import Dictation
     from sayso.first_cleanup import FirstCleaner
     from sayso.jev_judge import JevJudge
-    from sayso.linux import desktop_setup, shortcut
-    from sayso.linux.field_replace import FieldReplacer
-    from sayso.linux.ibus_engine import IBusTextEntry, SaySoEngine
-    from sayso.linux.portal_shortcut import PortalShortcut
     from sayso.model_choice import ModelChoice
     from sayso.model_switches import ModelSwitches
     from sayso.other_models import ClaudeCleaner
     from sayso.sound_cues import CLEANUP, FAILED
     from sayso.system.audio import AudioService
-    from sayso.system.launch import installed_entry
     from sayso.system.notify import Notifications
     from sayso.system.sounds import Sounds
-    from sayso.talk_mode import TalkMode
     from sayso.tinker_cleanup import InklingCleaner
 
-    text_entry = IBusTextEntry()
-    sounds = Sounds()
+    text_entry = host.create_text_entry()
+    sounds = Sounds(paths=host.sound_paths())
     audio = AudioService()
     notifications = Notifications()
 
-    new_stream = stream_factory(text_entry, sounds, audio)
+    new_stream = host.filter_streams(stream_factory(text_entry, sounds, audio))
     server = server_config.load()
     if server.problem:
         logger.warning(server.problem)
@@ -101,12 +91,15 @@ def create_runtime() -> Runtime:
     best = BestCleaner(models, judge, switches)
     first = FirstCleaner(models, switches)
     choice = ModelChoice((*models, best, first), config / "cleanup-model")
+    from sayso.comparison_history import History
+
     comparison = Comparison(
         models,
         config / "compare-mode",
         primary=lambda: choice.selected,
         groups=(best, first),
         switches=switches,
+        history=History(),
     )
     cleanup = CleanupMode(
         choice,
@@ -114,8 +107,14 @@ def create_runtime() -> Runtime:
         config / "cleanup-mode",
         comparison=comparison,
         memory=text_entry.memory,  # `fix` reads what the input method records
-        replacer=FieldReplacer(text_entry, text_entry.memory),
+        replacer=host.create_replacer(text_entry),
     )
+
+    def report(reason):
+        cleanup.error = reason
+        notifications.notify(reason, "problem")
+
+    text_entry.on_problem = report
     cleanup.on_applied = lambda: sounds.play(CLEANUP)
     cleanup.on_failed = lambda: sounds.play(FAILED)
     dictation = Dictation(
@@ -125,12 +124,7 @@ def create_runtime() -> Runtime:
         setup_problem=lambda: server_config.load().problem,
     )
     dictation.on_failed = lambda: sounds.play(FAILED)
-    portal = PortalShortcut()
-    SaySoEngine.on_shortcut_key_up = portal.key_up
-    talk_mode = TalkMode(
-        dictation,
-        portal,
-        shortcut.set_enabled,
-        set_autostart=(desktop_setup.set_autostart if installed_entry() else None),
+    talk_mode = host.create_talk_mode(dictation, text_entry)
+    return Runtime(
+        dictation, talk_mode, cleanup, sounds, audio, notifications, host.KEY_NAME
     )
-    return Runtime(dictation, talk_mode, cleanup, sounds, audio, notifications)

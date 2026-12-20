@@ -5,13 +5,11 @@ import os
 import sys
 
 from sayso.cli import parse_args, route
-from sayso.linux import former_name
-from sayso.system.host import WINDOWS
+from sayso.system.host import desktop
 
 
 def _copy_former_config() -> None:
-    if not WINDOWS:  # there was no Nerd-Dock on Windows
-        former_name.copy_config()
+    desktop.copy_config()
 
 
 def _run_app(initial=None) -> int:
@@ -33,10 +31,7 @@ def _log_handlers() -> list[logging.Handler]:
     handlers: list[logging.Handler] = []
     if sys.stdout is not None:
         handlers.append(logging.StreamHandler(sys.stdout))
-    if WINDOWS:
-        from sayso.system.paths import log_file
-
-        handlers.append(logging.FileHandler(log_file("sayso.log"), encoding="utf-8"))
+    handlers.extend(desktop.log_handlers())
     return handlers
 
 
@@ -50,12 +45,7 @@ def main() -> int:
         handlers=_log_handlers(),
     )
     if arguments.command == "setup":
-        if WINDOWS:
-            print("Nothing to set up on Windows yet: run `sayso`.")
-            return 0
-        from sayso.linux import desktop_setup
-
-        return desktop_setup.run()
+        return desktop.setup()
     from sayso.system.instance import send_command
     from sayso.system.launch import launch
 

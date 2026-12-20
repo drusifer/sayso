@@ -1,5 +1,46 @@
 # SaySo user guide
 
+## Windows source development
+
+The source checkout now uses the shared cleanup, comparison, prompt and fix workflows
+on Windows. Independent QA/security review and native acceptance remain pending.
+The Linux inline-preview and automatic replacement behavior described below differs
+from Windows delivery as explained here.
+From a checkout with Python, Git, GNU Make and bobp installed, run:
+
+```powershell
+bobp make help
+bobp make setup
+bobp make run
+```
+
+The native Makefile uses explicit tool paths; see [SDLC](SDLC.md) for defaults and
+overrides. Setup preserves an existing venv. Windows uses F9 to toggle dictation
+or hold to talk, and stores settings/logs in `%LOCALAPPDATA%\sayso`. Configure the
+server in Settings. Windows desktop installation is not provided yet.
+
+Windows types raw words as they arrive, without an inline preview. Cleanup and
+`prompt` results are offered for copying instead of replacing those words. `fix`
+uses remembered dictation and offers **Copy correction**; check it, remove the old
+text and any spoken command, then paste. No destructive replacement is enabled.
+
+The same models are available when their CLI authentication or API keys are present.
+Cleanup key files live alongside `stt.env` in `%LOCALAPPDATA%\sayso` on Windows,
+instead of the Linux paths shown below. Setup does not authenticate providers.
+
+Output retains dictated speech independently of whether another window accepts
+typing. Unknown, missing and noneditable focus still allow Output-only capture;
+that is a successful dictation, not an error. A positively identified password field
+is the exception: SaySo withholds that passage, shows an explicit status message and
+plays the failure cue once per suppression episode, rather than for every word.
+Unknown password metadata is not treated as positive password evidence.
+
+Native insertion keeps separate focus, editability and stale-input guards, and
+secure/unavailable desktop detection stops capture. The revised retention behavior
+awaits independent review and native retry; synthetic coverage does not establish
+behavior in every application. Real microphone, server, provider, password-field and
+lock checks remain separate acceptance steps.
+
 ## Server and key
 
 SaySo has no server of its own: you need a Kyutai `moshi-server`. Enter its address and
@@ -345,8 +386,8 @@ To use it:
   neither a readable box nor a last dictation, your words are kept as said and the
   window says **Nothing to fix**.
 - **Getting a result to paste:** when nothing is replaced, the correction appears in **Output text**, the old words are
-  struck through and the new ones highlighted in the change view (which scrolls to the
-  first change), and the correction is put on the clipboard. The window and a
+  struck through and the new ones highlighted in the change view (which opens at the
+  top), and the correction is put on the clipboard. The window and a
   notification say **Not replaced. Delete the old text, then paste.** The spoken
   command is not left in the box where there is an inline preview; in apps without an inline preview it already was,
   and the message adds **Also delete the spoken words.** You get the correction even
@@ -458,6 +499,10 @@ environment variable.
 - With **Compare models** on, each model's box shows Jev's score (its probability of
   being the best answer), and the picked box is outlined and marked with a gold star.
   Models that gave the same answer share one score.
+- Equal full-precision scores select the producer whose response actually completed
+  first. Rounded percentages in the UI do not create ties. Only an exact completion-time
+  tie falls back to configured model order. Identical answers share a score but have
+  one selected producer; an unjudged single distinct answer uses its earliest producer.
 - The status line names the pick and the time the Jev step added, such as
   `adding 0.26s`. That time does not include waiting for the models. The line is not
   shown when the cleaned text is only offered for copying.
@@ -538,7 +583,9 @@ through your Tinker key). The chosen model's answer is the
 one put in the field, and its box comes first. With **Best (Jev)** or **First** the
 boxes show the answers that choice collected; no model is called twice. The window
 grows wider and shows each model's time and changes side by side, two to a row, next
-to the controls; each panel scrolls on its own. Codex, Gemini and Inkling keep a
+to the controls; each panel scrolls on its own. In a window narrower than 900 pixels
+the comparison sits below Output text and the whole page scrolls as one, between the
+header and the status line. Codex, Gemini and Inkling keep a
 process or client ready while Claude starts a process per passage, which affects the
 times. This counts against those plans, and their data settings apply. No model is
 given tools. Off by default.
@@ -555,8 +602,10 @@ line says so and you get one notification. A single chosen model still runs; **B
 then last only until Quit; fix or delete the file and restart SaySo. If a change
 cannot be saved, the status line says that it ends at Quit.
 
-**Copy cleaned text** under the change view, and the copy icon on each comparison
-panel, put that cleaned text on the clipboard with one click.
+**Copy cleaned text**, at the bottom of the window under the status message, and the
+copy icon on each comparison panel, put that cleaned text on the clipboard with one
+click. The button appears when the cleaned text differs from **Output text**;
+otherwise use **Copy** there.
 
 #### Text handling
 
@@ -575,6 +624,24 @@ notifications. Diagnostics record phases, mode (`cleanup`, `prompt` or `fix`), m
 character counts, durations, Jev's winning probability, error types and static skip or
 context-change reasons.
 
+Enabled comparisons also append metadata-only start/finish records to
+`comparisons.jsonl` in the user log directory:
+
+- Windows: `%LOCALAPPDATA%\sayso\Logs\comparisons.jsonl`.
+- Linux: `${XDG_STATE_HOME:-~/.local/state}/sayso/log/comparisons.jsonl`.
+
+Records contain a run ID, UTC start time, mode, model names, response durations and
+completion order, available Jev scores, judge duration/status, selected producer and
+selection/outcome reasons. Jev scores are relative signals for that comparison, not
+independent quality grades; unavailable scores remain null. Transcripts, prompts,
+field context, model answers, credentials and raw provider errors are excluded.
+
+History is append-only with no automatic deletion or rotation. You manage its
+retention; individual records are bounded, but the accumulated file can grow. A write
+failure disables recording for that process and logs a generic warning without
+interrupting the comparison. An interrupted process may leave a start record without
+a finish record.
+
 Codex threads are requested as ephemeral and Claude runs without session persistence.
 Gemini's CLI can create temporary session records in a private mode-0700
 `~/.gemini/sayso-cleanup-*` directory for cleanup and prompt passages. Those
@@ -587,11 +654,11 @@ any provider is outside SaySo's control.
 
 ### Refreshing the app and quitting
 
-From a source checkout, `make run` runs the production Qt Quick app. It
-does not install files, run desktop setup or stop an existing app. Quit the running
-instance first when checking changed source; a second Qt launch shows the current
-instance. Use `sayso quit` for a running Qt app. An older installed app must be quit
-through its own Quit control. `make install` is the separate explicit install action.
+From a source checkout, `bobp make run` runs the production Qt Quick app. On Linux it
+first requests graceful release of known existing SaySo owners; Windows uses normal
+startup ownership handling. It does not force-kill processes, install files or run
+desktop setup. Use `sayso quit` to quit a running Qt app before checking changed
+Windows source. `make install` is the separate Linux desktop installation action.
 Source runs do not create or remove the installed app's login entry; installed runs
 manage that entry when the hold-to-talk choice changes.
 

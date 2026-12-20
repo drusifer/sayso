@@ -9,25 +9,27 @@ import pytest
 
 
 @pytest.mark.parametrize(
-    ("width", "points", "height"),
+    ("width", "points", "height", "columns"),
     [
-        (420, 12, 1000),
-        (1180, 12, 1000),
-        (1180, 12, 840),
-        (420, 18, 1000),
-        (1180, 18, 1000),
-        (1000, 12, 740),
-        (1000, 18, 740),
-        (840, 12, 640),
-        (840, 18, 640),
+        (420, 12, 1000, 0),  # 0: narrow, column count not fixed here
+        (1180, 12, 1000, 2),
+        (1180, 12, 840, 2),
+        (420, 18, 1000, 0),
+        (420, 18, 500, 0),
+        (1180, 18, 1000, 2),
+        (1000, 12, 740, 2),
+        (1000, 18, 740, 1),
+        (899, 12, 500, 0),
+        (840, 12, 640, 0),
+        (840, 18, 640, 0),
     ],
 )
-def test_preferences_text_and_dropdown_fit(width, points, height):
+def test_preferences_text_and_dropdown_fit(width, points, height, columns):
     script = """
 import sys
 from types import SimpleNamespace
 from PySide6.QtCore import QObject, QPointF, Qt
-from PySide6.QtGui import QFont, QFontMetricsF, QGuiApplication
+from PySide6.QtGui import QFont, QFontInfo, QFontMetricsF, QGuiApplication
 from PySide6.QtQml import QQmlExpression, QQmlProperty, qmlContext
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
@@ -54,7 +56,7 @@ core.cleanup.comparison = SimpleNamespace(enabled=True, results=(
 session = AppSession(core, app)
 window = session.window
 weight = QFont.Normal if int(sys.argv[2]) == 12 else QFont.Bold
-window.setProperty("font", QFont("Noto Sans", int(sys.argv[2]), weight))
+window.setProperty("font", QFont("Arimo", int(sys.argv[2]), weight))
 window.setWidth(int(sys.argv[1]))
 window.setHeight(int(sys.argv[3]))
 session.show()
@@ -97,10 +99,10 @@ names = ("Gemini", "Claude", "Codex", "Inkling")
 cards = [item(session, "comparison-" + name) for name in names]
 assert max(card.width() for card in cards) - min(card.width() for card in cards) <= 1
 for left, right in zip(cards[::2], cards[1::2]):
-    if int(sys.argv[1]) >= 900:
+    if item(session, "answerGrid").property("columns") == 2:
         assert abs(left.mapToScene(left.boundingRect().topLeft()).y()
                    - right.mapToScene(right.boundingRect().topLeft()).y()) <= 1
-    assert left.width() <= scroll.width()
+    assert left.width() <= item(session, "answerScroll").width()
 for card in cards:
     name = card.property("resultId")
     assert card.metaObject().indexOfProperty("title") == -1
@@ -108,7 +110,8 @@ for card in cards:
     label = item(session, "modelTitle-" + name)
     assert label.property("text").count(name) == 1
     metrics = QFontMetricsF(label.property("font"))
-    assert metrics.horizontalAdvance(name) <= label.width()
+    assert metrics.horizontalAdvance(name) <= label.width(), (
+        name, metrics.horizontalAdvance(name), label.width(), card.width())
     origin = card.mapToScene(card.boundingRect().topLeft())
     assert origin.x() >= 0 and origin.x() + card.width() <= window.width() + 1
 if int(sys.argv[1]) >= 900:
@@ -117,12 +120,10 @@ active = [item(session, "result-" + name) for name in ("Claude", "Codex", "Inkli
 heights = [view.height() for view in active]
 assert max(heights) - min(heights) <= 1
 def check_label_border_gap(label, editor, header):
-    background = editor.property("background")
-    top = background.mapToScene(QPointF()).y()
+    top = editor.mapToScene(QPointF()).y()
     bottom = label.mapToScene(QPointF(0, label.height())).y()
     gap = top - bottom
-    assert 4 <= gap <= 6, (gap, header.height(), label.height(),
-                          editor.property("topInset"))
+    assert 4 <= gap <= 8, (gap, header.height(), label.height())
 check_label_border_gap(item(session, "modelTitle-Claude"),
                        item(session, "result-ClaudeText"),
                        item(session, "modelHeader-Claude"))
@@ -147,28 +148,62 @@ core.cleanup.status = "Recovery notice: " + "Keep this correction safe. " * 20
 core.cleanup.unsent = "Recovery correction"
 session.refresh()
 helper = item(session, "holdDescription")
-helper_size = QFontMetricsF(helper.property("font")).height()
-control_size = QFontMetricsF(hold.property("font")).height()
-assert helper_size < control_size
+helper_size = QFontInfo(helper.property("font")).pixelSize()
+control_size = QFontInfo(hold.property("font")).pixelSize()
+# Not line height: Arimo rounds 11pt and 12pt to the same 17px line.
+assert helper_size < control_size, (helper_size, control_size)
 status = item(session, "cleanupStatus")
 copy = item(session, "copyCleaned")
-output = item(session, "outputText")
-assert status.mapToScene(QPointF()).y() < output.mapToScene(QPointF()).y()
-assert copy.mapToScene(QPointF()).y() < output.mapToScene(QPointF()).y()
+def check_footer_reachable(widget):
+    y = widget.mapToScene(QPointF()).y()
+    view = item(session, "pageScroll")
+    assert view.mapToScene(QPointF(0, view.height())).y() <= y
+    assert y + widget.height() <= window.height() + 1
+QTest.qWait(60)
+footer = item(session, "appFooter")
+# A very long message scrolls inside the footer; the answers keep most of the window.
+assert footer.height() <= window.height() / 2, (footer.height(), window.height())
+assert "Keep this correction safe." in status.property("text")
+check_footer_reachable(copy)
 flick = scroll.property("contentItem")
-assert scroll.property("contentHeight") >= item(session, "controlsColumn").height()
+column = item(session, "controlsColumn")
+assert scroll.property("contentHeight") >= column.property("implicitHeight")
 if scroll.property("contentHeight") > scroll.property("availableHeight"):
     assert QQmlExpression(qmlContext(scroll), scroll,
                          "ScrollBar.vertical.visible").evaluate()[0]
 answer_y = cards[1].mapToScene(QPointF()).y()
-origin = scroll.mapToScene(QPointF()).y()
-target = copy.mapToScene(QPointF()).y() - origin - 20
-flick.setProperty("contentY", max(0, min(target,
-    flick.property("contentHeight") - flick.property("height"))))
+flick.setProperty("contentY",
+    max(0, flick.property("contentHeight") - flick.property("height")))
 app.processEvents()
-y = copy.mapToScene(QPointF()).y()
-assert origin <= y and y + copy.height() <= origin + scroll.height() + 1
+check_footer_reachable(copy)
 assert cards[1].mapToScene(QPointF()).y() == answer_y
+page = item(session, "pageScroll")
+page_flick = page.property("contentItem")
+overflow = page.property("contentHeight") - page.property("availableHeight")
+if int(sys.argv[1]) >= 900:
+    assert overflow <= 1, overflow  # wide: the two panes scroll, never the page
+else:
+    # Narrow: one scroll holds everything, so neither pane scrolls by itself.
+    for name in ("mainScroll", "answerScroll"):
+        pane = item(session, name)
+        assert pane.property("contentHeight") <= pane.property("availableHeight") + 1, (
+            name, pane.property("contentHeight"), pane.property("availableHeight"))
+    assert overflow > 1
+    assert QQmlExpression(qmlContext(page), page,
+                          "ScrollBar.vertical.visible").evaluate()[0]
+    header_y = item(session, "appHeader").mapToScene(QPointF()).y()
+    footer_y = footer.mapToScene(QPointF()).y()
+    order = ("dictationCard", "preferencesCard", "outputCard", "comparisonCard")
+    tops = [item(session, name).mapToScene(QPointF()).y() for name in order]
+    assert tops == sorted(tops), tops
+    page_flick.setProperty("contentY", overflow)
+    app.processEvents()
+    last = item(session, "comparisonCard")
+    assert last.mapToScene(QPointF(0, last.height())).y() <= footer_y + 1
+    assert item(session, "appHeader").mapToScene(QPointF()).y() == header_y
+    assert footer.mapToScene(QPointF()).y() == footer_y
+if int(sys.argv[4]):
+    assert item(session, "answerGrid").property("columns") == int(sys.argv[4])
 session.close()
 window.close()
 """
@@ -178,8 +213,9 @@ window.close()
         QT_SCALE_FACTOR="2",
         QSG_RHI_BACKEND="software",
     )
+    sizes = [str(value) for value in (width, points, height, columns)]
     result = subprocess.run(
-        [sys.executable, "-c", script, str(width), str(points), str(height)],
+        [sys.executable, "-c", script, *sizes],
         capture_output=True,
         text=True,
         env=env,

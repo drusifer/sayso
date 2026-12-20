@@ -92,13 +92,13 @@ class TalkMode:
                 self._dictation.start, self._dictation.stop, self._refused
             )
         else:
-            self._refused("Super+Z could not be taken from the GNOME shortcut.")
+            self._refused("The dictation shortcut could not be reserved.")
 
     def _give_toggle_key(self, enabled: bool) -> bool:
         try:
             self._set_toggle_key(enabled)
         except (OSError, subprocess.CalledProcessError):
-            logger.exception("Could not change the GNOME shortcut")
+            logger.exception("Could not change the dictation shortcut")
             return False
         return True
 

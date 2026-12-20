@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 
 from sayso import main
 from sayso.command_protocol import Command
+from sayso.linux import host
 from sayso.linux.ibus_engine import IBusTextEntry, SaySoEngine
 from sayso.runtime import create_runtime
 
@@ -34,7 +35,7 @@ class TestWiring(unittest.TestCase):
             patch("sayso.linux.portal_shortcut.PortalShortcut"),
             patch("sayso.talk_mode.TalkMode"),
         ):
-            runtime = create_runtime()
+            runtime = create_runtime(host)
         cleanup = runtime.cleanup
         self.assertIs(cleanup.memory, entry.memory)
         self.assertIs(SaySoEngine.memory, entry.memory)

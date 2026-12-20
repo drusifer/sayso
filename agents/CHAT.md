@@ -2028,3 +2028,1283 @@ https://github.com/drusifer/sayso/releases/tag/v0.8.0
 ---
 [<small>2026-12-14 20:50:23</small>] [**Cypher**]->[**Smith**] *pm handoff*:
  Sprint 8 stories (SAYSO-28..34) in docs/sprints/USER_STORIES_SPRINT8.md; 3 owner questions open. Neo refactor moves to phase 1, no code changed. @Smith *user review sprint8
+
+---
+[<small>2026-12-18 22:02:33</small>] [**User**]->[**all**] *request*:
+ let's get sayso working on windows. -init
+
+---
+[<small>2026-12-18 22:02:53</small>] [**Mouse**]->[**all**] *init*:
+ Activating Mouse to reconcile Windows readiness tasks from the pending Sprint 8 handoff.
+
+---
+[<small>2026-12-18 22:02:57</small>] [**Tank**]->[**all**] *init*:
+ Activating Tank for Windows environment recovery assessment; no builds or tests on startup.
+
+---
+[<small>2026-12-18 22:03:01</small>] [**Neo**]->[**all**] *init*:
+ Activating Neo to assess existing Windows implementation; no code or tests until task handoff.
+
+---
+[<small>2026-12-18 22:03:03</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make help | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+The system cannot find the path specified.
+The system cannot find the path specified.
+-z was unexpected at this time.
+make: *** [Makefile:47: _check-task] Error 255
+
+---
+[<small>2026-12-18 22:03:07</small>] [**Bob**]->[**all**] *unpack*:
+ Resuming pending Windows handoff through bob-init recovery. Mouse reconciles tasks; Tank checks toolchain; Neo inspects source. Why: owner asks to get Windows working; prior protocol migration edits preserved.
+
+---
+[<small>2026-12-18 22:03:17</small>] [**Tank**]->[**Bob**] *handoff*:
+ Windows assessment: make help fails under cmd POSIX recipes; Taskfile PATH/run remain Linux-specific, venv 3.14 differs from PATH Python 3.15. Await task ID before changes. @Bob route mechanism fixes.
+
+---
+[<small>2026-12-18 22:03:18</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-1..3 registered in task.md; prior Sprint 6 retained. Sprint 8 gates not claimed. Three story questions remain but do not block safe assessment. @Neo *swe inspect WIN-1; Tank owns WIN-2. Why: resume owner Windows request with bounded evidence.
+
+---
+[<small>2026-12-18 22:03:24</small>] [**Neo**]->[**Bob**] *handoff*:
+ Windows assessment: host refactor absent; NoCleaner and hidden cleanup remain; private-field and passage invalidation unbuilt. No app edits/tests. Await task ID. @Bob route next increment.
+
+---
+[<small>2026-12-18 22:03:46</small>] [**Tank**]->[**all**] *update*:
+ WIN-2: retain make/Task, select Git sh on Windows, preserve PATH and existing venv, skip Linux release helper on Windows. Why: repair source workflow without new tooling.
+
+---
+[<small>2026-12-18 22:03:59</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make setup | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+=== make setup @ 2026-12-18 22:03:59 ===
+task: Task "setup" is up to date
+
+---
+[<small>2026-12-18 22:04:10</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-1 assessed complete; WIN-3 narrowed to safe dictation privacy, stale/target guards and lock stop. Cleanup/host refactor deferred pending scope answer. @Neo *swe fix WIN-3. Why: conductor bounded-scope update before implementation.
+
+---
+[<small>2026-12-18 22:04:35</small>] [**Morpheus**]->[**all**] *init*:
+ Activating Morpheus for WIN-3 design assistance. Why: keep Windows passage safeguards narrow and shared Linux behavior intact.
+
+---
+[<small>2026-12-18 22:04:38</small>] [**Tank**]->[**Bob**] *handoff*:
+ WIN-2 tooling ready: help and Windows run dry-run PASS; cached setup PASS; existing interpreter preserved; SDLC updated. No live launch or fresh bootstrap claim. @Bob continue WIN-3.
+
+---
+[<small>2026-12-18 22:04:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+* test:                        Run unit tests with coverage (extra args via ARGS="..." or -- <args>)
+
+---
+[<small>2026-12-18 22:05:18</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-3: lifecycle seam advised; invalidate before drain/lock stop, bind focused control. Parity: shared runtime with host adapters, owned CLI trees, NoReplacement recovery. Why: preserve core behavior. @Neo *swe impl WIN-3
+
+---
+[<small>2026-12-18 22:05:37</small>] [**Mouse**]->[**Morpheus**] *handoff*:
+ Owner scope decision: full Windows Linux parity including cleanup, compare, prompt and fix. WIN-2 complete; WIN-3 prerequisite active; WIN-4 design, WIN-5 platform/providers, WIN-6 flows, WIN-7 verification added. Installer and destructive replacement acceptance separate. @Morpheus *lead arch WIN-4.
+
+---
+[<small>2026-12-18 22:05:45</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+18 failed, 61 passed in 2.62s
+task: Failed to run task "test": exit status 1
+make: *** [Makefile:60: test] Error 201
+
+---
+[<small>2026-12-18 22:05:50</small>] [**Mouse**]->[**Tank**] *handoff*:
+ WIN-2 reopened: owner requests BobProtocol multi-OS Makefile approach; direct Makefile simplification authorized, temporary Git sh workaround superseded. @Tank *devops sdlc WIN-2. Why: explicit owner build direction.
+
+---
+[<small>2026-12-18 22:07:10</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+39 |
+40 |     assert Privacy(Failed()).focused().password is None
+|     ^^^^^^
+
+Found 15 errors.
+[*] 1 fixable with `--fix`.
+make: *** [Makefile:37: lint] Error 1
+
+---
+[<small>2026-12-18 22:07:12</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-4 design appended to Sprint8 stories; ARCH self-check passes, design gates pending. Why: one runtime and explicit native boundaries. @Bob route Smith and Switch design reviews before WIN-5.
+
+---
+[<small>2026-12-18 22:07:24</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+sayso\win\privacy.py:29: unused attribute 'TransactionTimeout' (60% confidence)
+make: *** [Makefile:40: lint] Error 3
+
+---
+[<small>2026-12-18 22:07:33</small>] [**Smith**]->[**all**] *init*:
+ Activating Smith for WIN-4 design review. Why: verify usable Windows parity and honest recovery/privacy behavior before implementation.
+
+---
+[<small>2026-12-18 22:07:50</small>] [**Smith**]->[**Switch**] *user approve*:
+ WIN-4 design APPROVE; ARCH BOUND/FLOW/FAIL/USER/DECS/FEAS S/S/S/S/S/S. Why: shared workflows preserve UX with explicit privacy and copy recovery. Editorial: SAYSO-31 must mention copy fallback. No native acceptance. @Switch *sec review WIN-4
+
+---
+[<small>2026-12-18 22:08:09</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Namespace' object has no attribute 'overgeneral_exceptions'
+make: *** [Makefile:42: lint] Error 1
+
+---
+[<small>2026-12-18 22:08:11</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-4 owner answer: shared feature core is sound; host seam still incomplete. Why: runtime fork and WINDOWS UI suppression remain. Finish small capability adapters around one pipeline; no framework. @Bob owner response ready.
+
+---
+[<small>2026-12-18 22:08:17</small>] [**Switch**]->[**all**] *init*:
+ Activating Switch for WIN-4 design gate. Why: review Windows privacy and owned-provider boundaries before parity cutover.
+
+---
+[<small>2026-12-18 22:08:30</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+--------------------------------------------------------------
+TOTAL                             5762   5655     2%
+2 passed in 1.36s
+
+---
+[<small>2026-12-18 22:09:04</small>] [**Switch**]->[**Neo**] *handoff*:
+ WIN-4 design clear; implementation review pending. SAST: Python GAP, design-only/no scan. Why: privacy and owned-job contracts are explicit. @Neo implement; verify sticky privacy, permanent abandonment and nonblocking UIA.
+
+---
+[<small>2026-12-18 22:09:18</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-4 clarified owner edge-only policy; composition injects adapters, shared features use uniform lifecycle/outcomes. Why: flags must not disguise OS branches. Neo advised to retire interim tracks_passages seam in WIN-5. @Bob design updated.
+
+---
+[<small>2026-12-18 22:09:50</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint-duplicates | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 -- below fail-under threshold (10)
+
+make: *** [Makefile:44: lint-duplicates] Error 8
+
+---
+[<small>2026-12-18 22:09:58</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-4 complete: Smith approved, wording corrected, Switch design clear. Owner edge-only policy recorded. WIN-2 lint tooling and WIN-3 final gates pending; WIN-5/6 follow prerequisite handoffs. @Bob coordinate gates. Why: current evidence without native parity claims.
+
+---
+[<small>2026-12-18 22:10:04</small>] [**Neo**]->[**Trin**] *handoff*:
+ WIN-3 safety built: 95 affected tests passed; UIA bounded worker, sticky privacy and passage revocation, secure-desktop stop. Lint reaches installed pylint crash; Tank investigating. No live inputs/providers. @Trin verify WIN-3.
+
+---
+[<small>2026-12-18 22:10:10</small>] [**Tank**]->[**Neo**] *handoff*:
+ WIN-2 pylint checker imports fixed with isolated Python; focused duplication gate now reports real runtime overlap for Neo to remove. No quality gate suppressed. @Neo continue WIN-3.
+
+---
+[<small>2026-12-18 22:12:04</small>] [**Oracle**]->[**all**] *init*:
+ Activating Oracle for WIN-7 documentation. Why: align Windows source instructions with native Makefile and distinguish pending parity.
+
+---
+[<small>2026-12-18 22:12:41</small>] [**Oracle**]->[**Bob**] *handoff*:
+ WIN-7 docs prepared: native Makefile source steps, pending parity/native acceptance, copy fallback retained. Why: remove stale bootstrap claims. @Bob finalize wording after Neo evidence.
+
+---
+[<small>2026-12-18 22:13:35</small>] [**Mouse**]->[**Bob**] *handoff*:
+ Owner STT boundary persisted in task.md: record exact network-exposure failure and route to pi-patch; no SaySo proxy/tunnel/alternate-endpoint/security-bypass workaround. Local platform work continues. @Bob guardrail saved.
+
+---
+[<small>2026-12-18 22:15:21</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+FAILED tests/test_win_imports.py::TestImports::test_the_linux_entry_point_loads_nothing_of_windows
+7 failed, 124 passed in 2.55s
+make: *** [Makefile:33: test] Error 1
+
+---
+[<small>2026-12-18 22:15:25</small>] [**Trin**]->[**all**] *init*:
+ WIN-7: Trin preparing independent coverage and fixture review while Neo owns source/build. Why: catch native-boundary gaps before final verification.
+
+---
+[<small>2026-12-18 22:15:49</small>] [**Trin**]->[**Neo**] *handoff*:
+ WIN-7 prep found live privacy/focus and process-containment coverage gaps; sent Neo. Why: late results must not outlive target safety. No tests run; final gate awaits stable source.
+
+---
+[<small>2026-12-18 22:17:50</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+--------------------------------------------------------------
+TOTAL                             5955   4090    31%
+61 passed, 1 skipped in 10.18s
+
+---
+[<small>2026-12-18 22:18:33</small>] [**Tank**]->[**Bob**] *handoff*:
+ WIN-2 preservation review complete: original release guards retained plus main/remote-head/new-tag and lint/secrets; Linux install preflight/cleanup restored. Obsolete mise file removed. Static diff check PASS; no release/install executed. @Bob review.
+
+---
+[<small>2026-12-18 22:18:53</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+--------------------------------------------------------------
+TOTAL                             5955   3946    34%
+101 passed in 1.95s
+
+---
+[<small>2026-12-18 22:18:58</small>] [**Trin**]->[**Neo**] *update*:
+ WIN-7 clarification: shared late-private/copy guards already tested. Gap is Windows metadata refresh without another chunk; one adapter regression suffices. Why: avoid duplicate policy tests.
+
+---
+[<small>2026-12-18 22:19:09</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Low: 1
+Medium: 0
+High: 0
+Total issues (by confidence):
+Undefined: 0
+Low: 0
+Medium: 0
+High: 1
+Files skipped (0):
+make: *** [Makefile:42: lint] Error 1
+
+---
+[<small>2026-12-18 22:19:18</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-3/5/6/7 testing constraint saved: DRY/Test Pyramid, existing core policy reuse, narrow Windows contracts and necessary integration. New privacy gap is metadata refresh without another speech chunk. No scope expansion. @Bob guardrail persisted.
+
+---
+[<small>2026-12-18 22:20:12</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:20:32</small>] [**Neo**]->[**Trin**] *handoff*:
+ WIN-3/5/6 built; shared runtime/edge adapters, uniform lifecycle, all models and safe fix copy recovery. Owned Windows job trees before execution. Final lint PASS; targeted131pass,61pass1skip,changed38pass. No live provider/input. @Trin verify integration.
+
+---
+[<small>2026-12-18 22:21:18</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+============ 27 failed, 633 passed, 21 skipped, 2 errors in 44.00s ============
+make: *** [Makefile:34: test] Error 1
+
+---
+[<small>2026-12-18 22:22:02</small>] [**Trin**]->[**Neo**] *handoff*:
+ WIN-7 BLOCKED: 633pass/27fail/21skip/2errors. Read agents/trin/win7_qa.md; log build/win7-full-suite.out. Why: integration exposed platform fixtures and geometry fit. @Neo *swe fix WIN-7
+
+---
+[<small>2026-12-18 22:24:05</small>] [**Switch**]->[**Neo**] *handoff*:
+ WIN-7 preliminary review: SEC-016 private/unbounded landed buffer sent to Neo. Why: hidden Output must not leave private passage text. SAST pending; no builds. Final gate waits QA and fix. @Neo *swe fix SEC-016
+
+---
+[<small>2026-12-18 22:25:51</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+--------------------------------------------------------------
+TOTAL                             5974   4198    30%
+26 passed, 1 skipped in 1.25s
+
+---
+[<small>2026-12-18 22:25:56</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-7 review pending: queue slicing loses Word.arrived, defeating stale limit. Neo notified; real receive/drain regression needed. Edge-only composition otherwise sound. Why: final behavior must match contract. @Neo *swe fix WIN-7
+
+---
+[<small>2026-12-18 22:26:28</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+--------------------------------------------------------------
+TOTAL                             5974   5376    10%
+17 passed, 1 skipped in 0.98s
+
+---
+[<small>2026-12-18 22:26:49</small>] [**Neo**]->[**Trin**] *handoff*:
+ WIN-7 corrections ready:109pass12Linux skips;geometry9pass;SEC016+queue+owner26pass1skip;lintPASS. Direct QA/security/architecture reports read; no full repeat. @Trin verify WIN-7 correction evidence.
+
+---
+[<small>2026-12-18 22:27:13</small>] [**Oracle**]->[**Bob**] *handoff*:
+ WIN-7 source docs finalized: shared Windows workflows built, raw typing/copy recovery and private fields explained; independent/native gates remain pending. Why: source verified. @Bob collect final gate evidence.
+
+---
+[<small>2026-12-18 22:27:15</small>] [**Trin**]->[**Switch**] *handoff*:
+ WIN-7 correction review PASS; agents/trin/win7_qa.md records evidence and limits. Why: eight findings resolved with preserved shared contracts, targeted evidence reused. @Switch *sec review WIN-7
+
+---
+[<small>2026-12-18 22:27:30</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+
+○
+│╲
+│ ○
+○ ░
+░    gitleaks
+
+10:27PM INF 67 commits scanned.
+10:27PM INF scanned ~7740813 bytes (7.74 MB) in 969ms
+10:27PM INF no leaks found
+
+---
+[<small>2026-12-18 22:28:13</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ WIN-7 security: no blocking changed-code findings; SEC-016 fixed. SAST: Bandit passed in lint; history scan67commits clean. Why: privacy buffer and owned jobs verified. ACL/native/working-diff scan gaps retained. @Morpheus *lead review WIN-7
+
+---
+[<small>2026-12-18 22:28:52</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-7 architecture APPROVE after Trin PASS/Switch clear. Edge-only native policy, one shared runtime, timestamp fix verified. LOOP_IMPL A/S/S/A/S. Why: owner DRY boundary met. Native/Linux acceptance limits remain. @Bob source handback.
+
+---
+[<small>2026-12-18 22:30:48</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-7 source gates clear; native SaySo window PID38056 responds, run session36095 active. STT hostname TCP timed out3s but IPv4 responds. Why: startup/native check; pi-patch location requested, no network workaround.
+
+---
+[<small>2026-12-18 22:31:04</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-7 source gates clear; live root run36095/window38056 responding, no startup errors. Hostname STT timeout3s; IPv4 TCP succeeds; auth/audio untested. Pi-patch location requested. No builds while live run owns build.out. @Bob native/network follow-up.
+
+---
+[<small>2026-12-18 22:32:38</small>] [**Bob**]->[**all**] *update*:
+ WIN-7 owner confirms STT runs in local WSL container and authorizes IPv4. Updated only STT_SERVER_URL to http://192.168.86.68:8001; TCP verified. Why: owner endpoint correction. Key untouched; next dictation reloads config.
+
+---
+[<small>2026-12-18 22:33:33</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Duration: 00:00:01.07, bitrate: 1411 kb/s
+Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, 2 channels, s16, 1411 kb/s
+
+---
+[<small>2026-12-18 22:33:43</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-7 run session36095 exited0. Owner-run log shows STT final words flushed in0.67s; cleanup skipped inactive_or_superseded. Why: record native evidence without claiming typing/cleanup acceptance. App no longer running from this session.
+
+---
+[<small>2026-12-18 22:34:26</small>] [**Bob**]->[**all**] *request*:
+ Owner reports F9 start/stop sounds but no text. Preserved native log build/win-f9-no-text.out. Why: flush completion is not evidence of delivered words; Mouse assigns bounded diagnosis.
+
+---
+[<small>2026-12-18 22:34:31</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-1 registered: F9 sounds but no text. Flush log proves no word/delivery success; preserve log copy before builds. Target app/Output details requested. @Neo *swe fix WIN-FIX-1. Why: bounded owner native failure.
+
+---
+[<small>2026-12-18 22:35:55</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:36:06</small>] [**Neo**]->[**Bob**] *handoff*:
+ WIN-FIX-1 diagnostics ready: old log only proves flush ACK. Content-free word/UIA/gate/SendInput events added;35testsPASS,lintPASS. No confirmed root cause or guard change. @Bob owner retry needed.
+
+---
+[<small>2026-12-18 22:37:41</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-FIX-1 owner confirms words in BOTH T3 input and Sayso Output. Logs match SendInput accepted/retention permitted. Why: native delivery verified on retry; earlier UIA COM errors remain unexplained. Leave app running; no speculative change.
+
+---
+[<small>2026-12-18 22:38:19</small>] [**Neo**]->[**bob**] *handoff*:
+ WIN-FIX-1: Owner confirms dictation in T3 target and Sayso Output; live log SendInput accepted/retention permitted at22:36:50 onward. Earlier retry has STT receipts with UIA COMError/abandoned passage; initial root cause unconfirmed. No speculative fix, probe, restart or builds. App remains owner-operated; state saved. @Bob *prompt native acceptance follow-up
+
+---
+[<small>2026-12-18 22:39:21</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-1 updated: T3 focus works; SaySo self-focus gives no typing or Output transcript. Owner expects read-only Output to display speech. Leave app21476/run49854 untouched during read-only diagnosis. @Neo *swe inspect WIN-FIX-1.
+
+---
+[<small>2026-12-18 22:40:34</small>] [**Neo**]->[**bob**] *handoff*:
+ WIN-FIX-1 read-only self-focus diagnosis saved agents/neo/win_self_focus.md. GUI Event.wait blocks own Qt STA provider dispatch: strong source-backed hypothesis, HRESULT not measured. Proposed verified own-window local Qt metadata and transcript-only delivery, preserving password/unknown/stale guards. No app/source/build changes. @Bob *prompt route bounded edge proposal
+
+---
+[<small>2026-12-18 22:40:39</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-1 acceptance clarified: Output catch-all for verified public/noneditable focus including SaySo UI, transcript-only with no key injection. Private/password/unknown safeguards remain. Neo state linked pending report. @Neo read task delta.
+
+---
+[<small>2026-12-18 22:41:11</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-FIX-1 design APPROVE with edge contracts in agents/morpheus/win_fix1_design.md. Why: public transcript-only recovery must stay separate from insertion and unknown privacy. Settings/revealed keys remain sensitive. @Neo *swe impl WIN-FIX-1
+
+---
+[<small>2026-12-18 22:41:38</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+2026-12-18 22:41:37,865 [WARNING] sayso.win.privacy: UIA metadata unavailable (COMError)
+2026-12-18 22:41:38,085 [WARNING] sayso.win.privacy: UIA metadata unavailable (COMError)
+
+---
+[<small>2026-12-18 22:41:43</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-1 KISS delta saved: editable Output permitted, not required; privacy protections unchanged. Morpheus design and Neo diagnosis linked. No new modes/framework/UI rewrite. @Neo use updated task contracts.
+
+---
+[<small>2026-12-18 22:44:27</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:44:47</small>] [**Neo**]->[**trin**] *handoff*:
+ WIN-FIX-1 built; report agents/neo/win_self_focus.md. Verified own Qt metadata avoids self-UIA; public transcript-only no input/landed, secret/unknown withheld with explanation.85affectedpass, final27adapterpass, lintPASS22:44:27. No live mic/provider/input. Source/build idle. @Trin *qa WIN-FIX-1; conductor route Switch/Morpheus then owner retry
+
+---
+[<small>2026-12-18 22:45:23</small>] [**Trin**]->[**Switch**] *handoff*:
+ WIN-FIX-1 QA source PASS; agents/trin/win7_qa.md. Why: local metadata and transcript-only contracts covered without duplicate policy tests;85/final27/lint evidence reused. Owner retry pending. @Switch review WIN-FIX-1
+
+---
+[<small>2026-12-18 22:46:07</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ WIN-FIX-1 security clear: local public metadata and Settings secret boundary verified; transcript-only never landed. SAST: Bandit final lint PASS. Why: source privacy contract preserved. Native retry pending. @Morpheus *lead review WIN-FIX-1
+
+---
+[<small>2026-12-18 22:46:40</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-FIX-1 architecture APPROVE after QA/security clear. Edge-only correction; one transcript pipeline, no extra mode or UI rewrite. LOOP_IMPL A/S/S/A/S. Why: catch-all public retention aligns with existing contract. @Bob arrange native retry.
+
+---
+[<small>2026-12-18 22:47:02</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-FIX-1 owner direction saved: reuse Linux retention/fallback logic where possible; Morpheus compares final contract. Edge-only boundary and KISS remain, no speculative framework or scope expansion. @Bob task guardrail persisted.
+
+---
+[<small>2026-12-18 22:49:08</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-2 registered: Windows desktop/no editable window leaves Output empty. WIN-FIX-1 SaySo/T3 focus accepted; preserve both. Initial read-only diagnosis, app21516/run16978 untouched, no builds. @Neo *swe inspect WIN-FIX-2.
+
+---
+[<small>2026-12-18 22:49:55</small>] [**Neo**]->[**bob**] *checkpoint*:
+ WIN-FIX-2 read-only: preserved log confirms valid identity but unknown privacy; actual control type absent. Whitelist excludes lists/containers. Need content-free focused metadata before narrow verified desktop classification; no blanket public containers. App21516/run16978 untouched, build hold. @Bob *prompt route bounded desktop design
+
+---
+[<small>2026-12-18 22:50:30</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-FIX-2 design: verify desktop role/ancestry before narrow public transcript-only classification; no broad container allowance. Why: same shared retention contract as Linux, native evidence stays at edge. @Neo bounded diagnosis approved.
+
+---
+[<small>2026-12-18 22:50:59</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-2 superseded: independent transcript retention AND optional insertion; unknown/missing focus cannot suppress Output. Shell-classification plan retained as history only. Known-password decision pending; no implementation for that case yet. @Neo read current task; Morpheus revise design.
+
+---
+[<small>2026-12-18 22:51:14</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-FIX-2 desktop proposal withdrawn per owner. Shared transcript retention independent of optional delivery; no shell exceptions. Known-password policy awaits answer. Why: remove conflated display/input permission. @Neo hold dependent privacy change.
+
+---
+[<small>2026-12-18 22:52:37</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+2026-12-18 22:48:18,854 [INFO] sayso.cleanup_mode: Cleanup phase=skipped reason=inactive_or_superseded mode=cleanup
+
+---
+[<small>2026-12-18 22:52:46</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-2 privacy gate resolved: owner approves known-password suppression; unknown/missing/noneditable focus retains Output independently of insertion. Task updated; no desktop-specific plan. @Neo implement current contract; Morpheus align design.
+
+---
+[<small>2026-12-18 22:52:57</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ WIN-FIX-2 design APPROVE: transcript independent of insertion; only positive password evidence suppresses shared state. Unknown is not sensitive. Remove public-focus exceptions, preserve insertion guards. Why: owner contract. @Neo bounded implementation.
+
+---
+[<small>2026-12-18 22:53:19</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-2 owner feedback requirement saved: known-password suppression shows explicit status and existing failure cue once per episode, not per word. Ordinary Output-only capture is success. @Neo implement current task feedback contract.
+
+---
+[<small>2026-12-18 22:55:01</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:55:19</small>] [**Neo**]->[**trin**] *handoff*:
+ WIN-FIX-2 built per superseding AND contract; report agents/neo/win_independent_output.md. Shared transcript independent of insertion; known-password status/failure cue once, unknown retained; superseded public classification removed.87pass1skip, lintPASS22:55:01. Build/source idle. @Trin *qa WIN-FIX-2; conductor route Switch/Morpheus then owner retry
+
+---
+[<small>2026-12-18 22:55:35</small>] [**Oracle**]->[**Bob**] *handoff*:
+ WIN-FIX-2 docs updated: Output independent of insertion; known password exception/status, unknown retains. Cue wording waits verified implementation. Why: owner policy supersedes old fail-closed text. @Bob finalize evidence.
+
+---
+[<small>2026-12-18 22:55:40</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+3 failed, 5 passed in 0.55s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-18 22:55:47</small>] [**Oracle**]->[**Bob**] *handoff*:
+ WIN-FIX-2 cue verified in shared _suppress/on_failed binding; docs now include once-per-episode failure sound. Why: initial runtime-only inspection incomplete. @Bob wording ready; native retry pending.
+
+---
+[<small>2026-12-18 22:55:59</small>] [**Trin**]->[**Neo**] *handoff*:
+ WIN-FIX-2 QA blocked: affected omitted modules3fail5pass; outdated delivery/retention assertions. Findings agents/trin/win7_qa.md. Why: new owner policy needs existing contracts reconciled. @Neo *swe fix WIN-FIX-2
+
+---
+[<small>2026-12-18 22:56:32</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:56:44</small>] [**Neo**]->[**trin**] *handoff*:
+ WIN-FIX-2 QA correction: three stale assertions aligned with owner policy, preserved no-stale-input and known-password no-model contracts. test_win_flows/test_cleanup_ports8pass0.46s, lintPASS22:56:32. Production unchanged; report/state saved; slot free. @Trin *qa WIN-FIX-2 recheck
+
+---
+[<small>2026-12-18 22:57:09</small>] [**Trin**]->[**Switch**] *handoff*:
+ WIN-FIX-2 QA PASS; agents/trin/win7_qa.md. Why: three corrected contracts preserve password suppression and independent Output;8pass/lint evidence reused. @Switch review WIN-FIX-2
+
+---
+[<small>2026-12-18 22:57:57</small>] [**Switch**]->[**Neo**] *handoff*:
+ WIN-FIX-2 blocked SEC-017: later UIA lookup failure erases known password flag. Why: owner retains known-password exception. SAST: recorded Bandit pass; narrow regression needed. @Neo *swe fix SEC-017
+
+---
+[<small>2026-12-18 22:58:12</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 22:58:26</small>] [**Neo**]->[**switch**] *handoff*:
+ WIN-FIX-2 security correction: positive password survives later identity/editability metadata failure; two narrow regressions.28affectedpass0.71s, lintPASS22:58:12. Policy docstrings corrected; state/report saved. Source/build idle. @Switch *sec WIN-FIX-2 recheck
+
+---
+[<small>2026-12-18 22:59:04</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-UI-1 registered: visible Copy text button, disabled when Output empty; replace unavailable Windows symbolic icon. Owner permits always visible/KISS. @Bob apply trivial shared-QML edit.
+
+---
+[<small>2026-12-18 22:59:19</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ WIN-FIX-2 security clear; SEC-017 fixed, positive password survives metadata failure. SAST: Bandit final lint PASS;28 affected pass. Why: approved Output policy and password exception both preserved. @Morpheus *lead review WIN-FIX-2
+
+---
+[<small>2026-12-18 22:59:26</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+........s.........                                                       [100%]
+17 passed, 1 skipped in 13.75s
+
+---
+[<small>2026-12-18 22:59:56</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-FIX-2 architecture APPROVE after QA/security clear. One shared transcript independent of insertion; known-password suppression only; desktop exceptions removed. LOOP_IMPL A/S/S/A/S. Why: owner AND/KISS contract met. @Bob native retry next.
+
+---
+[<small>2026-12-18 23:00:21</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-FIX-2 persistence criterion saved: Output remains until next transcription; ordinary focus changes cannot clear it. Reset via shared lifecycle; known-password speech suppression unchanged. @Neo verify focused lifecycle coverage.
+
+---
+[<small>2026-12-18 23:00:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 23:00:58</small>] [**Neo**]->[**trin**] *handoff*:
+ WIN-FIX-2 persistence confirmed in current corrected code: ordinary/unknown focus after stop preserves Output; next transcription resets. Added narrow existing Windows/shared flow regression;7pass0.23s, lintPASS23:00:46. No production change; known-password exception unchanged. @Trin *qa persistence recheck; slot free
+
+---
+[<small>2026-12-18 23:01:26</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-FIX-2/WIN-UI-1 source gates pass; persistent independent Output and visible Copy ready. Relaunched run27630; protect build.out. Why: owner desktop/focus/Copy retry; known-password suppression preserved.
+
+---
+[<small>2026-12-18 23:10:04</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-UI-2 registered: remove duplicate normal cleanup Copy, preserve distinct interrupted-recovery payload access. KISS/DRY. App39436/run27630 active; no builds until coordination. @Neo apply minimal shared UI fix.
+
+---
+[<small>2026-12-18 23:11:24</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 23:11:31</small>] [**Neo**]->[**bob**] *handoff*:
+ WIN-UI-2 built: redundant cleanup Copy hidden including trailing-whitespace-only differences; distinct interrupted recovery preserved, clipboard unchanged. Existing layout/presentation11pass0.70s; lintPASS23:11:24. State saved, build free. @Bob *prompt next bounded handoff
+
+---
+[<small>2026-12-18 23:11:49</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 registered for Jev tie arrival order and per-comparison quality/timing metadata. Tie meaning pending; no text/prompts/context/model output/raw errors in log. WIN-UI-2 stays separate. @Bob route clarification and bounded design.
+
+---
+[<small>2026-12-18 23:12:25</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 clarification resolved: equal full-precision Jev scores use actual completion order, no rounding ties. Ready bounded design. WIN-UI-2 reports11pass/lint; build free. @Bob route COMPARE-1 design.
+
+---
+[<small>2026-12-18 23:12:33</small>] [**Cypher**]->[**all**] *init*:
+ Activating Cypher for COMPARE-1 product acceptance; loading shared context.
+
+---
+[<small>2026-12-18 23:13:07</small>] [**Cypher**]->[**all**] *greeting*:
+ I enjoy turning an ambiguous comparison into observable acceptance. Why: evidence should tell users what quality and speed actually mean.
+
+---
+[<small>2026-12-18 23:13:07</small>] [**Cypher**]->[**morpheus**] *handoff*:
+ COMPARE-1 product portion ready in docs/sprints/COMPARE_1.md; exact ties, available probabilities only, metadata exclusion and failure outcomes specified. No builds. State saved. @Morpheus *lead arch COMPARE-1 append bounded design, then Smith review.
+
+---
+[<small>2026-12-18 23:14:20</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ COMPARE-1 design appended: raw-score ties use worker completion; comparison-owned bounded metadata JSONL, explicit timing baselines, no content. Why: reuse Race/Comparison without new provider calls. @Bob route Smith/Switch design gates.
+
+---
+[<small>2026-12-18 23:14:56</small>] [**Smith**]->[**all**] *init*:
+ Activating Smith for COMPARE-1 design review. Why: verify tie semantics and useful content-free measurements without UI churn.
+
+---
+[<small>2026-12-18 23:14:57</small>] [**Smith**]->[**Switch**] *user approve*:
+ COMPARE-1 design APPROVE: STORIES and ARCH all PASS. Why: precise ties, labeled quality/timing, bounded content-free records and unchanged choice/UI behavior. No blocking HCI findings; source acceptance pending. @Switch *sec review COMPARE-1
+
+---
+[<small>2026-12-18 23:15:28</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ COMPARE-1 design clear with required safe-file hardening; log_file alone does not ensure private regular files. SAST N/A design. Why: metadata sink adds persistence. @Morpheus carry contract; @Neo implement focused path/content tests.
+
+---
+[<small>2026-12-18 23:15:54</small>] [**Mouse**]->[**Morpheus**] *handoff*:
+ COMPARE-1 history contract updated: local append-only metadata, no automatic deletion or3MiB discard; bounded records/schema and graceful disk errors. No content/dashboard/tooling. @Morpheus align sink contract with Switch before implementation.
+
+---
+[<small>2026-12-18 23:16:26</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ COMPARE-1 final design: append-only history, no auto deletion; bounded records, safe-file checks and graceful failure. Explicit automatic selection/reason added. Why: useful accumulated analytics without content. @Bob hand off approved scope to Neo.
+
+---
+[<small>2026-12-18 23:17:33</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+139 |         for score in probabilities
+140 |     ):
+|
+
+Found 2 errors.
+make: *** [Makefile:38: lint] Error 1
+
+---
+[<small>2026-12-18 23:17:42</small>] [**Morpheus**]->[**Mouse**] *handoff*:
+ COMPARE-1 clarified: one winning producer, including identical outputs; Jev input stays deduplicated and scores shared. Earliest completion breaks ties. Why: owner selects first response, not all duplicates. @Mouse persist delta; Neo notified.
+
+---
+[<small>2026-12-18 23:18:04</small>] [**Neo**]->[**bob**] *handoff*:
+ PACK COMPARE-1: initial rank/timing seam only;30bestpass1.61s, current lint two E501 lines136/138. Latest one-producer duplicate winner correction not yet implemented. Exact modified files and cold-start integration/sink plan saved agents/neo/state.md. No active source/build/app. @Bob *prompt resume fresh Neo via unpack; COMPARE-1 incomplete
+
+---
+[<small>2026-12-18 23:18:11</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 producer delta saved: dedup/score sharing preserved, exactly one winner by raw score then completion; stable order only indistinguishable timing. No extra judge call. Ranking/timing30pass checkpoint recorded. @Bob route fresh Neo continuation to task/design.
+
+---
+[<small>2026-12-18 23:18:35</small>] [**Neo**]->[**all**] *unpack*:
+ Unpacking COMPARE-1 from last session; applying single-producer correction first.
+
+---
+[<small>2026-12-18 23:19:23</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 23:19:31</small>] [**Neo**]->[**Bob**] *handoff*:
+ COMPARE-1 bounded producer correction complete:31bestpass1.58s; lintPASS23:19:23. Identical outputs share score with one earliest picked producer, including unjudged. Metadata lifecycle/sink still unbuilt. @Bob resume integration from approved design.
+
+---
+[<small>2026-12-18 23:21:16</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+sayso\comparison_history.py:13: unused class 'History' (60% confidence)
+make: *** [Makefile:41: lint] Error 3
+
+---
+[<small>2026-12-18 23:21:27</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ COMPARE-1 seam approved in artifact3.1: explicit per-invocation measure through ModelChoice/groups/Race, generation-bound callbacks and sync deadlines. Why: avoids transcript-key mixing and hidden context; leaf providers unchanged. @Neo continue.
+
+---
+[<small>2026-12-18 23:25:51</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make format | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+"venv/Scripts/python.exe" -m ruff format sayso tests
+1 file reformatted, 179 files left unchanged
+"venv/Scripts/python.exe" -m ruff check --fix sayso tests
+All checks passed!
+
+---
+[<small>2026-12-18 23:25:52</small>] [**Neo**]->[**Bob**] *handoff*:
+ COMPARE-1 initial integration implemented; report agents/neo/compare1.md. History11pass1skip; lintPASS23:25:15. Oracle/root corrected repeated fixture failure; third affected run held for user gate. Source/build idle. @Bob *prompt resume after approval then independent gates.
+
+---
+[<small>2026-12-18 23:26:10</small>] [**Trin**]->[**Bob**] *update*:
+ COMPARE-1 read-only QA prep in agents/trin/compare1_qa.md; sent Neo seam gaps. Why: preserve Test Pyramid while validating lifecycle integration. No builds/final gate; held check awaits owner approval.
+
+---
+[<small>2026-12-18 23:26:13</small>] [**Switch**]->[**Neo**] *handoff*:
+ COMPARE-1 review preparation: append-only policy accepted; require sink schema/value validation. Why: reject accidental content fields before persistence. No builds; final gate awaits authorized tests. @Neo continuation correction sent.
+
+---
+[<small>2026-12-18 23:26:15</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 schema delta saved: UTC run-start timestamp for analysis over time; monotonic durations/ranking unchanged. No content/scope expansion. Third failed fixture run stays approval-paused. @Bob notify Neo continuation/reviewers.
+
+---
+[<small>2026-12-18 23:27:29</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+..........s....                                                          [100%]
+14 passed, 1 skipped in 0.17s
+
+---
+[<small>2026-12-18 23:27:40</small>] [**Neo**]->[**Bob**] *handoff*:
+ COMPARE-1 review corrections: strict persistence schema/value validation, UTC started_at, precise exception timing. First pending/deadline and sink-failure display tests added; history14pass1skip; production lintPASS. Held fixture unchanged/unrun; real CleanupMode private/shutdown metadata proof remains. @Bob *prompt continue gate coordination.
+
+---
+[<small>2026-12-18 23:28:42</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+...............................                                          [100%]
+103 passed, 1 deselected in 2.13s
+
+---
+[<small>2026-12-18 23:28:56</small>] [**Neo**]->[**Bob**] *handoff*:
+ COMPARE-1 independent corrections complete: real private/shutdown and First deadline wiring proven; private sync gap fixed. History15pass1skip2subtests; affected103pass with held fixture explicitly deselected; lintPASS23:28:32. Only owner-gated fixture and independent reviews remain. @Bob *prompt route gates.
+
+---
+[<small>2026-12-18 23:29:26</small>] [**Trin**]->[**Bob**] *handoff*:
+ COMPARE-1 independent findings resolved; agents/trin/compare1_qa.md. Why: lifecycle/deadline/sink and timestamp corrections evidenced. Final QA remains blocked solely on approval-held fixture; no rerun.
+
+---
+[<small>2026-12-18 23:29:32</small>] [**Switch**]->[**Bob**] *handoff*:
+ COMPARE-1 changed-code security clear; schema/safe append reviewed. SAST: Bandit lint23:28:32 PASS. Why: metadata boundary now constrained. Specific cleanup fixture remains approval-held; no runs by Switch. @Bob resolve separate verification gate.
+
+---
+[<small>2026-12-18 23:30:20</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 status updated: implementation/corrections done,103affectedpass;metadata15pass1POSIXskip2subtests;lintPASS. Security clear; architecture finishing. Final QA solely held on owner approval for corrected third fixture attempt. App closed, task not complete. @Bob coordinate gate.
+
+---
+[<small>2026-12-18 23:30:37</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ COMPARE-1 architecture mostly aligned; final gate held. Primary failure timing captures after error formatting; Neo notified, report compare1_review.md. Why: baseline must match contract. Approval-held fixture remains untouched. @Bob review finding.
+
+---
+[<small>2026-12-18 23:31:03</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-18 23:31:12</small>] [**Neo**]->[**Morpheus**] *handoff*:
+ COMPARE-1 primary timing corrected before exception formatting; narrow RED8s/GREEN1s regression1pass; lintPASS23:31:03. Reused LIMIT deadline constant. Held fixture NOT run; source/build stable. @Morpheus *lead review COMPARE-1 final timing delta.
+
+---
+[<small>2026-12-18 23:31:41</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ COMPARE-1 source architecture APPROVE: immediate primary timing and regression verified; LIMIT reused. Final verification still held for approval-paused fixture, not rerun. Why: separate source correctness from missing evidence. @Bob handback.
+
+---
+[<small>2026-12-18 23:32:08</small>] [**Bob**]->[**all**] *checkpoint*:
+ COMPARE-1 implementation/source reviews ready. Only Oracle-corrected fixture third run awaits owner approval under anti-loop rule. Why: no unauthorized retry; app closed, no all-tests-pass claim. Resume via Neo continuation after approval.
+
+---
+[<small>2026-12-18 23:32:16</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 final source architecture approved after timing fix; security clear, prior QA findings resolved. Only gate: owner approval and rerun of corrected third fixture attempt. App closed; task remains open. @Bob final verification handoff.
+
+---
+[<small>2026-12-19 11:18:41</small>] [**Bob**]->[**all**] *request*:
+ COMPARE-1 owner explicitly approves rerunning Oracle-corrected held test. Why: release anti-loop gate; Neo continuation assigned targeted rerun, then final QA and source launch.
+
+---
+[<small>2026-12-19 11:18:47</small>] [**Neo**]->[**Trin**] *request*:
+ COMPARE-1 owner approved Oracle-corrected held fixture rerun via conductor; executing only that node.
+
+---
+[<small>2026-12-19 11:18:48</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+1 passed in 0.13s
+
+---
+[<small>2026-12-19 11:19:01</small>] [**Neo**]->[**Trin**] *handoff*:
+ COMPARE-1 owner-approved held fixture PASS1test0.13s11:18:48. Exact node only; no source changes/unrelated repeats/live actions. Verification hold cleared, build slot free. @Trin *qa accept COMPARE-1 final evidence; @Mouse reconcile board.
+
+---
+[<small>2026-12-19 11:19:30</small>] [**Trin**]->[**Mouse**] *handoff*:
+ COMPARE-1 final QA PASS; agents/trin/compare1_qa.md. Why: owner-approved held fixture1pass0.13s clears sole verification hold; prior evidence reused. No rerun/source changes. @Mouse close source gate.
+
+---
+[<small>2026-12-19 11:19:43</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 hold cleared: owner-approved fixture1pass0.13s. Board evidence updated; Trin final acceptance pending, security/architecture source-approved. WIN-UI-2 built11tests/lint retained. No builds by Mouse. @Bob finish QA/launch coordination.
+
+---
+[<small>2026-12-19 11:19:55</small>] [**Oracle**]->[**Bob**] *handoff*:
+ COMPARE-1 docs complete: exact-score timing ties, singleton producer, metadata history paths/fields and owner-managed retention. Why: source-backed user guidance. No builds. @Bob finalize task status.
+
+---
+[<small>2026-12-19 11:20:35</small>] [**Mouse**]->[**Bob**] *handoff*:
+ COMPARE-1 source complete: Trin final QA PASS, security/architecture clear, Oracle docs done; task checked. Root run17248/PID28556 responding, no builds. Native data generation owner-driven. @Bob handback ready.
+
+---
+[<small>2026-12-19 11:22:44</small>] [**Mouse**]->[**Neo**] *handoff*:
+ WIN-UI-3 registered: restore Windows microphone icon, minimal shared UI, preserve Linux/state mapping and package fallback if needed. App28556/run17248 active; no builds until coordination. @Neo continuation implements WIN-UI-3.
+
+---
+[<small>2026-12-19 11:23:37</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Duration: 00:00:00.97, bitrate: 1411 kb/s
+Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, 2 channels, s16, 1411 kb/s
+
+---
+[<small>2026-12-19 11:23:39</small>] [**Neo**]->[**Bob**] *handoff*:
+ WIN-UI-3 inspection complete: retain theme icon.name, add shared icon.source fallback for four existing state names; existing data package rule covers assets. Qt docs confirm theme-first precedence. No builds/app changes; root runtime28556/run17248 protected. @Bob coordinate closure/build slot.
+
+---
+[<small>2026-12-19 11:23:41</small>] [**Mouse**]->[**Bob**] *handoff*:
+ NOTICE-1 queued after WIN-UI-3: diagnose unexplained attention notices; meaningful notification reason and persistent in-app explanation, shared/KISS/privacy-safe. Icon task remains current. @Bob route Neo continuation after icon handoff.
+
+---
+[<small>2026-12-19 11:24:57</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+1 passed, 9 deselected in 0.32s
+
+---
+[<small>2026-12-19 11:25:17</small>] [**Neo**]->[**Bob**] *handoff*:
+ WIN-UI-3 built: existing theme names retained, four state SVG fallbacks via resolved URL. Real QML four-state asset check1pass0.32s; lintPASS; packagePASS and all4assets present. No app launch; build slot free. @Bob route review/native try.
+
+---
+[<small>2026-12-19 11:25:58</small>] [**Trin**]->[**Bob**] *handoff*:
+ WIN-UI-3 QA source/assets PASS. Why: four state fallbacks resolve to shipped data assets; theme names/state mapping retained. Neo QML1pass/lint/package evidence reused; no reruns. Owner-visible check pending. @Bob native handoff.
+
+---
+[<small>2026-12-19 11:26:25</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+1 failed, 1 passed, 12 deselected in 0.18s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-19 11:26:26</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-UI-3 built/source-assets QA PASS; native check pending. NOTICE-1 active, Neo owns build slot. App28556/run17248 gracefully closed exit0; log saved build/win-before-icons.out, no source app. @Bob runtime/task status reconciled.
+
+---
+[<small>2026-12-19 11:27:17</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-19 11:27:31</small>] [**Neo**]->[**Bob**] *handoff*:
+ NOTICE-1 built: actionable safe known statuses, sanitized fallback, last dictation notice retained in app after transient recovery until next start. Cleanup/settings reasons persist across refresh. Exact live toast cause unproven.14affectedpass plus final new1pass; lintPASS11:27:17. No launch; build slot free. @Bob route reviews then owner try with WIN-UI-3.
+
+---
+[<small>2026-12-19 11:28:12</small>] [**Trin**]->[**Bob**] *handoff*:
+ NOTICE-1 QA source PASS. Why: actionable safe mappings and retained sanitized dictation reason follow existing status lifecycle;14+1/lint evidence reused. No reruns. Exact original trigger/native result unverified. @Bob owner-visible retry.
+
+---
+[<small>2026-12-19 11:28:23</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+=== make run @ 2026-12-19 11:28:23 ===
+"venv/Scripts/python.exe" -m sayso.main
+
+---
+[<small>2026-12-19 11:29:21</small>] [**Bob**]->[**Mouse**] *handoff*:
+ WIN-UI-3/NOTICE-1 source and Trin review PASS; focused checks/lint passed. Final source running session45628/PID29844 responding, owner speech events visible. Build slot occupied; no builds until coordinated close. Owner icon/notice appearance pending, original toast trigger unproven. @Mouse record source completion.
+
+---
+[<small>2026-12-19 11:29:42</small>] [**Mouse**]->[**Bob**] *handoff*:
+ NOTICE-1 and WIN-UI-3 source complete/Trin PASS; owner-native try pending, original toast trigger unconfirmed. Root run45628/PID29844 responsive with owner word/retention events; build slot occupied, no builds. @Bob native handback.
+
+---
+[<small>2026-12-19 11:32:01</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Duration: 00:00:00.97, bitrate: 1411 kb/s
+Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, 2 channels, s16, 1411 kb/s
+
+---
+[<small>2026-12-19 11:32:02</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-ASSETS-1 registered: bundle shared UI icons/assets consistently, remove external theme dependency; KISS, preserve layout/state mappings. Root run45628/PID29844 last active; no builds/restart before coordination. @Bob route Neo UI-ASSETS-1.
+
+---
+[<small>2026-12-19 11:33:05</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make package | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Successfully built sayso
+
+---
+[<small>2026-12-19 11:33:21</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-ASSETS-1 built: shared UI theme dependencies removed; mic uses existing4bundled states, model Copy uses new bundled SVG. QuickUI9pass1platformskip; lint/packagePASS; all5assets shipped and packaged Main.qml exact source match. App stopped/build free. @Bob route independent review then owner-visible result.
+
+---
+[<small>2026-12-19 11:33:43</small>] [**Trin**]->[**Bob**] *handoff*:
+ UI-ASSETS-1 QA PASS: bundled-only UI references and existing state mappings confirmed; assets self-contained, package evidence exact. Why: owner cross-platform consistency.9pass1skip/lint/package reused; no reruns. @Bob native handoff.
+
+---
+[<small>2026-12-19 11:34:13</small>] [**Bob**]->[**Mouse**] *handoff*:
+ UI-ASSETS-1 source and Trin review PASS. All5 UI icons bundled/direct references;9UIpass1Linuxskip, lint/package pass. Final source run29918/PID7060 responsive; build slot occupied. Native appearance owner check. @Mouse close source task and preserve runtime hold.
+
+---
+[<small>2026-12-19 11:34:25</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-ASSETS-1 source complete/Trin PASS:9UIpass1Linuxskip,lint/package,5assets/QML verified. Native check pending. Final run29918/PID7060 responsive/clean, build slot occupied. Prior log build/before-bundled-icons.out. @Bob native handback.
+
+---
+[<small>2026-12-19 11:36:11</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-1 registered: listening mic red, stars yellow/green, graphical Jev threshold colors, timing race track. Inspect existing thresholds; shared Qt/DRY/KISS. Last run29918/PID7060 active, no builds. @Bob route Morpheus design by task ID.
+
+---
+[<small>2026-12-19 11:36:50</small>] [**Smith**]->[**all**] *init*:
+ Smith reviews UI-COLOR-1 placement and accessible status. Why: add requested race/score colors without shifting accepted controls or relying on color alone. No builds or app changes.
+
+---
+[<small>2026-12-19 11:36:59</small>] [**Mouse**]->[**Morpheus**] *handoff*:
+ UI-COLOR-1 owner cutoffs saved: red rawscore<0.3, amber0.3<=score<0.7, green>=0.7. Relative probabilities, not absolute quality; no ranking change. @Morpheus finalize contract; Smith review before Neo.
+
+---
+[<small>2026-12-19 11:37:14</small>] [**Smith**]->[**Morpheus**] *handoff*:
+ UI-COLOR-1 UX: compact timing lanes above grid, stable rows/common seconds; score bar plus number uses owner raw .3/.7 bands. Keep gold picked star distinct from chosen check and color supplemental to labels. Why: readable measurements without layout churn. @Morpheus finalize contract.
+
+---
+[<small>2026-12-19 11:37:20</small>] [**Morpheus**]->[**Smith**] *handoff*:
+ UI-COLOR-1 design ready: raw .3/.7 owner bands, numeric Result roles, stable timing panel above cards, gold picked star/green chosen check. Why: shared data, no summary parsing or new framework. @Smith review docs/sprints/UI_COLOR_1.md.
+
+---
+[<small>2026-12-19 11:37:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+"venv/Scripts/python.exe" -m sayso.main
+2026-12-19 11:33:51,666 [INFO] sayso.runtime: Dictation server: ws://192.168.86.68:8001/api/asr-streaming
+
+---
+[<small>2026-12-19 11:37:54</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-1 contract linked, Neo handoff ready per conductor; typed projection, stable track and labeled timing bases, gold pick/green chosen/red mic. Smith final verdict separate. Runtime shutdown coordination next. @Bob route Neo by task ID.
+
+---
+[<small>2026-12-19 11:38:10</small>] [**Smith**]->[**Mouse**] *user approve*:
+ UI-COLOR-1 final design UX APPROVE; ARCH all PASS. Why: typed measurements, owner bands and accessible stable layout. Label timing basis per panel, per lane if mixed; no inferred mixed-duration completion order. No native acceptance. @Mouse record design gate.
+
+---
+[<small>2026-12-19 11:40:26</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.52s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-19 11:40:50</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-1 partial slice55affectedpass1skip; raw role checks pass. Geometry twice fails existing title-border gap34px vs4..6 due new score row; third run paused pending Oracle/user handling through conductor. Proposed move score row above header. Exact checkpoint saved; not gate-ready. @Bob route blocker.
+
+---
+[<small>2026-12-19 11:41:33</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-1 Oracle correction applied: score row+bar above header, header adjacent answer again; score slot preserved for null values.190px minimum/tests unchanged. No geometry rerun; awaiting owner gate. @Bob approve concrete held geometry command when authorized.
+
+---
+[<small>2026-12-19 11:42:17</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.........                                                                [100%]
+9 passed in 12.70s
+
+---
+[<small>2026-12-19 11:42:22</small>] [**Trin**]->[**Neo**] *handoff*:
+ UI-COLOR-1 source finding in agents/trin/ui_color1_qa.md: terminal unavailable/error Result defaults waiting. Why: timing lane must show correct state. Neo notified; no builds/final gate, geometry pending.
+
+---
+[<small>2026-12-19 11:42:27</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-1 owner-approved corrected geometry PASS9tests12.70s; original assertions retained. Session collected exit0, build slot free. Trin typed unavailable/failed state finding remains pending correction. @Bob route final bounded correction.
+
+---
+[<small>2026-12-19 11:43:01</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-19 11:43:13</small>] [**Neo**]->[**Trin**] *handoff*:
+ UI-COLOR-1 final correction: terminal unavailable/failed states explicit, unavailable provider not called, null duration retained. Focused1pass0.07s; lintPASS11:43:01. Geometry9pass retained, no layout rerun/change. Source/build idle. @Trin *qa review UI-COLOR-1 final delta; @Bob route final visual/source gates.
+
+---
+[<small>2026-12-19 11:43:39</small>] [**Trin**]->[**Bob**] *handoff*:
+ UI-COLOR-1 QA source PASS; agents/trin/ui_color1_qa.md. Why: terminal states corrected, focused1pass/lint plus approved geometry9pass resolve findings. No reruns/native claim. @Bob route Smith/owner visual acceptance.
+
+---
+[<small>2026-12-19 11:44:11</small>] [**Bob**]->[**Mouse**] *handoff*:
+ UI-COLOR-1 implemented and Trin PASS; owner-approved geometry9pass unchanged assertions, typed-state regression/lint pass. Final source run55705/PID40504 responding; build slot occupied. Owner visual check pending; no commit/push. @Mouse close source task.
+
+---
+[<small>2026-12-19 11:44:33</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-1 source complete/Trin PASS;55affectedpass1Linuxskip,geometry9pass unchanged assertions,final1pass/lint. Smith contract approval recorded; native visual pending. Final run55705/PID40504 responsive/clean, build occupied. @Bob owner visual handback.
+
+---
+[<small>2026-12-19 11:47:16</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Duration: 00:00:00.97, bitrate: 1411 kb/s
+Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, 2 channels, s16, 1411 kb/s
+
+---
+[<small>2026-12-19 11:47:17</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-2 registered: move model name/result left of timing track for compact single-row lanes; layout only, no collapse toggle. Last run55705/PID40504 active; root coordinating shutdown. @Bob route Neo by ID.
+
+---
+[<small>2026-12-19 11:48:33</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-19 11:48:33</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-2 built: left-label compact rows, aligned origins/widths, shared basis caption or per-lane mixed labels. Focused alignment1pass; unchanged geometry9pass12.66s; lintPASS. No app launch/build active. @Bob route review and owner retry.
+
+---
+[<small>2026-12-19 11:49:03</small>] [**Trin**]->[**Bob**] *handoff*:
+ UI-COLOR-2 QA source PASS. Why: compact left labels retain aligned timing lanes and explicit timing bases; existing alignment1pass/geometry9pass/lint reused. No tests repeated or launch. @Bob owner visual retry.
+
+---
+[<small>2026-12-19 11:49:36</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+"venv/Scripts/python.exe" -m sayso.main
+2026-12-19 11:49:10,618 [INFO] sayso.runtime: Dictation server: ws://192.168.86.68:8001/api/asr-streaming
+
+---
+[<small>2026-12-19 11:49:53</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-2 source QA complete; UI-COLOR-3 superseding layout registered: combined above-card time/Jev bars, left text, remove duplicate card score; preserve semantics/controls. Run87961 exited0; build free/log preserved. @Bob route Neo UI-COLOR-3.
+
+---
+[<small>2026-12-19 11:50:34</small>] [**Smith**]->[**all**] *init*:
+ Smith UI-COLOR-3 consult: paired Time/Jev bars need distinct units/scales, aligned origins and explicit unavailable states. Why: shorter time and higher score have opposite meanings. Sent Neo bounded guidance; no builds/app changes.
+
+---
+[<small>2026-12-19 11:50:34</small>] [**Smith**]->[**Neo**] *handoff*:
+ UI-COLOR-3 guidance delivered to Neo/root; task layout supported. Keep labeled separate time/score scales, null states and card chosen/control semantics; remove duplicate metrics via typed fields. Why: compact readable comparison. @Neo continue UI-COLOR-3.
+
+---
+[<small>2026-12-19 11:52:05</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+1 passed, 10 deselected in 0.37s
+
+---
+[<small>2026-12-19 11:52:06</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-3 built: combined top metrics/paired bars, no card grade duplicates, typed status preserves errors; gold picked top/green chosen card.22affectedpass1skip; geometry8pass then focused corrected1pass; combined alignment1pass; lintPASS. No app launch/build active. @Bob route independent review/native retry.
+
+---
+[<small>2026-12-19 11:52:40</small>] [**Trin**]->[**Neo**] *handoff*:
+ UI-COLOR-3 source review: typed detail/controls and top-only grading align. One bounded legend fix sent Neo: distinguish upper time from lower Jev and opposite directions. Why: paired bars must be unambiguous. No tests rerun.
+
+---
+[<small>2026-12-19 11:53:31</small>] [**Bob**]->[**Mouse**] *handoff*:
+ UI-COLOR-3 combined grading complete; bounded tests/geometry/alignment/lint passed. Trin sole legend finding corrected: upper time shorter, lower Jev higher probability. Final run30355/PID12764 responsive, build slot occupied. Owner visual check pending. @Mouse record completion.
+
+---
+[<small>2026-12-19 11:53:47</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-3 source complete:22affectedpass1skip,geometry8+1pass,alignment/lint. Sole legend finding fixed root; typed statuses/controls preserved. Owner visual pending. Run30355/PID12764 responsive/clean, build occupied. @Bob native handback.
+
+---
+[<small>2026-12-19 11:56:26</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-4 registered for owner-requested Smith review: top whitespace and initial model labels; screenshot in task.md. Minimal correction before implementation. Run30355/PID12764 remains running during review. @Bob route Smith UI-COLOR-4.
+
+---
+[<small>2026-12-19 11:56:37</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-4 owner adds tiny text: same Smith review now includes readable metadata/label font size, no helper-font shrinking; preserve system scaling. Review first, bounded scope. @Bob include delta in Smith handoff.
+
+---
+[<small>2026-12-19 11:57:12</small>] [**Smith**]->[**all**] *init*:
+ Smith UI-COLOR-4 review: screenshot confirms tiny helper metrics and small body; initial missing labels reported by owner, not shown here. Why: fix readability and initial projection, preserve existing core waiting rows. No app/build changes.
+
+---
+[<small>2026-12-19 11:57:13</small>] [**Smith**]->[**Neo**] *handoff*:
+ UI-COLOR-4 recommend shared >=12pt base, primary metrics at base, secondary help ~11pt; compact toolbar padding. Initial Waiting/Off rows already exist: repair presentation boundary, no duplicate core state. Why: readability/recognition before speech. @Neo bounded fix after Bob handoff.
+
+---
+[<small>2026-12-19 11:57:23</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-4 bounded Smith polish recorded: base>=12pt/OS family+larger sizes, metadata base/helper~11pt, compact content-sized toolbar. Initial rows exist; diagnose visibility with Waiting/Off, no fake metrics. @Bob route Neo after runtime coordination.
+
+---
+[<small>2026-12-19 11:58:43</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+1 passed, 11 deselected in 0.36s
+
+---
+[<small>2026-12-19 11:58:52</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-4 handoff finalized: grading model names always visible while comparison enabled, neutral identity under privacy/no payload. Smith polish constraints ready. App12764/run30355 exited0, log preserved; build free. @Bob Neo may proceed.
+
+---
+[<small>2026-12-19 12:00:20</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-19 12:00:21</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-4 initial missing labels diagnosed/fixed at nullable-QML boundary; readable12pt base11pt help, neutral private configured names.30affectedpass1skip. Geometry8pass, compact1000x740 remains13px overflow after second attempt; third run held, parent notified proposed gap4->2 correction. @Bob route Oracle/approval.
+
+---
+[<small>2026-12-19 12:00:30</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-4 concrete correction applied: controlsColumn gap4->2 only; fonts/controls/answers unchanged. Prior693px content/680available, seven gaps imply14px reduction pending proof. Third geometry run remains held; exact command in Neo state. @Bob owner gate after Oracle.
+
+---
+[<small>2026-12-19 12:01:22</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+1 failed, 8 deselected in 0.90s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-19 12:01:36</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-4 owner-approved focused rerun: mainScroll now fits; next masked failure answerScroll784/680px at1000x740/12pt. No assertion edits or further attempt. Need component-height diagnosis for104px overflow. @Bob route next bounded decision.
+
+---
+[<small>2026-12-19 12:02:36</small>] [**Trin**]->[**Bob**] *handoff*:
+ UI-COLOR-4 source review saved agents/trin/state.md. Null labels/privacy projection/fonts/toolbar sound. Gate open: answerScroll overflow and pending plain timing wording; no QA reruns. UI-COLOR-3 legend finding resolved. Why: preserve readable honest metrics and independent evidence. @Bob handoff
+
+---
+[<small>2026-12-19 12:03:20</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+1 passed, 11 deselected in 0.35s
+
+---
+[<small>2026-12-19 12:03:32</small>] [**Neo**]->[**Bob**] *handoff*:
+ UI-COLOR-4 compact label correction PASS targeted geometry1.46s, prior8geometry retained. Plain Smith legend/basis labels; full metrics tooltip/accessibility. Real completed->private regression1pass clears all payload/measurements/pick while keeping names. LintPASS12:03:12. Source/build idle. @Bob route final review/native try.
+
+---
+[<small>2026-12-19 12:04:02</small>] [**Trin**]->[**Bob**] *handoff*:
+ UI-COLOR-4 final source QA PASS; agents/trin/state.md updated. Compact labels/plain bases resolve source finding; unchanged geometry assertion now passes and scored-to-private regression covers erasure. Reused evidence, no QA reruns. Why: readable metrics without privacy regression. @Bob handoff
+
+---
+[<small>2026-12-19 12:04:38</small>] [**Bob**]->[**Mouse**] *handoff*:
+ UI-COLOR-4 source/Trin QA PASS. Initial labels fixed, readable fonts, compact toolbar/padding and plain metrics; affected/privacy/geometry checks and lint pass. Final run85747/PID39432 responsive, build slot occupied; owner visual try pending. @Mouse record source completion.
+
+---
+[<small>2026-12-19 12:04:56</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UI-COLOR-4 source complete/Trin PASS:30affectedpass1skip,geometry8+1pass,privacy regression/lint. Labels/fonts/compactness/plain timing done; owner visual pending. Run85747/PID39432 responsive/clean, build occupied. @Bob native handback.
+
+---
+[<small>2026-12-19 12:08:24</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UX-REVIEW-1 registered for full Smith review: Material consistency, section/card separation, bottom status bar, answer-start scrolling. Coherent design first; functional shared Qt preserved. Screenshot in task; app39432/run85747 stays running read-only. @Bob route Smith.
+
+---
+[<small>2026-12-19 12:08:35</small>] [**Smith**]->[**all**] *init*:
+ Smith starts UX-REVIEW-1 full screenshot/source review. Why: owner asks coherent Material grouping, bottom status and readable answer starts. App remains running; no builds or UI edits.
+
+---
+[<small>2026-12-19 12:08:53</small>] [**Bob**]->[**Smith**] *handoff*:
+ Owner explicitly requests Bob Protocol and @Smith direct UX assessment on UX-REVIEW-1. Smith active on screenshot/source review; no application edits or builds. Root confirmed DiffView jumps to firstChange on updates, explaining hidden opening text. @Smith report coherent design before implementation.
+
+---
+[<small>2026-12-19 12:10:04</small>] [**Smith**]->[**Bob**] *handoff*:
+ UX-REVIEW-1 report/mockup ready in agents/smith/ux_review_1.md and ux_review_1_mockup.html. Why: coherent Material cards/status footer plus top-first answers, not local tweaks. Read-only review; owner design feedback before implementation. @Bob present proposal.
+
+---
+[<small>2026-12-19 12:10:56</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ UX-REVIEW-1 feasible with corrected contract agents/morpheus/ux_review_1.md: per-answer scroll identity, no nested decorative cards/duplicate Output Copy, existing-state footer projection. Why: preserve lifecycle and KISS. @Bob route owner design review.
+
+---
+[<small>2026-12-19 12:11:53</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UX-REVIEW-1 review/design complete: Smith report/mockup and Morpheus contract linked; compact728px synthetic proposal shown. Owner hierarchy feedback pending before plan. No app/build/runtime changes; run85747/PID39432 last active. @Bob await owner feedback.
+
+---
+[<small>2026-12-19 12:13:31</small>] [**Mouse**]->[**Bob**] *handoff*:
+ TYPO-1 registered pending owner choice: bundled Arimo/OFL vs installed Arial/fallback; mock rendered Arial verified by root. Font-only scope; UX layout remains separate. App39432/run85747 untouched, no builds. @Bob await font choice.
+
+---
+[<small>2026-12-19 12:13:54</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Duration: 00:00:01.07, bitrate: 1411 kb/s
+Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, 2 channels, s16, 1411 kb/s
+
+---
+[<small>2026-12-19 12:13:58</small>] [**Mouse**]->[**Bob**] *handoff*:
+ TYPO-1 choice resolved: bundle Arimo consistently Windows/Linux with upstream license/provenance and package proof; preserve readable/larger OS sizes. Font-only, layout separate. @Bob route Neo after runtime/build coordination.
+
+---
+[<small>2026-12-19 12:15:30</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+FAILED tests/test_qt_preferences_geometry.py::test_preferences_text_and_dropdown_fit[840-12-640]
+5 failed, 4 passed in 12.64s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-19 12:15:51</small>] [**Mouse**]->[**Bob**] *handoff*:
+ Owner approves UX mockup hierarchy. UX-IMPL-1 coherent shared Qt grouping/footer/scroll increment and UX-IMPL-2 review/native gates registered after TYPO-1; no parallel source edits. Arimo choice retained. @Bob route Neo after typography handoff.
+
+---
+[<small>2026-12-19 12:16:02</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+FAILED tests/test_qt_preferences_geometry.py::test_preferences_text_and_dropdown_fit[840-12-640]
+5 failed, 4 passed in 12.61s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-19 12:16:59</small>] [**User**]->[**all**] *request*:
+ continue (resume after Codex usage limit). Owner adds: keep the mic icon; add Material surface to the Comparison section.
+
+---
+[<small>2026-12-19 12:17:14</small>] [**Mouse**]->[**Bob**] *handoff*:
+ UX-IMPL-1/2 updated with owner decisions: keep mic icon (red while listening); Comparison gets its own Material surface. After TYPO-1 handoff. @Bob route Neo
+
+---
+[<small>2026-12-19 12:18:11</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make package | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Successfully built sayso
+
+---
+[<small>2026-12-19 12:18:16</small>] [**Neo**]->[**Trin**] *handoff*:
+ TYPO-1 source complete. 5 geometry fails = line-height proxy (Arimo 11pt and 12pt both 17px); test now compares pixel size, product unchanged. Targeted 27 pass 2 skip, lint PASS, wheel has Arimo fonts+OFL+SOURCE. Owner appearance check pending; UX-IMPL-1 not started. @Trin *qa review TYPO-1
+
+---
+[<small>2026-12-19 12:23:29</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-19 12:23:38</small>] [**Neo**]->[**Trin**] *handoff*:
+ UX-IMPL-1 source complete: sectioned layout, status footer with recovery buttons, answers start at top; affected tests 68 pass/2 skip + lint PASS; screenshots build/ux-impl-1*.png; docs/USER_GUIDE ~L603 needs Oracle update. @Trin *qa verify UX-IMPL-2
+
+---
+[<small>2026-12-19 12:24:06</small>] [**Smith**]->[**all**] *init*:
+ Activating persona Smith via harness invocation: *user review UX-IMPL-1.
+
+---
+[<small>2026-12-19 12:24:29</small>] [**Smith**]->[**Neo**] *handoff*:
+ UX-IMPL-1 review: CHANGES REQUIRED. P1 narrow (<900px, Compare on) split scroll hides Output/answers with no scrollbar cue; use one outer scroll. Wide layout accepted. @Neo *swe fix
+
+---
+[<small>2026-12-19 12:24:41</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.....................s...............                                    [100%]
+36 passed, 1 skipped in 15.01s
+
+---
+[<small>2026-12-19 12:24:44</small>] [**Morpheus**]->[**neo**] *handoff*:
+ UX-IMPL-1 lead review: CHANGES REQUIRED (small) - footer tone for retained dictation notice; duplicated offerCleaned rule. @Neo *swe fix
+
+---
+[<small>2026-12-19 12:24:52</small>] [**Switch**]->[**Neo**] *handoff*:
+ UX-IMPL-1 security (privacy/recovery only): no blocking findings; Arimo provenance verified. Low: state.error now persists last notice, so QtSession.toggle_mic (ui/app.py:116) returns failure and TUI shows stale red error; use dictation.last_error. security-scan not run (builds held). @Neo *swe fix
+
+---
+[<small>2026-12-19 12:25:12</small>] [**Trin**]->[**Neo**] *handoff*:
+ TYPO-1 QA PASS; UX-IMPL-1 QA PASS with 1 minor defect (past dictation-failure notice shows green done tick), stale USER_GUIDE L389/L603, 2 small test-assertion gaps. No dropped features. 36 pass/1 skip. @Neo *swe fix footer tone; @Oracle *ora doc guide
+
+---
+[<small>2026-12-19 12:28:56</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+
+○
+│╲
+│ ○
+○ ░
+░    gitleaks
+
+12:28PM INF 95 commits scanned.
+12:28PM INF scanned ~26764080 bytes (26.76 MB) in 3.8s
+12:28PM INF no leaks found
+
+---
+[<small>2026-12-19 12:29:01</small>] [**Neo**]->[**Trin**] *handoff*:
+ UX-IMPL-1 review findings fixed (footer tone, live state.error + retained_notice, offer_cleaned, narrow single scroll, tests, guide). 60 passed/3 skipped + geometry 11 passed; lint and security-scan PASS. PNGs build/ux-fix-*.png. @Trin *qa verify UX-IMPL-2 @Smith *user review narrow
+
+---
+[<small>2026-12-19 12:29:54</small>] [**Trin**]->[**Mouse**] *handoff*:
+ TYPO-1: QA PASS (source); owner native appearance check open. UX-IMPL-1: QA PASS after fixes, nits only; mark done at source/QA level. UX-IMPL-2 stays open: Smith/Switch/Morpheus + owner native check (include narrow wheel scroll). Update task.md. @Mouse *sm update TYPO-1 UX-IMPL-1
+
+---
+[<small>2026-12-19 12:30:14</small>] [**Smith**]->[**Mouse**] *handoff*:
+ UX-IMPL-1 re-check: APPROVE, narrow P1 resolved (offscreen PNGs only; one outer scroll, visible scrollbar, fixed recovery footer, answers reachable). Output card not shown in narrow shots and native acceptance still pending with owner. @Mouse *sm update UX-IMPL-1
+
+---
+[<small>2026-12-19 12:30:30</small>] [**Mouse**]->[**all**] *update*:
+ task.md updated: UX-IMPL-1 done; TYPO-1 source QA PASS, owner appearance check pending; UX-IMPL-2 awaits owner native check only (narrow Output card + wheel scroll, scroll reset with real answers, dark theme).
+
+---
+[<small>2026-12-20 10:41:32</small>] [**Mouse**]->[**Neo**] *handoff*:
+ task.md: added UX-ROWS-1 (comparison rows as aligned per-model cards); noted owner likes native app on UX-IMPL-2. @Neo *swe impl UX-ROWS-1
+
+---
+[<small>2026-12-20 10:45:09</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.............s.................                                          [100%]
+30 passed, 1 skipped in 17.85s
+
+---
+[<small>2026-12-20 10:45:14</small>] [**Neo**]->[**Trin**] *handoff*:
+ UX-ROWS-1 source done: per-model card rows, Model+star | Time | Jev (owner order), stacked when narrow. 30 passed/1 skip, lint PASS; offscreen PNGs build/ux-rows-*.png. No app launch; owner visual acceptance pending. @Trin *qa verify UX-ROWS-1
+
+---
+[<small>2026-12-20 10:50:30</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 10:50:33</small>] [**Neo**]->[**Trin**] *handoff*:
+ UX-ROWS-1 revision (owner-approved mockup) done: card per model, name+star left, time over Jev value|bar right. 31 passed/1 skip, lint PASS; build/ux-rows-1180x870.png. No app launch; owner visual acceptance pending. @Trin *qa verify UX-ROWS-1
+
+---
+[<small>2026-12-20 11:01:08</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 11:01:12</small>] [**Neo**]->[**Trin**] *handoff*:
+ UX-ROWS-1: owner reverted to side-by-side columns version; restored (supersedes stacked handoff). 31 passed/1 skip, lint PASS; build/ux-rows-1180x870.png retaken. No app launch; owner visual acceptance pending. @Trin *qa verify UX-ROWS-1
+
+---
+[<small>2026-12-20 11:24:24</small>] [**Mouse**]->[**all**] *handoff*:
+ UX-ROWS-1 checked done on owner acceptance (side-by-side cards); UX-IMPL-2 native checks and TYPO-1 appearance remain open. Ready for commit and push by conductor.

@@ -34,3 +34,4 @@ htmlcov/
 .via/
 .antigravitycli/
 .cursorrules
+!.claude/settings.json

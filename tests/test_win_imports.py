@@ -36,13 +36,20 @@ class TestImports(unittest.TestCase):
             set(run(code).splitlines()),
             {
                 f"sayso.win.{name}"
-                for name in ("keys", "native", "runtime", "text_entry")
+                for name in (
+                    "host",
+                    "keys",
+                    "native",
+                    "privacy",
+                    "processes",
+                    "text_entry",
+                )
             },
         )
 
     def test_the_linux_entry_point_loads_nothing_of_windows(self):
         code = (
-            "import sys, sayso.main\n"
+            "import sys\nsys.platform = 'linux'\nimport sayso.main\n"
             "print([m for m in sys.modules "
             "if m.startswith(('sayso.win.', 'gi.repository.Gtk', 'gi.repository.Gdk', "
             "'gi.repository.Adw')) or m == 'sayso.win'])\n"

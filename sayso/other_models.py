@@ -19,6 +19,8 @@ from sayso.cleanup import (
     request_text,
     validated_text,
 )
+from sayso.system import procio
+from sayso.system.executable import resolve
 from sayso.system.procio import (
     ProcessClosedError,
     ProcessOverflowError,
@@ -32,8 +34,8 @@ TIMEOUT = 30.0
 
 
 def _executable() -> str | None:
-    return shutil.which("claude") or shutil.which(
-        str(Path.home() / ".local" / "bin" / "claude")
+    return resolve("claude", which=shutil.which) or resolve(
+        str(Path.home() / ".local" / "bin" / "claude"), which=shutil.which
     )
 
 
@@ -93,13 +95,10 @@ class ClaudeCleaner:
         with self._lock:
             if self._cancelled:
                 raise CleanupError("Cancelled.")
-            process = subprocess.Popen(  # nosec B603
+            process = procio.spawn(
                 command,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                popen=subprocess.Popen,
                 cwd=directory,
-                start_new_session=True,
             )
             self._processes.add(process)
         try:

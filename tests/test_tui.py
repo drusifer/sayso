@@ -130,6 +130,18 @@ class TestSession:
         core.dictation.last_error = "no mic"
         assert session.command(Command("toggle")) is False
 
+    def test_a_past_problem_is_shown_but_does_not_fail_a_later_toggle(self):
+        core, session = self.session()
+        core.dictation.last_error = "no mic"
+        session.presentation.refresh()
+        core.dictation.last_error = None
+        assert session.command(Command("toggle")) is True
+        state = session.presentation.state
+        assert "no mic" not in (state.error or "")
+        text = render.status_text(state)
+        assert state.retained_notice in text.plain
+        assert "red" not in " ".join(str(span.style) for span in text.spans)
+
     def test_closed_session_refuses_commands_and_closes_the_runtime_once(self):
         core, session = self.session()
         session.close()
@@ -162,9 +174,12 @@ class TestEntry:
         app.eventDispatcher().metaObject().className.return_value = (
             "QEventDispatcherUNIX"
         )
-        linux = patch("sayso.ui.application.WINDOWS", False)
-        with linux, pytest.raises(StartupError):
-            asyncio.run(terminal.serve(app, MagicMock(), MagicMock()))
+
+        def guard(_app):
+            raise StartupError("Unsupported dispatcher")
+
+        with pytest.raises(StartupError):
+            asyncio.run(terminal.serve(app, MagicMock(), MagicMock(), guard=guard))
 
     def test_missing_textual_prints_the_install_hint(self, capsys):
         from sayso.ui import terminal

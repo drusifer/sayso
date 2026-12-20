@@ -8,11 +8,13 @@ from sayso.startup_error import StartupError
 INSTALL_HINT = "The terminal UI needs Textual: pip install 'sayso[tui]'"
 
 
-async def serve(app, factory, instance=None) -> int:
+async def serve(app, factory, instance=None, guard=None) -> int:
     from sayso.tui.session import TuiSession
     from sayso.ui.application import owned_session
 
-    with owned_session(app, factory, TuiSession, instance=instance) as session:
+    with owned_session(
+        app, factory, TuiSession, instance=instance, guard=guard
+    ) as session:
         if session is None:
             print(
                 "SaySo is already running. Quit it before starting the terminal UI.",
@@ -33,6 +35,7 @@ def run() -> int:
     from PySide6.QtCore import QCoreApplication
 
     from sayso.runtime import create_runtime
+    from sayso.system.host import desktop
     from sayso.system.paths import log_file
     from sayso.ui.application import prepare_environment
 
@@ -48,7 +51,13 @@ def run() -> int:
 
     async def main() -> None:
         try:
-            result.append(await serve(QCoreApplication.instance(), create_runtime))
+            result.append(
+                await serve(
+                    QCoreApplication.instance(),
+                    lambda: create_runtime(desktop),
+                    guard=desktop.guard_owner,
+                )
+            )
         except StartupError as error:
             print(f"SaySo could not start: {error}", file=sys.stderr)
             result.append(1)

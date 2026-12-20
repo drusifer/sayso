@@ -31,8 +31,8 @@ dependencies = [
     "msgpack>=1.0",
     # Cleanup and Jev: not offered on Windows. typesafe-sdk is pre-1.0 and is
     # handed a key and text, so it is capped (SEC-007).
-    "openai>=1.0; sys_platform != 'win32'",
-    "typesafe-sdk>=0.7,<0.8; sys_platform != 'win32'",
+    "openai>=1.0",
+    "typesafe-sdk>=0.7,<0.8",
     # Shared desktop services; QtMultimedia lives in Addons.
     "PySide6-Essentials>=6.8,<7",
     "PySide6-Addons>=6.8,<7",

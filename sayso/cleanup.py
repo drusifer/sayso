@@ -237,9 +237,13 @@ class AgyCleaner:
         return self._executable() is not None
 
     def _executable(self) -> str | None:
-        command = shutil.which(self.command)
+        from sayso.system.executable import resolve
+
+        command = resolve(self.command, which=shutil.which)
         if command is None and self.command == "agy":
-            command = shutil.which(str(Path.home() / ".local" / "bin" / "agy"))
+            command = resolve(
+                str(Path.home() / ".local" / "bin" / "agy"), which=shutil.which
+            )
         return command
 
     def _check_cancelled(self) -> None:
@@ -284,7 +288,9 @@ class AgyCleaner:
 
     def _start_process(self, command: list[str], **options) -> subprocess.Popen:
         self._check_cancelled()
-        process = subprocess.Popen(command, **options)  # nosec B603
+        from sayso.system.procio import spawn
+
+        process = spawn(command, popen=subprocess.Popen, **options)
         with self._lock:
             cancelled = self._cancelled
             if not cancelled:
@@ -337,11 +343,7 @@ class AgyCleaner:
         ]
         process = self._start_process(
             command,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
             cwd=workspace,
-            start_new_session=True,
         )
         self._connection = AcpConnection(process, MAX_CLI_BYTES)
         initialized = self._connection.call(

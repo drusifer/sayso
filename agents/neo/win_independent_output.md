@@ -1,0 +1,19 @@
+# WIN-FIX-2 implementation handoff
+
+2026-12-18. Read updated task.md and agents/morpheus/win_fix2_design.md directly. Owner superseded shell classification: Output is independent of insertion, with positively known password suppression and once-per-episode failure sound/status.
+
+Shared CleanupMode.drain now records speech regardless of native delivery return. It checks the existing sticky private state separately. Closed/superseded sessions cannot alter current Output. Known-password suppression clears Output/session text, sets explicit status and emits existing on_failed once per session; finish does not repeat that cue. Existing model/copy suppression remains shared.
+
+Windows marks sensitivity only on positive password evidence, including initial focus, before delivery, after delivery and live focus checks. Unknown metadata and missing/noneditable targets no longer suppress Output. Actual insertion still requires checked identity, age, desktop, live token and positively non-password editable metadata. Only accepted actual insertion adds landed text. Focus-based inability to type is no longer reported as an Output failure.
+
+Removed public-role/container whitelist and own-Qt Main/public classification. Own Qt edge retains HWND/control identity, positive password metadata including semantic serverKey when revealed, and no-self-injection. No shell exception or new pipeline; no QML changes.
+
+Validation: `bobp make test-q ARGS="tests/test_win_app.py tests/test_win_privacy.py tests/test_qt_focus.py tests/test_cleanup_mode.py tests/test_presentation.py tests/test_qt_cleanup.py tests/test_import_boundaries.py"`:87passed1skip1.17s at22:54:55. Existing Qt cleanup module is Linux-specific skipped; shared cleanup/presentation remain covered. Final `bobp make lint`PASS22:55:01. Core regression parameterizes None/False/True delivery and proves identical Output, known-password clearing/status/one cue, plus superseded-session preservation. Existing adapter/Qt tests updated for owner policy.
+
+No mic/provider/input/restart/build beyond authorized synthetic validation. Source/build idle. Independent Trin/Switch/Morpheus review and owner desktop retry remain. Previous read-only probe saw only T3 focused; no desktop classification was implemented.
+
+QA correction22:56: Trin found3 stale expectations in omitted test_win_flows/test_cleanup_ports. Updated expired queue word test to require retained Output alongside zero typing/landed; known-password port test now sets explicit private_field and preserves clearing/no-model assertions; raw refused insertion now expects ordinary Output. Production unchanged. `bobp make test-q ARGS="tests/test_win_flows.py tests/test_cleanup_ports.py"`:8passed0.46s at22:56:25. Final lintPASS22:56:32. Build slot free; no full-suite repeat.
+
+Security correction22:58: Switch found positive CurrentIsPassword evidence lost when later identity/editability metadata throws. Privacy._read now retains positive password status in its failure snapshot while identity/editability remain unavailable. Two narrow regression cases cover runtime-ID and Value.IsReadOnly failures after password detection. Updated stale retention-policy docstrings. `bobp make test-q ARGS="tests/test_win_privacy.py tests/test_win_app.py"`:28passed0.71s22:58:03; lintPASS22:58:12. Build slot free; Switch recheck requested.
+
+Persistence verification23:00: Re-read new task criterion; current corrected production already preserves Output across ordinary focus changes. Added narrow existing Windows/shared flow regression for public and unknown focus after recording stops: live adapter check + presentation privacy query + sync preserve text despite abandoned insertion token, next begin clears text. No production change needed. `bobp make test-q ARGS="tests/test_win_flows.py"`:7passed0.23s23:00:39; lintPASS23:00:46. Known-password exception unchanged. Owner retry remains needed; this does not reproduce obsolete running code.

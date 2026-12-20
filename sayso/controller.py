@@ -4,8 +4,6 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from sayso.system.host import WINDOWS
-
 logger = logging.getLogger("sayso.controller")
 POLL_MS = 250
 LOOK = {
@@ -15,8 +13,7 @@ LOOK = {
 CONNECTING = ("Connecting…", "Stop", "content-loading-symbolic")
 OFFLINE = ("Not connected", "Stop", "network-offline-symbolic")
 OFFLINE_HINT = "Your words are not being typed. Retrying…"
-# Windows keeps Super+Z for itself, so the key there is F9 (ADR-0019).
-KEY_NAME = "F9" if WINDOWS else "Super+Z"
+KEY_NAME = "Super+Z"
 HINT = {
     False: f"Press {KEY_NAME} to start or stop.",
     True: f"Hold {KEY_NAME} while you speak.",
@@ -34,17 +31,22 @@ class StateView:
     toggle_label: str  # noqa: V107 - Main.qml Start/Stop button
     hint: str
     toggle_visible: bool  # noqa: V107 - Main.qml Start/Stop visibility
-    icon_name: str  # noqa: V107 - Main.qml native symbolic microphone icon
+    icon_name: str  # noqa: V107 - Main.qml bundled symbolic microphone asset
+    listening: bool = False
 
 
 def state_view(
-    mic_on: bool, error: str | None, connected: bool, hold: bool
+    mic_on: bool, error: str | None, connected: bool, hold: bool, shortcut="Super+Z"
 ) -> StateView:
     look = LOOK[mic_on]
     if mic_on and not connected:
         look = OFFLINE if error else CONNECTING
-    hint = OFFLINE_HINT if mic_on and not connected and error else HINT[hold]
-    return StateView(look[0], look[1], hint, not hold or mic_on, look[2])
+    hint = HINT[hold].replace(KEY_NAME, shortcut)
+    if mic_on and not connected and error:
+        hint = OFFLINE_HINT
+    return StateView(
+        look[0], look[1], hint, not hold or mic_on, look[2], mic_on and connected
+    )
 
 
 def notice(

@@ -24,7 +24,7 @@ def test_core_cleanup_and_fix_import_with_gi_blocked():
     assert result.returncode == 0, result.stderr
 
 
-def test_negative_keep_discards_passage_before_ui_memory_or_models(tmp_path):
+def test_known_password_discards_passage_before_ui_memory_or_models(tmp_path):
     entry = MagicMock(private_field=False)
     entry.begin_passage.return_value = SimpleNamespace(sensitive=False, context="")
     entry.commit_passage.side_effect = [True, False]
@@ -40,23 +40,25 @@ def test_negative_keep_discards_passage_before_ui_memory_or_models(tmp_path):
     session.receive("public ")
     mode.drain(session)
     assert mode.transcript.text == "public "
+    entry.private_field = True
     session.receive("private password ")
     mode.drain(session)
     assert session.private
-    assert session.text == mode.transcript.text == "public "
+    assert session.text == mode.transcript.text == ""
     mode.finish(session)
     assert mode.transcript.text == ""
     assert not jobs
     cleaner.clean.assert_not_called()
 
 
-def test_raw_delivery_also_uses_keep_port_without_changing_idle_callback(tmp_path):
+def test_raw_delivery_retains_output_when_insertion_declines(tmp_path):
     entry = MagicMock(private_field=False)
     entry.commit_passage.return_value = False
     mode = CleanupMode(MagicMock(), entry, tmp_path / "mode")
     session = mode.begin()
-    session.receive("secret ")
+    session.receive("ordinary ")
     mode.drain(session)
-    entry.commit_passage.assert_called_once_with(None, "secret ")
+    entry.begin_passage.assert_called_once_with(preview=False)
+    entry.commit_passage.assert_called_once_with(session.token, "ordinary ")
     entry.commit.assert_not_called()
-    assert session.text == mode.transcript.text == ""
+    assert session.text == mode.transcript.text == "ordinary "

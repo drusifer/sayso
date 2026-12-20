@@ -4,12 +4,14 @@ import ctypes
 import unittest
 
 import pytest
-from PySide6.QtCore import QCoreApplication
 
+from sayso.cleanup import MAX_INPUT_CHARS
 from sayso.system.win_hotkey import IDENT, WinHotkey
+from sayso.win.host import filter_streams as filtered_streams
 from sayso.win.native import MSG, WM_HOTKEY, Native, Window
-from sayso.win.runtime import filtered_streams
-from sayso.win.text_entry import ADMINISTRATOR, NO_WINDOW, REFUSED, WinTextEntry
+from sayso.win.privacy import Focus
+from sayso.win.text_entry import ADMINISTRATOR, NO_WINDOW, REFUSED, WinTextEntry, Word
+from tests.quick_helpers import app
 
 
 class FakeNative:
@@ -37,6 +39,9 @@ class FakeNative:
     def self_elevated(self):
         return False
 
+    def desktop_available(self):
+        return True
+
     def foreground(self):
         return self.window
 
@@ -47,7 +52,7 @@ class FakeNative:
 
 @pytest.fixture(scope="module", autouse=True)
 def qt():
-    return QCoreApplication.instance() or QCoreApplication([])
+    return app()
 
 
 class TestHotkey(unittest.TestCase):
@@ -116,11 +121,14 @@ class _Anything:
 class TestTextEntry(unittest.TestCase):
     def setUp(self):
         self.native, self.problems = FakeNative(), []
-        self.entry = WinTextEntry(self.native)
+        self.privacy = FakePrivacy()
+        self.entry = WinTextEntry(self.native, privacy=self.privacy)
         self.entry.on_problem = self.problems.append
 
     def test_words_are_typed_and_kept_without_control_characters(self):
-        self.assertTrue(self.entry.commit_passage(None, "one\ntwo\t"))
+        self.assertTrue(
+            self.entry.commit_passage(self.entry.begin_passage(), "one\ntwo\t")
+        )
         self.assertEqual(self.native.typed, ["onetwo"])
 
     def test_nothing_is_typed_into_an_administrator_window(self):
@@ -134,6 +142,150 @@ class TestTextEntry(unittest.TestCase):
         self.native.window, self.native.accepts = Window(1, elevated=False), False
         self.entry.commit("word")
         self.assertEqual(self.problems, [NO_WINDOW, REFUSED])
+
+    def test_only_known_private_words_are_suppressed(self):
+        for password in (True, None):
+            self.privacy.password = password
+            token = self.entry.begin_passage()
+            self.assertEqual(
+                self.entry.commit_passage(token, "secret"), password is None
+            )
+            self.assertEqual(token.landed, "")
+        self.assertEqual(len(self.problems), 1)
+
+    def test_privacy_and_focus_revocation_stay_sticky(self):
+        token = self.entry.begin_passage()
+        self.privacy.password = True
+        self.assertFalse(self.entry.commit_passage(token, "secret"))
+        self.privacy.password = False
+        self.assertFalse(self.entry.commit_passage(token, "still private"))
+        self.assertTrue(token.sensitive)
+        self.assertEqual(token.landed, "")
+        token = self.entry.begin_passage()
+        self.native.window = Window(2, elevated=False)
+        self.assertFalse(self.entry.commit_passage(token, "away"))
+        self.native.window = Window(1, elevated=False)
+        self.assertFalse(self.entry.commit_passage(token, "back"))
+
+    def test_released_and_changed_fields_do_not_receive_late_words(self):
+        token = self.entry.begin_passage()
+        self.entry.release_passage(token)
+        self.assertFalse(self.entry.commit_passage(token, "late"))
+        token = self.entry.begin_passage()
+        self.privacy.element = object()
+        self.assertFalse(self.entry.commit_passage(token, "other field"))
+        self.assertEqual(self.native.typed, [])
+
+    def test_secure_desktop_refuses_delivery(self):
+        token = self.entry.begin_passage()
+        self.native.desktop_available = lambda: False
+        self.assertFalse(self.entry.commit_passage(token, "locked"))
+        self.assertEqual(self.native.typed, [])
+
+    def test_delivery_diagnostics_never_include_dictated_text(self):
+        token = self.entry.begin_passage()
+        with self.assertLogs("sayso.win.delivery", level="INFO") as captured:
+            self.entry.commit_passage(token, "PRIVATE-DICTATION")
+            self.entry.input_stopped(token)
+            self.entry.commit_passage(token, "PRIVATE-DICTATION")
+        messages = " ".join(captured.output)
+        self.assertIn("SendInput accepted=True", messages)
+        self.assertIn("input stopped", messages)
+        self.assertNotIn("PRIVATE-DICTATION", messages)
+
+    def test_expired_words_are_not_typed(self):
+        word = Word("expired")
+        word.arrived -= 6
+        self.assertFalse(self.entry.commit_passage(self.entry.begin_passage(), word))
+        self.assertEqual(self.native.typed, [])
+
+    def test_public_local_focus_retains_without_uia_or_input(self):
+        focus = Focus(("qt", 1, 2), False, False)
+        self.entry._local_focus = lambda _window: focus
+        self.privacy.focused = lambda: self.fail("own focus must not call UIA")
+        token = self.entry.begin_passage()
+        self.assertTrue(self.entry.commit_passage(token, "Output only"))
+        self.assertEqual(token.landed, "")
+        self.assertEqual(self.native.typed, [])
+        self.entry._local_focus = lambda _window: Focus(("qt", 1, 3), False, False)
+        self.assertIsNone(self.entry.commit_passage(token, "new target"))
+        self.assertTrue(token.abandoned)
+
+    def test_public_noneditable_and_failed_input_allow_output_without_landed_text(self):
+        self.privacy.focused = lambda: Focus(self.privacy.element, False, False)
+        token = self.entry.begin_passage()
+        self.assertTrue(self.entry.commit_passage(token, "public noneditable"))
+        self.assertEqual(self.native.typed, [])
+        self.assertEqual(token.landed, "")
+        self.privacy.focused = lambda: Focus(self.privacy.element, False, True)
+        self.native.accepts = False
+        self.assertTrue(self.entry.commit_passage(token, "input refused"))
+        self.assertEqual(token.landed, "")
+
+    def test_local_private_and_unknown_withholding_is_explained(self):
+        problems = []
+        self.entry.on_problem = problems.append
+        for password in (True, None):
+            self.entry._local_focus = lambda _window, value=password: Focus(
+                ("qt", 1, 2), value, False
+            )
+            token = self.entry.begin_passage()
+            self.assertEqual(
+                self.entry.commit_passage(token, "withheld"), password is None
+            )
+            if password is True:
+                self.assertTrue(problems[-1])
+            self.assertEqual(token.landed, "")
+        self.assertEqual(self.native.typed, [])
+
+    def test_live_privacy_changes_after_stop_without_another_chunk(self):
+        token = self.entry.begin_passage()
+        self.assertTrue(self.entry.commit_passage(token, "public"))
+        self.assertEqual(token.landed, "public")
+        self.entry.input_stopped(token)
+        self.privacy.password = True
+        self.assertTrue(self.entry.private_field)
+        self.privacy.password = False
+        self.assertTrue(self.entry.private_field)
+        self.assertTrue(token.sensitive)
+        self.assertEqual(token.landed, "")
+
+    def test_landed_overflow_discards_buffer_without_starting_a_partial_tail(self):
+        token = self.entry.begin_passage()
+        for _ in range(MAX_INPUT_CHARS // 256):
+            self.entry.commit_passage(token, "x" * 256)
+        self.assertEqual(len(token.landed), MAX_INPUT_CHARS)
+        self.entry.commit_passage(token, "overflow")
+        self.assertTrue(token.overflow)
+        self.assertEqual(token.landed, "")
+        self.entry.commit_passage(token, "later")
+        self.assertEqual(token.landed, "")
+
+    def test_lock_poll_stops_capture_and_invalidates_passage(self):
+        stopped = []
+        token = self.entry.begin_passage()
+        self.entry.monitor(lambda: stopped.append(True))
+        self.addCleanup(self.entry.close)
+        self.native.desktop_available = lambda: False
+        self.entry._monitor.timeout.emit()
+        self.assertTrue(token.abandoned)
+        self.assertEqual(stopped, [True])
+
+
+class FakePrivacy:
+    password = False
+
+    def __init__(self):
+        self.element = object()
+
+    def focused(self):
+        return Focus(self.element, self.password)
+
+    def same(self, before, after):
+        return before.element is after.element
+
+    def close(self):
+        pass
 
 
 class TestStreams(unittest.TestCase):

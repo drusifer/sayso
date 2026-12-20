@@ -201,7 +201,7 @@ class CleanupMode:
         if self._latest and self._latest.token is not None:
             self._entry.invalidate_passage(self._latest.token)
         self.transcript.clear()  # Output text starts empty with each Super+Z
-        token = self._entry.begin_passage() if self.enabled else None
+        token = self._entry.begin_passage(preview=self.enabled)
         session = Session(self.enabled, token)
         self._sessions.append(session)
         self._latest = session
@@ -213,7 +213,7 @@ class CleanupMode:
         self.result, self.diff = "", ()
         self.chosen = self.said = self.old_text = self.unsent = ""
         if self.comparison:
-            self.comparison.clear()
+            self.comparison.clear("superseded")
         self.replacer.abort()  # last, so that its warning stays up
         return session
 
@@ -232,17 +232,27 @@ class CleanupMode:
                 text = session.words.get_nowait()
             except Empty:
                 return
-            if self._closed:
+            if self._closed or session.closed or session is not self._latest:
                 continue
-            keep = self._entry.commit_passage(session.token, text)
-            if keep is not True or self._is_private(session):
-                session.private = True
+            self._entry.commit_passage(session.token, text)
+            if self._is_private(session):
+                self._suppress(session)
                 continue
             self.transcript.add(text)
             if len(session.text) + len(text) <= MAX_INPUT_CHARS:
                 session.text += text
             else:
                 session.overflow = True
+
+    def _suppress(self, session):
+        if not session.private:
+            self._feedback(self.on_failed)
+        session.private = True
+        if self.comparison:
+            self.comparison.clear("private")
+        self.transcript.clear()
+        session.text = ""
+        self.error = "Password field: speech is not kept in Output or sent for cleanup."
 
     @staticmethod
     def _context(session: Session) -> str:
@@ -251,9 +261,8 @@ class CleanupMode:
 
     def release(self, session: Session) -> None:
         """Mic off: show what has arrived, then watch for the user moving on."""
+        self._entry.input_stopped(session.token)
         self.drain(session)
-        if session.enabled:
-            self._entry.release_passage(session.token)
 
     @staticmethod
     def _moved_on(session: Session) -> bool:
@@ -288,10 +297,11 @@ class CleanupMode:
         play_sound: bool = True,
     ) -> None:
         self._entry.invalidate_passage(session.token)
-        if reason == "sensitive":
-            self.transcript.clear()
-        self.error = error
         logger.info("Cleanup phase=skipped reason=%s mode=%s", reason, session.mode)
+        if reason == "sensitive":
+            self._suppress(session)
+            return
+        self.error = error
         if play_sound:
             self._feedback(self.on_failed)
 
@@ -389,12 +399,17 @@ class CleanupMode:
         def work() -> None:
             started = time.monotonic()
             try:
-                value = self._cleaner.clean(text, context, mode=session.mode)
+                measurement = getattr(report, "measure", None)
+                options = {"measure": measurement} if measurement is not None else {}
+                value = self._cleaner.clean(text, context, mode=session.mode, **options)
+                completed = time.monotonic()
                 error = None
             except CleanupError as exc:
+                completed = time.monotonic()
                 value = ""
                 error = str(exc)
             except Exception:
+                completed = time.monotonic()
                 # The CLI's error/body may contain text or credentials.
                 value = ""
                 error = _COPY[session.mode]["unexpected"]
@@ -402,18 +417,25 @@ class CleanupMode:
                 "Cleanup phase=model_finished mode=%s elapsed_ms=%d "
                 "output_chars=%d failed=%s",
                 session.mode,
-                (time.monotonic() - started) * 1000,
+                (completed - started) * 1000,
                 len(value),
                 bool(error),
             )
             if report:
-                report(time.monotonic() - started, value, error)
+                if getattr(report, "measure", None) is not None:
+                    report(completed - started, value, error, completed)
+                else:
+                    report(completed - started, value, error)
             self._results.put((session, value, error))
 
         self._submit(work)
 
     def sync(self) -> None:
         """Apply worker results on the main thread, with session identity checks."""
+        if self.comparison:
+            if self._latest and self._is_private(self._latest):
+                self.comparison.clear("private")
+            self.comparison.sync()
         try:
             session, value, error = self._results.get_nowait()
         except Empty:
@@ -615,6 +637,7 @@ class CleanupMode:
         self.transcript.clear()
         try:
             if self.comparison:
+                self.comparison.clear("shutdown")
                 self.comparison.cancel()
             self._cleaner.cancel()
         finally:

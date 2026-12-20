@@ -4,7 +4,7 @@ from PySide6.QtCore import Property, QObject, Signal
 from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
 from PySide6.QtQuick import QQuickTextDocument
 
-from sayso.text_diff import ADDED, REMOVED, SAME
+from sayso.text_diff import ADDED, REMOVED
 
 
 class DiffDocument(QObject):
@@ -14,7 +14,7 @@ class DiffDocument(QObject):
         super().__init__(parent)
         self._document = None
         self._segments = ()
-        self._first = 0
+        self._passage = 0
 
     @Property(QQuickTextDocument, notify=changed)
     def document(self):
@@ -37,8 +37,15 @@ class DiffDocument(QObject):
             self._render()
 
     @Property(int, notify=changed)
-    def firstChange(self):  # noqa: N802
-        return self._first
+    def passage(self):
+        return self._passage
+
+    @passage.setter
+    def passage(self, value):
+        """A new dictation is a new answer, even when its words are the same."""
+        if value != self._passage:
+            self._passage = value
+            self.changed.emit()
 
     def _render(self):
         if self._document is None:
@@ -46,10 +53,7 @@ class DiffDocument(QObject):
         document = self._document.textDocument()
         document.clear()
         cursor = QTextCursor(document)
-        first = None
         for kind, text in self._segments:
-            if kind != SAME and first is None:
-                first = cursor.position()
             style = QTextCharFormat()
             if kind == REMOVED:
                 style.setBackground(QColor(224, 27, 36, 89))
@@ -57,5 +61,4 @@ class DiffDocument(QObject):
             elif kind == ADDED:
                 style.setBackground(QColor(46, 194, 126, 89))
             cursor.insertText(text, style)
-        self._first = first or 0
         self.changed.emit()

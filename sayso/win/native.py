@@ -88,6 +88,12 @@ _USER32 = {
     "GetAsyncKeyState": (SHORT, (c_int,)),
     "GetForegroundWindow": (HWND, ()),
     "GetWindowThreadProcessId": (DWORD, (HWND, POINTER(DWORD))),
+    "OpenInputDesktop": (HANDLE, (DWORD, BOOL, DWORD)),
+    "GetUserObjectInformationW": (
+        BOOL,
+        (HANDLE, c_int, c_void_p, DWORD, POINTER(DWORD)),
+    ),
+    "CloseDesktop": (BOOL, (HANDLE,)),
 }
 _KERNEL32 = {
     "OpenProcess": (HANDLE, (DWORD, BOOL, DWORD)),
@@ -191,6 +197,21 @@ class Native:
 
     def self_elevated(self) -> bool:
         return self._elevated(self._kernel32.GetCurrentProcess())
+
+    def desktop_available(self) -> bool:
+        """Only the ordinary input desktop permits dictation; never switch it."""
+        desktop = self._user32.OpenInputDesktop(0, False, 0x0001)
+        if not desktop:
+            return False
+        try:
+            name = ctypes.create_unicode_buffer(256)
+            needed = DWORD()
+            read = self._user32.GetUserObjectInformationW(
+                desktop, 2, name, sizeof(name), byref(needed)
+            )
+            return bool(read) and name.value.casefold() == "default"
+        finally:
+            self._user32.CloseDesktop(desktop)
 
     def _window_elevated(self, handle: int) -> bool:
         pid = DWORD(0)

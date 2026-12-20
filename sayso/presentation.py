@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from sayso.cleanup_view import COPY_LABEL, CleanupView, cleanup_view
 from sayso.controller import DictationController, StateView, notice, state_view
+from sayso.notification_text import safe_status
 from sayso.text_diff import cleaned_text
 from sayso.voice_command import FIX
 
@@ -34,6 +35,15 @@ class CleanupState:
     copy_label: str  # noqa: V107 - Main.qml recovery button
     processing: bool
     can_choose: bool
+    offer_cleaned: bool  # noqa: V107 - Main.qml recovery button
+
+
+@dataclass(frozen=True)
+class FooterState:
+    """The one application status line: derived on each projection, never stored."""
+
+    tone: str  # noqa: V107 - Main.qml footer icon: attention, active, done, ready
+    message: str
 
 
 @dataclass(frozen=True)
@@ -48,15 +58,62 @@ class PresentationState:
     command_heard: bool
     streamed: bool
     cleanup: CleanupState
+    passage: int = 0  # noqa: V107 - Main.qml resets answers on a new passage
+    footer: FooterState = FooterState("ready", "Ready.")  # noqa: V107 - Main.qml
+    retained_notice: str | None = None  # the last dictation problem, now over
+
+
+def _footer(
+    cleanup: CleanupState,
+    *,
+    private: bool,
+    failure: str | None,
+    notice_text: str | None,
+    recovery: bool,
+    mic_on: bool,
+    listening: bool,
+) -> FooterState:
+    """Privacy and failures, then recovery, then activity, then the last result.
+
+    Distinct messages are stacked in that order, so none hides another.
+    """
+    message = cleanup.view.message
+    if private and message:
+        lines = (message, failure or notice_text)
+    elif failure:
+        lines = (failure, message)
+    elif recovery:
+        lines = (message, notice_text)
+    else:
+        lines = (notice_text, message)
+    text = "\n".join(dict.fromkeys(filter(None, lines)))
+    if recovery or failure or notice_text or (private and message):
+        return FooterState("attention", text or "Text is available to copy.")
+    if cleanup.processing:
+        return FooterState("active", text or "Cleaning text…")
+    if mic_on:
+        active = (
+            "Listening. Speak now." if listening else "Connecting to the speech server…"
+        )
+        return FooterState("active", text or active)
+    return FooterState("done" if text else "ready", text or "Ready.")
 
 
 def _comparison_state(comparison, private: bool) -> ComparisonState:
     enabled = bool(comparison and comparison.enabled)
-    results = tuple(comparison.results) if enabled and not private else ()
+    results = (
+        (
+            tuple(getattr(comparison, "waiting_results", ()))
+            if private
+            else tuple(comparison.results)
+        )
+        if enabled
+        else ()
+    )
     return ComparisonState(enabled, results)
 
 
-def _cleanup_state(cleanup, private: bool) -> CleanupState:
+def _cleanup_state(cleanup, private: bool, text: str) -> CleanupState:
     view = cleanup_view(cleanup)
     if private:
         view = CleanupView(view.message, view.mode, "", "", "")
@@ -74,6 +131,7 @@ def _cleanup_state(cleanup, private: bool) -> CleanupState:
         COPY_LABEL[FIX if view.unsent else view.mode],
         cleanup.processing,
         not private and cleanup.can_choose is True,
+        copy_text.rstrip() not in ("", text.rstrip()),
     )
 
 
@@ -87,6 +145,7 @@ class AppPresentation:
         self._copy = copy
         self._closed = False
         self._last_error = None
+        self._last_problem = None
         self._revision = 0
         self._content = None
         self.controller = DictationController(
@@ -102,18 +161,31 @@ class AppPresentation:
     def _project(self) -> PresentationState:
         cleanup = self.runtime.cleanup
         private = self._closed or cleanup.presentation_private is True
-        projection = _cleanup_state(cleanup, private)
         text = "" if private else cleanup.transcript.text
+        projection = _cleanup_state(cleanup, private, text)
         content = (cleanup.presentation_key, private, text, projection)
         if content != self._content:
             self._revision += 1
             self._content = content
         dictation, talk = self.runtime.dictation, self.runtime.talk_mode
+        microphone = state_view(
+            dictation.mic_on,
+            dictation.last_error,
+            dictation.connected,
+            talk.hold,
+            getattr(self.runtime, "shortcut_label", "Super+Z"),
+        )
+        view = projection.view
+        recovery = bool(
+            getattr(cleanup, "error", None)
+            or getattr(cleanup, "settings_error", None)
+            or view.unsent
+            or view.old_text
+            or projection.offer_cleaned
+        )
         return PresentationState(
             self._revision,
-            state_view(
-                dictation.mic_on, dictation.last_error, dictation.connected, talk.hold
-            ),
+            microphone,
             dictation.last_error,
             self.controller.toggle_enabled,
             talk.hold,
@@ -122,6 +194,17 @@ class AppPresentation:
             cleanup.command_heard,
             cleanup.transcript.streamed,
             projection,
+            cleanup.presentation_key,
+            _footer(
+                projection,
+                private=private,
+                failure=dictation.last_error,
+                notice_text=self._last_problem,
+                recovery=recovery,
+                mic_on=dictation.mic_on,
+                listening=microphone.listening,
+            ),
+            self._last_problem,
         )
 
     def refresh(self) -> PresentationState:
@@ -215,6 +298,12 @@ class AppPresentation:
             self.runtime.notifications.notify(warning, "settings", once=True)
 
     def _changed(self, was_on, mic_on, error, connected) -> None:
+        if mic_on and was_on is False:
+            self._last_problem = None
+        if error:
+            self._last_problem = "Last dictation notice: " + safe_status(
+                error, "problem"
+            )
         message = (
             error
             if error and error != self._last_error

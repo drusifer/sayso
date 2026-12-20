@@ -21,8 +21,8 @@ def mode(tmp_path):
         return True
 
     entry.commit_passage.side_effect = deliver
-    entry.begin_passage.side_effect = lambda: SimpleNamespace(
-        sensitive=False, context=""
+    entry.begin_passage.side_effect = lambda preview: (
+        SimpleNamespace(sensitive=False, context="") if preview else None
     )
     entry.replace_passage.return_value = True
     cleaner = MagicMock(available=True)
@@ -32,6 +32,35 @@ def mode(tmp_path):
     jobs = []
     control = CleanupMode(cleaner, entry, tmp_path / "cleanup-mode", jobs.append)
     return control, cleaner, entry, jobs
+
+
+def test_tracking_entry_releases_before_draining_without_cleanup(tmp_path):
+    control, _cleaner, entry, _jobs = mode(tmp_path)
+    entry.begin_passage.side_effect = lambda preview: SimpleNamespace(sensitive=False)
+    control.set_enabled(False)
+    session = control.begin()
+    assert session.token is not None
+    session.receive("late")
+    events = []
+    entry.input_stopped.side_effect = lambda token: events.append("released")
+    entry.commit_passage.side_effect = lambda token, text: (
+        events.append("drained") or False
+    )
+    control.release(session)
+    assert events == ["released", "drained"]
+    assert control.transcript.text == "late"
+
+
+def test_tracking_entry_clears_earlier_words_when_retention_is_refused(tmp_path):
+    control, _cleaner, entry, _jobs = mode(tmp_path)
+    session = control.begin()
+    session.receive("public")
+    control.drain(session)
+    entry.private_field = True
+    session.receive("private")
+    control.drain(session)
+    assert session.private
+    assert session.text == control.transcript.text == ""
 
 
 @pytest.mark.parametrize("private_source", ["field", "token", "session"])
@@ -140,7 +169,7 @@ def test_disabled_is_live_only_and_default_is_off(tmp_path):
     session.receive("raw ")
     control.finish(session)
     entry.commit.assert_called_once_with("raw ")
-    entry.begin_passage.assert_not_called()
+    entry.begin_passage.assert_called_once_with(preview=False)
     assert not jobs
     cleaner.clean.assert_not_called()
 
@@ -330,7 +359,7 @@ def test_moved_on_cleanup_goes_to_output_text_quietly(tmp_path, moved_before_fin
     session = control.begin()
     session.receive("hello ")
     control.release(session)
-    entry.release_passage.assert_called_once_with(session.token)
+    entry.input_stopped.assert_called_once_with(session.token)
     session.token.abandoned = moved_before_finish
     control.finish(session)
     session.token.abandoned = True
@@ -354,7 +383,7 @@ def test_transcript_keeps_words_with_cleanup_off_and_nowhere_to_type(tmp_path):
     entry.private_field = True
     session.receive("secret ")
     control.drain(session)
-    assert control.transcript.text == "hello "
+    assert control.transcript.text == ""
 
 
 def test_transcript_takes_the_cleaned_text_even_if_the_field_cannot(tmp_path):
@@ -535,7 +564,7 @@ def test_prompt_trigger_ignored_when_cleanup_is_off(tmp_path):
     session.receive("prompt explain TCP ")
     control.finish(session)
     entry.commit.assert_called_once_with("prompt explain TCP ")
-    entry.begin_passage.assert_not_called()
+    entry.begin_passage.assert_called_once_with(preview=False)
     assert not jobs
     cleaner.clean.assert_not_called()
 
@@ -578,7 +607,7 @@ def test_prompt_mode_passes_identical_input_text_and_mode_to_comparison_and_choo
 ):
     control, cleaner, _entry, jobs = mode(tmp_path)
     comparison = MagicMock()
-    comparison.start.return_value = MagicMock()
+    comparison.start.return_value = MagicMock(measure=None)
     control.comparison = comparison
     cleaner.clean.side_effect = None
     cleaner.clean.return_value = "TCP is reliable."
@@ -660,7 +689,41 @@ def test_private_field_short_circuits_before_prompt_parsing_and_clears_transcrip
     assert not jobs
     cleaner.clean.assert_not_called()
     assert control.transcript.text == ""
-    assert "private field" in control.error
+    assert "Password field" in control.error
+
+
+@pytest.mark.parametrize("delivery", [None, False, True])
+def test_output_independent_of_insertion_and_password_feedback_once(tmp_path, delivery):
+    control, _cleaner, entry, _jobs = mode(tmp_path)
+    entry.commit_passage.side_effect = lambda token, text: delivery
+    entry.private_field = False
+    control.on_failed = MagicMock()
+    session = control.begin()
+    session.receive("ordinary")
+    control.drain(session)
+    assert control.transcript.text == "ordinary"
+    control.on_failed.assert_not_called()
+    entry.private_field = True
+    for _ in range(2):
+        session.receive("secret")
+        control.drain(session)
+    control.finish(session)
+    control.on_failed.assert_called_once()
+    assert control.transcript.text == ""
+    assert session.text == ""
+    assert "Password field" in control.error
+
+
+def test_superseded_session_cannot_replace_new_output(tmp_path):
+    control, _cleaner, entry, _jobs = mode(tmp_path)
+    entry.commit_passage.side_effect = lambda token, text: None
+    old = control.begin()
+    current = control.begin()
+    current.receive("current")
+    control.drain(current)
+    old.receive("obsolete")
+    control.drain(old)
+    assert control.transcript.text == "current"
 
 
 def test_overflow_and_stream_error_short_circuit_before_prompt_parsing(

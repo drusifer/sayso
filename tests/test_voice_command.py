@@ -3,7 +3,9 @@
 # pytest assertions express test expectations, not application validation.
 # ruff: noqa: S101
 
-import signal
+import inspect
+import subprocess
+import sys
 
 import pytest
 
@@ -91,9 +93,15 @@ def test_fix_is_a_command_but_never_a_model_mode():
 
 
 def test_parse_command_linear_time_on_50k_char_non_triggers():
-    def _timeout(_signum, _frame):
-        raise TimeoutError("parse_command exceeded linear-time budget")
+    code = (
+        "from sayso.voice_command import *\n"
+        + inspect.getsource(_large_cases)
+        + "\n_large_cases()"
+    )
+    subprocess.run([sys.executable, "-c", code], timeout=2, check=True)
 
+
+def _large_cases():
     cases = [
         " " * 50_000 + "hello world",
         " " * 50_000 + "prompt-based learning",
@@ -101,15 +109,9 @@ def test_parse_command_linear_time_on_50k_char_non_triggers():
         "prompt." + "a" * 50_000,
         "prompt" + " " * 50_000 + "explain TCP",
     ]
-    previous = signal.signal(signal.SIGALRM, _timeout)
-    try:
-        signal.alarm(1)
-        for sample in cases:
-            parsed = parse_command(sample)
-            if sample.startswith("prompt "):
-                assert parsed == ParsedCommand(PROMPT, "explain TCP")
-            else:
-                assert parsed == ParsedCommand(CLEANUP, sample)
-    finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, previous)
+    for sample in cases:
+        parsed = parse_command(sample)
+        if sample.startswith("prompt "):
+            assert parsed == ParsedCommand(PROMPT, "explain TCP")
+        else:
+            assert parsed == ParsedCommand(CLEANUP, sample)

@@ -1,11 +1,47 @@
 """Tests use the built-in rules, never the owner's edited copy."""
 
 import os
+import sys
+from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
 # Qt tests never open a window on the desktop, whatever the shell has set.
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+
+@pytest.fixture(autouse=True)
+def synthetic_provider_process_edge(monkeypatch, tmp_path):
+    """Provider tests own their Popen fakes; native job tests call the edge directly."""
+    from sayso.system import executable, procio
+
+    real_spawn, real_resolve = procio.spawn, executable.resolve
+
+    def resolve(name, **kwargs):
+        path = Path(name)
+        if path.is_relative_to(tmp_path) and path.is_file():
+            return str(path)
+        return real_resolve(name, **kwargs)
+
+    def spawn(command, *, popen, **options):
+        if isinstance(popen, Mock):
+            import subprocess
+
+            options.setdefault("stdin", subprocess.PIPE)
+            options.setdefault("stdout", subprocess.PIPE)
+            options.setdefault("stderr", subprocess.DEVNULL)
+            options.setdefault("start_new_session", True)
+            return popen(command, **options)
+        path = Path(command[0])
+        if path.is_relative_to(tmp_path) and path.is_file():
+            command = [sys.executable, *command]
+        elif str(path) != sys.executable:
+            raise AssertionError("Test attempted a real provider launch")
+        return real_spawn(command, popen=popen, **options)
+
+    monkeypatch.setattr(procio, "spawn", spawn)
+    monkeypatch.setattr(executable, "resolve", resolve)
 
 
 @pytest.fixture(autouse=True)

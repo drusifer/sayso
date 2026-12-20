@@ -10,12 +10,28 @@ import time
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtCore import QCoreApplication, QEvent, QProcess
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtNetwork import QLocalSocket
+from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from sayso.command_protocol import Command, encode_command
-from sayso.system.instance import CommandServer, send_command
+from sayso.system.instance import CommandServer, endpoint_name, send_command
+
+
+@pytest.fixture(autouse=True)
+def close_servers(monkeypatch):
+    """Release locks even when an assertion fails before its normal cleanup."""
+    created = []
+    original = CommandServer.__init__
+
+    def initialize(server, **kwargs):
+        original(server, **kwargs)
+        created.append(server)
+
+    monkeypatch.setattr(CommandServer, "__init__", initialize)
+    yield
+    for server in created:
+        server.close()
 
 
 @pytest.fixture
@@ -76,7 +92,8 @@ def test_one_owner_roundtrip_token_and_bounded_reply(qt_app, directory):
             client.kill()
             client.wait()
     assert received == [command]
-    assert server.endpoint.stat().st_mode & 0o077 == 0
+    if os.name == "posix":
+        assert server.endpoint.stat().st_mode & 0o077 == 0
     other.close()
     server.close()
     assert not server.endpoint.exists()
@@ -102,6 +119,7 @@ def test_planted_resources_are_refused_without_unlink(qt_app, directory, kind):
     )
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Unix stale socket inode recovery")
 def test_lock_holder_removes_only_a_dead_socket(qt_app, directory):
     endpoint = directory / "ipc"
     native = socket.socket(socket.AF_UNIX)
@@ -115,6 +133,7 @@ def test_lock_holder_removes_only_a_dead_socket(qt_app, directory):
     assert not endpoint.exists()
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Unix live socket inode preservation")
 def test_live_uncooperative_endpoint_is_never_removed(qt_app, directory):
     endpoint = directory / "ipc"
     native = socket.socket(socket.AF_UNIX)
@@ -139,7 +158,7 @@ def test_partial_and_repeated_frames_never_dispatch_and_idle_clients_expire(
     assert server.acquire()
     server.serve(lambda command: received.append(command) is None)
     client = QLocalSocket()
-    client.connectToServer(str(server.endpoint))
+    client.connectToServer(endpoint_name(server.endpoint))
     assert client.waitForConnected(100)
     client.write(encode_command(Command("toggle")) * 2)
     client.flush()
@@ -147,7 +166,7 @@ def test_partial_and_repeated_frames_never_dispatch_and_idle_clients_expire(
     assert bytes(client.readAll()) == b"refused\n"
     assert received == []
     idle = QLocalSocket()
-    idle.connectToServer(str(server.endpoint))
+    idle.connectToServer(endpoint_name(server.endpoint))
     assert idle.waitForConnected(100)
     pump(qt_app, lambda: idle.state() == QLocalSocket.LocalSocketState.UnconnectedState)
     assert not server.clients
@@ -156,10 +175,8 @@ def test_partial_and_repeated_frames_never_dispatch_and_idle_clients_expire(
 
 def test_client_never_waits_forever_for_a_hung_server(qt_app, directory):
     endpoint = directory / "ipc"
-    native = socket.socket(socket.AF_UNIX)
-    native.bind(str(endpoint))
-    endpoint.chmod(0o600)
-    native.listen()
+    native = QLocalServer()
+    assert native.listen(endpoint_name(endpoint))
     try:
         with pytest.raises(TimeoutError):
             send_command(Command("show"), directory=directory, timeout_ms=30)
@@ -175,7 +192,7 @@ def test_no_more_than_eight_connections_are_retained(qt_app, directory):
     try:
         for _ in range(12):
             client = QLocalSocket()
-            client.connectToServer(str(server.endpoint))
+            client.connectToServer(endpoint_name(server.endpoint))
             client.waitForConnected(20)
             clients.append(client)
             qt_app.processEvents()
@@ -214,7 +231,7 @@ def test_partial_frame_expires_without_dispatch(qt_app, directory):
     server.serve(lambda command: received.append(command) is None)
     client = QLocalSocket()
     try:
-        client.connectToServer(str(server.endpoint))
+        client.connectToServer(endpoint_name(server.endpoint))
         assert client.waitForConnected(100)
         client.write(b'{"v":1,"verb":"toggle"')
         client.flush()
@@ -240,7 +257,7 @@ def test_handler_failure_refuses_without_logging_token_or_diagnostics(
     server.serve(fail)
     client = QLocalSocket()
     try:
-        client.connectToServer(str(server.endpoint))
+        client.connectToServer(endpoint_name(server.endpoint))
         assert client.waitForConnected(100)
         client.write(encode_command(Command("show", "SECRET-ACTIVATION-TOKEN")))
         client.flush()
@@ -257,34 +274,33 @@ def test_handler_failure_refuses_without_logging_token_or_diagnostics(
 @pytest.mark.parametrize("reply", [b"ok\nextra", b"x" * 64, b"refused\nok\n"])
 def test_client_rejects_malformed_or_oversized_reply(qt_app, directory, reply):
     endpoint = directory / "ipc"
-    native = socket.socket(socket.AF_UNIX)
-    native.bind(str(endpoint))
-    endpoint.chmod(0o600)
-    native.listen()
     # Qt's blocking client wait can hold the GIL. A separate responder process
     # exercises real socket bytes without starving a Python server thread.
     code = (
-        "import socket,sys\n"
-        "with socket.socket(fileno=int(sys.argv[1])) as server:\n"
-        "    server.settimeout(2)\n"
-        "    connection,_=server.accept()\n"
-        "    with connection:\n"
-        "        connection.recv(4096)\n"
-        "        connection.sendall(bytes.fromhex(sys.argv[2]))\n"
+        "import sys\n"
+        "from PySide6.QtCore import QCoreApplication,QTimer\n"
+        "from PySide6.QtNetwork import QLocalServer\n"
+        "app=QCoreApplication([]); server=QLocalServer(); clients=[]\n"
+        "def accept():\n"
+        "    client=server.nextPendingConnection(); clients.append(client)\n"
+        "    def respond():\n"
+        "        client.readAll(); client.write(bytes.fromhex(sys.argv[2]))\n"
+        "        client.flush(); client.disconnectFromServer()\n"
+        "        QTimer.singleShot(50,app.quit)\n"
+        "    client.readyRead.connect(respond)\n"
+        "server.newConnection.connect(accept)\n"
+        "assert server.listen(sys.argv[1]); print('ready',flush=True)\n"
+        "QTimer.singleShot(2000,app.quit); app.exec()\n"
     )
-    responder = subprocess.Popen(
-        [sys.executable, "-c", code, str(native.fileno()), reply.hex()],
-        pass_fds=(native.fileno(),),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+    responder = QProcess()
+    responder.start(sys.executable, ["-c", code, endpoint_name(endpoint), reply.hex()])
     try:
+        assert responder.waitForReadyRead(2000)
         with pytest.raises(RuntimeError, match="response"):
             send_command(Command("show"), directory=directory)
-        _output, errors = responder.communicate(timeout=2)
-        assert responder.returncode == 0, errors
+        assert responder.waitForFinished(2000)
+        assert responder.exitCode() == 0, bytes(responder.readAllStandardError())
     finally:
-        if responder.poll() is None:
+        if responder.state() != QProcess.ProcessState.NotRunning:
             responder.kill()
-            responder.wait()
-        native.close()
+            responder.waitForFinished(1000)
