@@ -7,6 +7,8 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from sayso.replacement import ends_with, plain
+
 EXPIRY = 30.0  # typed text older than this proves nothing about the box
 
 
@@ -19,33 +21,29 @@ class Source:
     at_cursor: bool = False  # nothing was cut from it, so it ends at the cursor
     mark: object = field(default=None, compare=False)  # see BoxMemory.still()
     tail: str = ""  # the spoken words the app entered as text, after `text`
+    control_value: str | None = field(default=None, compare=False, repr=False)
 
 
 NOTHING = Source("", False)
 
 
-def _plain(text: str) -> str:
-    return text.replace("\N{NO-BREAK SPACE}", " ")  # same length, so slices line up
-
-
 def _without(text: str, spoken: str) -> str | None:
     """`text` without the spoken command at its end; None if it is buried in it."""
-    words = _plain(spoken)
+    words = plain(spoken)
     if not words.strip():
         return text
-    plain = _plain(text)
     for tail in (words, words.rstrip()):
-        if plain.endswith(tail):
+        if ends_with(text, tail):
             return text[: -len(tail)]
-    return None if words.strip() in plain else text
+    return None if words.strip() in plain(text) else text
 
 
 def _longer_if_agreed(report: str, typed: str) -> str | None:
     if not report:
         return None  # an emptied box; every string "ends with" the empty one
-    if _plain(report).endswith(_plain(typed)):
+    if ends_with(report, typed):
         return report
-    return typed if _plain(typed).endswith(_plain(report)) else None
+    return typed if ends_with(typed, report) else None
 
 
 class BoxMemory:
@@ -89,9 +87,9 @@ class BoxMemory:
     def _intact(self) -> bool:
         return self._clock() - self._typed_at <= EXPIRY
 
-    def target(self, spoken: str = "") -> str | None:
-        """The text before the cursor, leaving out the command just spoken."""
-        typed = _without(self._typed if self._intact() else "", spoken)
+    def target(self, spoken: str = "", *, pending_words: bool = False) -> str | None:
+        """The text before the cursor. Pending cleanup may use older typed words."""
+        typed = _without(self._typed if pending_words or self._intact() else "", spoken)
         if self._report is None:
             return typed or None
         report = _without(self._report, spoken)
@@ -126,7 +124,7 @@ class BoxMemory:
         text, tail = whole[:-count], whole[-count:]
         # No such suffix: something moved after the words began, so `whole` may
         # hold part of the command and is not offered as the text to correct.
-        if not (_plain(whole).endswith(_plain(landed)) and text.strip()):
+        if not (ends_with(whole, landed) and text.strip()):
             return self._remembered()
         return Source(text, True, True, self._mark, tail)
 

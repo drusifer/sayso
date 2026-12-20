@@ -762,3 +762,68 @@ second capture path, against keep-it-DRY). Both stay unbuilt unless A fails in O
 
 **Quirk:** end the coroutine to stop `QtAsyncio.run(..., keep_running=False)`; calling
 `QCoreApplication.exit()` inside it breaks shutdown ("Event loop is closed", process hangs).
+
+## ADR-0025: Trial in-place replacement on Windows and Linux
+
+* **Status** — Accepted for a source trial led by the owner using disposable text and clipboard contents. Ordinary enablement of the expanded scope and release require separate owner decisions.
+* **Deciders** — Owner and Morpheus, with trial review by Trin and Switch.
+* **Date** — 2026-12-20.
+* **Related** — ADR-0007 (owned preedit), ADR-0016 (Linux `fix`), ADR-0020 (earlier Windows delivery proposal), [Switch's trial review](../agents/switch/reviews/sprint8.md#2026-12-20--win-6-replacement-trial-recheck).
+
+### Context and decision drivers
+
+The owner wants `fix`, cleanup and `prompt` to replace in the target field on both platforms,
+including multiline text and emoji. Windows has no owned preedit, and some Linux clients commit
+words immediately. Keep one edit policy and reuse each platform's text entry mechanism without
+low-level input hooks.
+
+### Considered options
+
+| Option | Benefit | Cost or risk |
+|---|---|---|
+| Keep committed text and offer the result for copy | Avoids relative deletion | Requires manual editing whenever a client lacks preedit |
+| Share replacement decisions and use native input at the edges | Attempts the same workflow on both platforms | Relative deletion depends on the editor and the current caret |
+
+### Decision and consequences
+
+`CleanupMode` first tries to finalize an owned preedit. Without one, the shared `Replacer`
+checks the landed dictated suffix and attempts replacement. Linux forwards BackSpace through IBus,
+then commits. For cleanup and `prompt`, Windows checks the destination and uses SendInput, with
+clipboard paste for newlines or tabs. If the target is unavailable or a Windows modifier key is
+down at dispatch, the result is available for copy. Partial delivery can surface an uncertainty
+notice. Windows can finish trailing words after mic-off while the passage still qualifies. Known
+password passages are excluded.
+
+**Windows `fix` follow-up, 2026-12-20.** During native trial, a UI Automation caret-range read
+supplied unrelated editor text to `fix`, which included it in Output and in the proposed edit.
+The revised Windows path uses UI Automation ValuePattern on the original enabled writable Edit.
+It captures the value before the first recognized `fix` words are sent and checks that removing the
+landed command from the current value exactly reconstructs that original snapshot. A command
+already present in the field does not pass this insertion check when the spoken command never arrives.
+The shared matcher computes the edit, then Windows checks the same focus and current value again
+before setting and reading back the whole corrected value.
+A missing or oversized value, unreadable or unsupported control, or unverified command falls back to
+the last dictation when available. Windows performs the edit directly through ValuePattern. Linux
+`fix` retains its caret-bound IBus edit. An IBus surrounding-text report can
+cover only part of the field. Linux whole-field support remains open.
+
+ValuePattern indicates that a provider supports a string write. Rich controls can flatten formatting,
+and providers may omit or truncate value text. The Windows path excludes known native RichEdit
+controls and enforces a size bound below the observed Chromium serialization cap. Native T3 support
+and rich-text preservation remain unverified. For Windows cleanup and `prompt`, an unreadable caret
+report may leave the path using previously typed text, and applications can count deletions differently.
+SendInput reports event acceptance. The timed paste can race a slow editor, history or sync may retain
+pasted text, and quitting while SaySo still owns a restored mixed-format clipboard can leave only its
+plain text. Use a focused plain editor and disposable text and clipboard contents for the trial.
+Stop if any wrong text is removed.
+
+This trial supersedes the copy-only design for Windows `fix` and for cleanup and `prompt` when
+preedit is unavailable. SEC-011's existing acceptance applies to Linux `fix` under its recorded
+conditions through 2027-03-09. Windows replacement and deletion for Linux cleanup or `prompt`
+without preedit await acceptance for ordinary enablement.
+
+### Verification
+
+The initial trial cleared Trin and Switch review before the owner reported the caret-range defect.
+The whole-value follow-up has 326 targeted Windows passes with one skip, passing lint and 238 targeted
+passes on Ubuntu WSL. Native desktop confirmation of the revised edit path remains open.

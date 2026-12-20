@@ -186,11 +186,11 @@ class TestTextEntry(unittest.TestCase):
         token = self.entry.begin_passage()
         with self.assertLogs("sayso.win.delivery", level="INFO") as captured:
             self.entry.commit_passage(token, "PRIVATE-DICTATION")
-            self.entry.input_stopped(token)
+            self.entry.invalidate_passage(token)
             self.entry.commit_passage(token, "PRIVATE-DICTATION")
         messages = " ".join(captured.output)
         self.assertIn("SendInput accepted=True", messages)
-        self.assertIn("input stopped", messages)
+        self.assertIn("passage abandoned", messages)
         self.assertNotIn("PRIVATE-DICTATION", messages)
 
     def test_expired_words_are_not_typed(self):
@@ -209,7 +209,7 @@ class TestTextEntry(unittest.TestCase):
         self.assertEqual(self.native.typed, [])
         self.entry._local_focus = lambda _window: Focus(("qt", 1, 3), False, False)
         self.assertIsNone(self.entry.commit_passage(token, "new target"))
-        self.assertTrue(token.abandoned)
+        self.assertTrue(token.delivery_stopped)
 
     def test_public_noneditable_and_failed_input_allow_output_without_landed_text(self):
         self.privacy.focused = lambda: Focus(self.privacy.element, False, False)
@@ -280,6 +280,12 @@ class FakePrivacy:
 
     def focused(self):
         return Focus(self.element, self.password)
+
+    def edit_value(self, _identity):
+        return None
+
+    def before_caret(self, _count):
+        return self.focused(), None  # a box whose text cannot be read
 
     def same(self, before, after):
         return before.element is after.element

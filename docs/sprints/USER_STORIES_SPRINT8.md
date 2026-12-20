@@ -3,6 +3,10 @@
 Owner requirement (2026-12-14): "Windows must be the same as Linux (cleanup, compare,
 prompt, fix, password handling)."
 
+The [December 20 source trial](../DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux)
+supersedes the copy-only replacement design and the rule that mic-off revokes Windows delivery.
+Use the trial record for current behavior and the scope of owner approval.
+
 **Start point.** Dictation from source works in the code (F9, typed with SendInput), not yet
 tried against a real server. Developer build works through `bobp make` (2026-12-14).
 

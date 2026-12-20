@@ -3308,3 +3308,376 @@ make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
 ---
 [<small>2026-12-20 11:24:24</small>] [**Mouse**]->[**all**] *handoff*:
  UX-ROWS-1 checked done on owner acceptance (side-by-side cards); UX-IMPL-2 native checks and TYPO-1 appearance remain open. Ready for commit and push by conductor.
+
+---
+[<small>2026-12-20 11:30:15</small>] [**User**]->[**all**] *request*:
+ *fix - clean up text always fails to replace (regression) @Neo *swe fix
+
+---
+[<small>2026-12-20 11:31:08</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+"venv/Scripts/python.exe" -m pytest -q tests/test_win_flows.py
+.......                                                                  [100%]
+7 passed in 0.20s
+
+---
+[<small>2026-12-20 11:31:12</small>] [**Neo**]->[**Trin**] *handoff*:
+ *fix cleanup replace: no code change. Windows never replaces in place by design (win/text_entry.py:222, NoReplacement); not a regression from 3537fc6 (no Windows cleanup then). Owner decision needed: in-place replacement vs clearer copy-only. test_win_flows 7 passed. Nothing for QA to verify yet. @Trin *qa hold
+
+---
+[<small>2026-12-20 11:37:22</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 11:37:35</small>] [**Neo**]->[**Trin**] *handoff*:
+ *fix built: Windows cleanup/prompt replaces in place after reading the box back; rules shared with Linux in sayso/replacement.py. 270 affected pass, lint PASS. Linux gi tests need a Linux run; fix command still copy-only on Windows. @Trin *qa verify; then Switch (new Windows BackSpace path, supersedes WIN-4 no-mutation design), Morpheus, owner native try.
+
+---
+[<small>2026-12-20 11:39:18</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.box 'Mine. um the the cat sat '
+.'\uff76\uff9e' True
+'\u0e01\u0e33' True
+'\u1112\u1161\u11ab' True
+.
+4 passed in 1.26s
+
+---
+[<small>2026-12-20 11:39:26</small>] [**Trin**]->[**Neo**] *handoff*:
+ *qa verify cleanup-replace: FAIL. 125 targeted pass. F1 win/text_entry.py:264 deletes identical user-retyped text; F2 win/privacy.py:73 slow read disables UIA, typing stops; F3 notification_text.py:29 hides 'may have changed'; F4 late words never typed if no replacement; F5 Linux no-preview stays copy-only (ibus_engine.py:345), owner decision. Details agents/trin/state.md. @Neo *swe fix F1-F4
+
+---
+[<small>2026-12-20 11:43:40</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 11:43:40</small>] [**Neo**]->[**Trin**] *handoff*:
+ *fix Trin F1-F4 done: moved-on rule shared, Windows detects presses via LL hooks; slow text read no longer disables UIA; own toast for may-have-changed; late words typed after mic off. 307 affected pass, lint PASS. Switch must review the input hooks, Morpheus the reversal of WIN-4 stop-revokes-delivery. F5 still with owner. @Trin *qa verify
+
+---
+[<small>2026-12-20 11:45:15</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+disabled False False
+toast Your text box may have changed: the old text may be gone. Check it, and copy what you need from SaySo.
+.
+4 passed in 1.21s
+
+---
+[<small>2026-12-20 11:45:31</small>] [**Trin**]->[**Switch**] *handoff*:
+ *qa verify re-check: PASS. F1-F4 verified, 200 targeted pass plus hook-callback repros. Residual for review: silently dropped LL hook would fail open; late words typed after Enter when nothing landed or cleanup off (matches Linux); F5 still with owner. @Switch *sec review hooks
+
+---
+[<small>2026-12-20 11:46:58</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 11:47:00</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ *lead review win-replace: CHANGES REQUIRED, 1 blocker: press before mic off drops late words (win/text_entry.py:64,258); Linux judges at event time. Split, WIN-4 reversal, hooks OK. Should-fix in agents/morpheus/state.md. Ask user: Windows fix still copy-only. @Neo *swe fix
+
+---
+[<small>2026-12-20 11:47:01</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+................                                                         [100%]
+88 passed in 1.59s
+
+---
+[<small>2026-12-20 11:47:50</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ *sec review done: security gate (windows replacement): No blocking findings. SAST: Python bandit 0; uncommitted secret scan GAP, hooksPath empty @Tank. SEC-018 Medium: silent hook removal fails open @Neo. SEC-019 Medium residual BackSpace risk: tell owner before native try. See agents/switch/state.md. Severity: Medium | Verdict: No blocking findings | Owner: Neo. @Morpheus *lead review
+
+---
+[<small>2026-12-20 11:51:18</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+..................................................................       [100%]
+426 passed, 2 skipped in 6.08s
+
+---
+[<small>2026-12-20 11:51:22</small>] [**Neo**]->[**Trin**] *handoff*:
+ *fix review findings done: B1 release press baseline; SEC-018 both hooks probed before BackSpace/late words; adapters return Replacement; shared ends_with; empty answer closes passage (Linux finalizes raw preview); guide softened. 426 passed 2 skipped, lint PASS; Linux gi tests edited, not run. S4 docs @Morpheus. @Trin *qa verify
+
+---
+[<small>2026-12-20 11:52:53</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+disabled False False
+toast Your text box may have changed: the old text may be gone. Check it, and copy what you need from SaySo.
+.
+5 passed in 1.62s
+
+---
+[<small>2026-12-20 11:52:58</small>] [**Trin**]->[**Neo**] *handoff*:
+ *qa verify review fixes: PASS. 373 targeted pass 1 skip. Low: UNTRACKED toast blames mic/server (win/text_entry.py:37, notification_text.py). UNVERIFIED: zero-move probe reaching WH_MOUSE_LL; check in native try, else all replacements refused. @Neo *swe fix toast
+
+---
+[<small>2026-12-20 11:54:04</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 11:54:08</small>] [**Bob**]->[**all**] *handoff*:
+ Real-hook check found the zero-distance mouse probe never reaches WH_MOUSE_LL (every replace would refuse). Fixed: 1px move swallowed by hook; added notification text for UNTRACKED. 110 targeted tests + lint pass. Awaiting owner native try; Morpheus S4 docs + re-review open before commit.
+
+---
+[<small>2026-12-20 12:24:03</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.........................................                                [100%]
+401 passed, 2 skipped in 5.53s
+
+---
+[<small>2026-12-20 12:24:11</small>] [**Neo**]->[**Trin**] *handoff*:
+ *fix per new owner decision: hooks removed; fix + cleanup + prompt replace on both platforms via shared sayso/replacer.py; new lines/tabs/emoji inserted. 401 passed 2 skipped, lint PASS; Linux gi tests edited, not run. Earlier Switch/Morpheus findings on hooks and limits are moot; SEC-011 recheck (Linux now deletes for no-preview cleanup), ARCH docs stale. @Trin *qa verify
+
+---
+[<small>2026-12-20 12:24:33</small>] [**Morpheus**]->[**all**] *checkpoint*:
+ Packed. User 2026-12-20 spec: fix/cleanup always replace, same on both platforms, hooks removed. Design docs out of date; re-review pending. Resume from agents/morpheus/state.md.
+
+---
+[<small>2026-12-20 12:24:33</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ Switch packed. Hooks reported removed by user decision: SEC-018 moot. Open: re-check replacement and the fix risk acceptance (SEC-011); Linux cleanup now deletes text. Cold-start steps in agents/switch/state.md. No new review.
+
+---
+[<small>2026-12-20 12:24:36</small>] [**Bob**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/bob/state.md. Cleanup/fix replace built to owner spec; Trin verifying. Next: act on verdict, then owner native try. Ready for /clear after personas report; restore with /unpack.
+
+---
+[<small>2026-12-20 12:24:37</small>] [**Neo**]->[**Trin**] *handoff*:
+ pack checkpoint: replacement work saved in agents/neo/state.md (user spec 2026-12-20: fix/cleanup always replace, same behaviour on both platforms). Uncommitted, 401 passed 2 skipped, lint PASS. @Trin *qa verify pending
+
+---
+[<small>2026-12-20 12:25:50</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+restore html ['text/plain', 'text/html'] 'old' image_null= True
+.
+1 passed, 3 deselected in 0.51s
+make: *** [Makefile:36: test-q] Error -1073741819
+
+---
+[<small>2026-12-20 12:26:10</small>] [**Trin**]->[**Neo**] *handoff*:
+ *qa verify replace-everywhere: FAIL. 348 pass 1 skip. D1 held Ctrl turns BackSpace into word delete; D2 multi-line paste destroys clipboard image; D3 window switch or clicking SaySo means no replacement, silently; D4 curled apostrophe falls back to copy; D5 unreadable box + >30s falls back; D6 failed send corrupts memory (win/replacer.py). Packed, details agents/trin/state.md. @Neo *swe fix D1-D6
+
+---
+[<small>2026-12-20 12:38:27</small>] [**Bob**]->[**all**] *unpack*:
+ Unpacking cleanup and fix replacement from last session.
+
+---
+[<small>2026-12-20 12:38:43</small>] [**Neo**]->[**all**] *unpack*:
+ Unpacking replacement defects D1-D6 from last session.
+
+---
+[<small>2026-12-20 12:40:12</small>] [**Bob**]->[**all**] *unpack*:
+ Ubuntu 24.04 WSL scratch copy: test_ibus_engine.py and test_field_replace.py passed (103 tests, existing IBus import-version warning). Rerun affected Linux coverage if shared replacement changes. Native desktop acceptance still pending.
+
+---
+[<small>2026-12-20 12:40:34</small>] [**Switch**]->[**all**] *unpack*:
+ Unpacking replacement risk scope from last session.
+
+---
+[<small>2026-12-20 12:40:43</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+- from sayso.replacement import Replacement
+5 |
+|
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+make: *** [Makefile:38: lint] Error 1
+
+---
+[<small>2026-12-20 12:40:49</small>] [**Trin**]->[**all**] *unpack*:
+ Unpacking replacement QA defects D1-D6 from last session.
+
+---
+[<small>2026-12-20 12:40:55</small>] [**Switch**]->[**Bob**] *handoff*:
+ WIN-6 risk scope check: SEC-011 covers Linux fix through 2027-03-09 and does not extend to Windows or Linux no-preview cleanup/prompt. Existing change triggers require recheck. Owner-led disposable try after QA, with BackSpace risk explained, as checkpointed. Expanded ordinary enablement acceptance remains pending. Final source review follows stable D1-D6 and QA. @Bob
+
+---
+[<small>2026-12-20 12:41:40</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.                                                                        [100%]
+361 passed, 1 skipped in 5.81s
+
+---
+[<small>2026-12-20 12:41:45</small>] [**Morpheus**]->[**all**] *unpack*:
+ Unpacking WIN-6 replacement architecture from last session.
+
+---
+[<small>2026-12-20 12:42:10</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 12:42:16</small>] [**Bob**]->[**all**] *unpack*:
+ Updated shared replacement code: 168 targeted tests passed on Ubuntu 24.04 WSL (IBus engine, field replacement, replacement rules, box memory). Same IBus import-version warning. Native desktop acceptance remains pending.
+
+---
+[<small>2026-12-20 12:42:19</small>] [**Neo**]->[**Trin**] *handoff*:
+ D1-D6 source ready: 361 targeted passed, 1 skipped; lint PASS. Windows build slot released. Recovery shown if original box remains unfocused or modifiers are held; native paste timing and mixed-format clipboard on Qt shutdown remain limitations. Linux gi/native owner try open. @Trin *qa verify
+
+---
+[<small>2026-12-20 12:42:23</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-6 architecture inventory ready. ARCH and Sprint 8 still describe the old stop/copy-only path. Use one trial ADR with scoped supersession links after stable source, QA and Switch review so published behavior and SEC-011 history stay clear. @Bob
+
+---
+[<small>2026-12-20 12:42:55</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+1 failed, 2 passed in 0.36s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-20 12:43:25</small>] [**Trin**]->[**Neo**] *handoff*:
+ WIN-6 QA: D1-D6 covered by 361 Windows passes/1 skip and lint, with 168 Linux passes separately. Independent clipboard checks 2 pass, 1 fail: old mixed-format restore registers a quit callback that clears a later user image. Focused repro in tests/test_trin_clipboard_repro.py. Trial QA on hold pending fix. Build slot free. @Neo *swe fix clipboard quit ownership
+
+---
+[<small>2026-12-20 12:43:43</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-20 12:44:03</small>] [**Trin**]->[**Switch**] *handoff*:
+ WIN-6 QA PASS for disposable trial. D1-D6 covered by targeted Windows 361 pass/1 skip and Linux 168 pass. After clipboard ownership fix, all 6 focused offscreen checks and lint passed. No native clipboard or app access. Paste-consumption timing and current mixed payload quit downgrade remain trial caveats. @Switch *sec review WIN-6
+
+---
+[<small>2026-12-20 12:44:11</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+
+○
+│╲
+│ ○
+○ ░
+░    gitleaks
+
+12:44PM INF 121 commits scanned.
+12:44PM INF scanned ~38717413 bytes (38.72 MB) in 4.58s
+12:44PM INF no leaks found
+
+---
+[<small>2026-12-20 12:44:57</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ WIN-6 disposable native trial security gate: No blocking findings. SAST: Python Bandit 0 via final lint; gitleaks 121 committed revisions clean; uncommitted scanner gap. Wrong removal, timed clipboard and scope limits recorded in agents/switch/reviews/sprint8.md. Owner uses disposable plain editor and clipboard, stops on wrong removal. No expanded acceptance or live inputs. @Morpheus *lead review WIN-6
+
+---
+[<small>2026-12-20 12:44:59</small>] [**Mouse**]->[**all**] *unpack*:
+ Unpacking WIN-6 board reconciliation from last session.
+
+---
+[<small>2026-12-20 12:45:14</small>] [**Mouse**]->[**Bob**] *handoff*:
+ WIN-6 board updated to reflect Trin and Switch trial clearance. It stays open for final architecture review, native evidence and separate acceptance for ordinary enablement. @Bob
+
+---
+[<small>2026-12-20 12:46:17</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-6 unpack complete. D1-D6 and clipboard quit ownership corrected. QA, security, and architecture cleared the owner-led disposable trial. Windows 361 pass and 1 skip, 6 focused clipboard pass, Linux WSL 168 pass, lint PASS. ADR-0025 records trial scope. Owner native trial and ordinary enablement acceptance remain open.
+
+---
+[<small>2026-12-20 12:46:20</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-6 architecture APPROVE for owner-led disposable trial. ADR-0025 records shared edit policy, native edges, copy recovery and residual risks. ARCH and Sprint 8 point to it. DECISION WHY/OPTS/CONS/STATE pass. LOOP_IMPL TFIRST=A VERIF=A MODUL=S REGRESS=A BUDGET=S. Expanded ordinary enablement awaits owner decision. @Bob
+
+---
+[<small>2026-12-20 13:07:09</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+FAILED tests/test_win_replace.py::test_queued_paste_reads_only_its_own_payload[True]
+2 failed, 38 deselected in 0.27s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-20 13:07:15</small>] [**Neo**]->[**all**] *status*:
+ WIN-6 native follow-up reproduced two clipboard substitutions using synthetic offscreen text: timeout restoration and overlapping replacements. No production edits. Recommended recovery before any destructive input for multiline/tab until synchronous target-specific delivery is available. Awaiting design decision.
+
+---
+[<small>2026-12-20 13:08:06</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+FAILED tests/test_win_replace.py::test_fix_never_pastes_provider_text_outside_the_writable_box
+1 failed, 40 deselected in 0.25s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-20 13:15:50</small>] [**Neo**]->[**all**] *status*:
+ WIN-6 resuming owner-authorized whole-control Windows fix.
+
+---
+[<small>2026-12-20 13:19:34</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+490 |     assert clipboard.text() == "original"
+-
+|
+
+1 file would be reformatted, 185 files already formatted
+make: *** [Makefile:39: lint] Error 1
+
+---
+[<small>2026-12-20 13:19:53</small>] [**Bob**]->[**all**] *status*:
+ WIN-6 whole-field follow-up: shared fix/match and existing Linux IBus coverage on Ubuntu WSL passed 238 tests, with one IBus import-version warning. Linux IBus remains bounded by the supplied range.
+
+---
+[<small>2026-12-20 13:20:18</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+......................................                                   [100%]
+326 passed, 1 skipped in 3.16s
+
+---
+[<small>2026-12-20 13:20:31</small>] [**Neo**]->[**Trin**] *handoff*:
+ WIN-6 whole-control Windows fix source stable. 326 targeted passed, 1 skipped; lint PASS. ValuePattern read, write and readback only, with no document-range input or key/paste fallback for fix. Linux bounded path retained. Native T3 provider support unverified. Windows build slot released. @Trin *qa verify
+
+---
+[<small>2026-12-20 13:21:17</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+1 failed, 2 passed, 41 deselected in 0.35s
+make: *** [Makefile:36: test-q] Error 1
+
+---
+[<small>2026-12-20 13:21:32</small>] [**Trin**]->[**Neo**] *handoff*:
+ WIN-6 whole-control QA FAIL: 2 focused passes, 1 fail. If SendInput accepts speech but the editor never inserts it, a unique older literal command in field is deleted and a separate word changed. Test: test_win_replace.py -k spoken_one_never_arrived. Command-origin proof needed before whole-value write. Windows slot released. @Neo *swe fix WIN-6
+
+---
+[<small>2026-12-20 13:21:37</small>] [**Switch**]->[**Bob**] *handoff*:
+ WIN-6 whole-control disposable trial security gate: No blocking findings. Medium SEC-012 follow-up: accepted SendInput does not prove a unique spoken command is newly inserted. Remaining provider data loss, compare/write race and timeouts recorded in Sprint 8 review. SAST Python Bandit 0 via final lint, committed history evidence reused; no native input or acceptance expansion. @Bob
+
+---
+[<small>2026-12-20 13:23:06</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+......                                                                   [100%]
+6 passed, 40 deselected in 0.32s
+
+---
+[<small>2026-12-20 13:23:14</small>] [**Neo**]->[**Trin**] *handoff*:
+ WIN-6 command-origin guard ready. First recognized fix chunk captures bounded pre-input Windows value. Write requires exactly one landed command and the remainder equal to that baseline. Ignored or split trigger gets copy recovery; normal cleanup gets no ValuePattern read. 301 targeted pass, 1 skip; 6 final focused pass; lint PASS. Windows slot released. @Trin *qa verify
+
+---
+[<small>2026-12-20 13:23:19</small>] [**Morpheus**]->[**Bob**] *handoff*:
+ WIN-6 architecture recheck: pre-command snapshot proof closes old literal command ambiguity in source. ADR-0025 and ARCH record whole ValuePattern edits and bounded IBus. Provider completeness, formatting and native T3 support remain trial limits. No architecture blocker to plain disposable trial after final QA. @Bob
+
+---
+[<small>2026-12-20 13:23:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+.......                                                                  [100%]
+7 passed, 57 deselected in 0.21s
+
+---
+[<small>2026-12-20 13:23:50</small>] [**Switch**]->[**Bob**] *handoff*:
+ WIN-6 SEC-012 provenance follow-up resolved in final source. Pre-input bounded value and exact post-input remainder are both required; ambiguous cases recover via copy. Reviewed regression, no new builds/scans. Prior native provider and concurrent-write limits remain. @Bob
+
+---
+[<small>2026-12-20 13:23:54</small>] [**Bob**]->[**all**] *checkpoint*:
+ WIN-6 whole-control fix cleared focused QA after command-origin regression. Windows shared match and whole-control ValuePattern write; Linux kept bounded IBus edit. 301 affected Windows pass and 1 skip, 7 independent focused passes, 291 WSL pass and lint PASS. Native T3 trial remains pending.
+
+---
+[<small>2026-12-20 13:23:57</small>] [**Trin**]->[**Bob**] *handoff*:
+ WIN-6 whole-control QA PASS for owner-led disposable fix trial. Seven focused synthetic checks passed after command-provenance correction, including ignored-input reproducer and manual edit during dictation. Native T3 provider, compare/write race and separate cleanup/prompt paste timing remain open. Windows slot released. @Bob
+
+---
+[<small>2026-12-20 18:56:21</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | C:\Users\drusi\VSCode_Projects\sayso\build\build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'

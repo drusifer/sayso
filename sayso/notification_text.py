@@ -15,6 +15,10 @@ _KNOWN = {
         "Password field: speech was not saved or cleaned. "
         "Move to a non-password field to dictate."
     ),
+    "Your field may have changed. Check it: the old text may be gone.": (
+        "Your text box may have changed: the old text may be gone. Check it, and "
+        "copy what you need from SaySo."
+    ),
     "Original text kept. The cleaned text is in Output text.": (
         "Cleaned text could not be inserted. Use Copy in SaySo Output, "
         "then paste it where needed."

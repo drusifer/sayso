@@ -5,15 +5,20 @@ passage methods only enter words as they arrive.
 
 Password metadata is checked before and after delivery. Known passwords suppress
 retention; unknown destinations retain Output without authorizing insertion.
+
+`win.replacer` uses this to take dictated words out again. What SaySo typed goes
+into the shared `BoxMemory`, and the box's text, where UI Automation can read it, is
+reported there as IBus reports it on Linux.
 """
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import monotonic
 
 from sayso.box_memory import BoxMemory
 from sayso.cleanup import MAX_INPUT_CHARS
+from sayso.replacement import Replacement, insertable, lines, plain
 from sayso.win.keys import clean
 from sayso.win.native import Native
 from sayso.win.privacy import Privacy
@@ -22,7 +27,15 @@ NO_WINDOW = "No window has the keyboard, so the words were not typed."
 ADMINISTRATOR = "Words cannot be typed into an app that runs as administrator."
 REFUSED = "Windows did not accept the typed words."
 PRIVATE_NOTICE = "Password box: dictated words are not kept in Output."
+MAX_BOX_CHARS = 32000  # as much of a box as `fix` searches
+MAX_EDIT_VALUE_BYTES = 9996  # before Chromium's cap, including a UTF-8 boundary
 logger = logging.getLogger("sayso.win.delivery")
+
+
+def _paste(text: str, press: Callable[[], bool | None]) -> bool | None:
+    from sayso.system.qt_clipboard import paste
+
+    return paste(text, press)
 
 
 def _refused(reason):
@@ -36,9 +49,10 @@ class Passage:
     focus: object
     abandoned: bool = False
     sensitive: bool = False
-    accepting: bool = True
     landed: str = ""
     overflow: bool = False
+    delivery_stopped: bool = False
+    fix_baseline: str | None = field(default=None, repr=False)
 
 
 class Word(str):
@@ -59,8 +73,15 @@ class WinTextEntry:
     """What `Dictation` and `CleanupMode` need from a text entry."""
 
     def __init__(
-        self, native: Native | None = None, *, privacy=None, local_focus=None
+        self,
+        native: Native | None = None,
+        *,
+        privacy=None,
+        local_focus=None,
+        paste=None,
     ) -> None:
+        self._paste = paste or _paste
+        self._box = (None, object())  # the focused element and its memory key
         self._native = native or Native()
         self._elevated = self._native.self_elevated()
         self._privacy = privacy if privacy is not None else Privacy()
@@ -108,7 +129,7 @@ class WinTextEntry:
         landed = (
             sent
             and keep
-            and self._privacy.same(before, after)
+            and not self._differs(before, after)
             and self._native.foreground() == window
             and self._native.desktop_available()
         )
@@ -117,10 +138,23 @@ class WinTextEntry:
         if landed and not token.overflow:
             if len(token.landed) + len(text) <= MAX_INPUT_CHARS:
                 token.landed += clean(text)
+                self.memory.committed(self._field(token), clean(text))
             else:
                 token.overflow = True
                 token.landed = ""
         return keep
+
+    def _field(self, token) -> object:
+        """One memory key for as long as the same control is typed into."""
+        element = (token.window, token.focus.element)
+        if element != self._box[0]:
+            self._box = (element, object())
+        return self._box[1]
+
+    def _differs(self, before, after) -> bool:
+        """Two controls known to be different; an unreadable one is not evidence."""
+        known = before.element is not None and after.element is not None
+        return known and not self._privacy.same(before, after)
 
     def _observe_password(self, token, focus):
         if token is not None and focus.password is True:
@@ -128,6 +162,7 @@ class WinTextEntry:
             token.sensitive = True
             self._private_field = True
             token.landed = ""
+            token.fix_baseline = None
             self.memory.disturbed()
             self.memory.remembered = ""
             if first:
@@ -145,22 +180,18 @@ class WinTextEntry:
             return _refused("desktop unavailable")
         if token is None:
             return _refused("no passage")
-        if token.abandoned:
+        if token.abandoned or token.delivery_stopped:
             return _refused("passage abandoned")
-        if not token.accepting:
-            return _refused("input stopped")
         if window != token.window:
-            token.abandoned = True
-            self.memory.disturbed()
+            token.delivery_stopped = True
             return _refused("foreground changed")
         if not self._privacy.same(token.focus, before):
-            token.abandoned = True
-            self.memory.disturbed()
+            token.delivery_stopped = True
             return _refused("focused control unavailable or changed")
         if monotonic() - getattr(text, "arrived", monotonic()) > 5:
             return _refused("arrival expired")
         if self._native.foreground() != window:
-            token.abandoned = True
+            token.delivery_stopped = True
             return _refused("foreground changed before delivery")
         if window is None or window.elevated:
             return _refused("target missing or elevated")
@@ -183,13 +214,7 @@ class WinTextEntry:
         token = self._passage
         if token is None:
             return self._private_field
-        focus = self._focused()
-        self._observe_password(token, focus)
-        if self._native.foreground() != token.window or not self._privacy.same(
-            token.focus, focus
-        ):
-            token.abandoned = True
-            self.memory.disturbed()
+        self._observe_password(token, self._focused())
         return token.sensitive
 
     def monitor(self, stop) -> None:
@@ -206,21 +231,142 @@ class WinTextEntry:
         self._monitor = repeat(check, 100)
 
     def invalidate_passage(self, token) -> None:
+        """Nothing more goes with this passage; what was typed stays remembered."""
         if token is not None:
             token.abandoned = True
-        self.memory.disturbed()
+            token.fix_baseline = None
 
     def input_stopped(self, token) -> None:
-        if token is not None:
-            token.accepting = False
+        """Final words still go to the same box, as on Linux."""
 
     discard_passage = release_passage = invalidate_passage
 
     def seal_passage(self, token) -> None:
         """Completion preserves the token for safe result/copy presentation."""
 
-    def replace_passage(self, _token, _original: str, _cleaned: str) -> bool:
-        return False
+    def replace_passage(self, _token, _original: str, _cleaned: str) -> Replacement:
+        """There is no live preview to swap: the replacer removes the typed words."""
+        return Replacement.UNTOUCHED
+
+    def blocked(self, token) -> str:
+        """Why keys cannot reach the passage's box; "" after reporting its text."""
+        if (
+            token is None
+            or token is not self._passage
+            or token.abandoned
+            or token.overflow
+        ):
+            return "stale_passage"
+        if not self._native.desktop_available():
+            return "desktop_unavailable"
+        window = self._native.foreground()
+        if window != token.window:
+            return "window_changed"
+        if window is None or (window.elevated and not self._elevated):
+            return "administrator_window"  # Windows drops keys sent upwards
+        focus = self._focused()
+        self._observe_password(token, focus)
+        if token.sensitive:
+            return "private_field"
+        if self._differs(token.focus, focus):
+            return "focus_changed"
+        return self.refresh_box(token)
+
+    def refresh_box(self, token) -> str:
+        """Report the text before the caret to the box memory, if it can be read."""
+        window = self._native.foreground()
+        if token is None or window != token.window or self._local_focus(window):
+            return ""  # reading our window through UI Automation would block it
+        focus, text = self._privacy.before_caret(MAX_BOX_CHARS)
+        self._observe_password(token, focus)
+        if token.sensitive:
+            return "private_field"
+        if self._differs(token.focus, focus):
+            return "focus_changed"
+        if text is None:
+            return ""  # as on Linux without surrounding text: typed words only
+        text = lines(text)
+        if plain(text) != plain(self.memory.target() or ""):
+            self.memory.disturbed()  # the box is what counts, not what we typed
+            self.memory.reported(text)
+        return ""
+
+    def capture_fix_baseline(self, token) -> None:
+        if token is not None:
+            token.fix_baseline = self._fix_value(token)
+
+    def fix_control_values(self, token) -> tuple[str | None, str | None]:
+        """Return the value from before the command and its current value."""
+        if token is None or token.fix_baseline is None:
+            return None, None
+        before, token.fix_baseline = token.fix_baseline, None
+        return before, self._fix_value(token)
+
+    def _fix_value(self, token) -> str | None:
+        """Snapshot the entire original edit through its writable value pattern."""
+        if not self._fix_target(token) or self._local_focus(token.window):
+            return None
+        value = self._privacy.edit_value(token.focus.element)
+        if value is None or not self._fix_target(token):
+            return None
+        return value if _bounded_edit_value(value) else None
+
+    def fix_control(self, token, expected: str, corrected: str) -> Replacement:
+        """Apply a full-control edit without keyboard or clipboard input."""
+        if not self._fix_target(token) or not _bounded_edit_value(corrected):
+            return Replacement.UNTOUCHED
+        outcome = self._privacy.set_edit_value(
+            token.focus.element, expected, corrected, lambda: self._fix_target(token)
+        )
+        if outcome is not Replacement.UNTOUCHED:
+            self.memory.disturbed()
+        if outcome is Replacement.SENT:
+            token.landed = ""
+            self.memory.committed(self._field(token), corrected)
+        return outcome
+
+    def _fix_target(self, token) -> bool:
+        if token is None or token is not self._passage:
+            return False
+        if (
+            token.abandoned
+            or token.delivery_stopped
+            or token.overflow
+            or token.sensitive
+        ):
+            return False
+        window = token.window
+        return (
+            window is not None
+            and (not window.elevated or self._elevated)
+            and token.focus.element is not None
+            and token.focus.password is False
+            and self._native.desktop_available()
+            and self._native.foreground() == window
+        )
+
+    def send_replacement(self, token, erase: int, text: str) -> Replacement:
+        """BackSpace `erase` times and insert `text`, without pressing Enter or Tab."""
+        text = insertable(text)
+
+        def press(typed, *, paste=False):
+            if self._native.foreground() != token.window:
+                return False
+            return self._native.replace_text(erase, typed, paste=paste)
+
+        if "\n" in text or "\t" in text:  # typed, these would submit or move away
+            sent = self._paste(text, lambda: press("", paste=True))
+        else:
+            sent = press(text)
+        logger.info("Windows replacement sent=%s erased=%d", sent, erase)
+        if sent is None:
+            return Replacement.UNCERTAIN
+        if not sent:
+            return Replacement.UNTOUCHED
+        token.landed = ""
+        self.memory.disturbed()
+        self.memory.committed(self._field(token), text)
+        return Replacement.SENT
 
     def restore(self) -> None:
         return None
@@ -230,3 +376,8 @@ class WinTextEntry:
         self._privacy.close()
         if self._monitor is not None:
             self._monitor.stop()
+
+
+def _bounded_edit_value(value: str) -> bool:
+    """Decline values that could be truncated by an accessibility provider."""
+    return len(value.encode("utf-8", errors="surrogatepass")) <= MAX_EDIT_VALUE_BYTES

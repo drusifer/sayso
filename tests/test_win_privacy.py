@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from sayso.replacement import Replacement
 from sayso.win.privacy import Privacy
 
 
@@ -84,6 +85,82 @@ def test_editability_is_separate_from_public_privacy():
     focus = Privacy(Automation(control=50033)).focused()
     assert focus.password is False
     assert focus.editable is None
+
+
+class EditValue:
+    CurrentIsReadOnly = False
+
+    def __init__(self):
+        self.CurrentValue = "previous\r\nwhole value"
+        self.writes = []
+
+    def QueryInterface(self, _interface):  # noqa: N802
+        return self
+
+    def SetValue(self, corrected):  # noqa: N802
+        self.writes.append(corrected)
+        self.CurrentValue = corrected
+
+
+def writable_edit():
+    automation = Automation()
+    element = automation.element
+    element.CurrentHasKeyboardFocus = element.CurrentIsEnabled = True
+    element.CurrentClassName = "Edit"
+    value = EditValue()
+
+    def pattern(ident):
+        assert ident == 10002
+        return value
+
+    element.GetCurrentPattern = pattern
+    return automation, Privacy(automation), value
+
+
+def test_windows_reads_and_writes_only_the_whole_control_value():
+    _automation, privacy, value = writable_edit()
+    identity = privacy.focused().element
+    expected = privacy.edit_value(identity)
+    assert expected == "previous\r\nwhole value"
+    corrected = "new\r\nwhole value"
+    assert privacy.set_edit_value(identity, expected, corrected, lambda: True) is (
+        Replacement.SENT
+    )
+    assert value.writes == [corrected]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda element, _value: setattr(element, "CurrentHasKeyboardFocus", False),
+        lambda element, _value: setattr(element, "GetRuntimeId", lambda: (12, 3)),
+        lambda element, _value: setattr(element, "CurrentIsPassword", True),
+        lambda element, _value: setattr(element, "CurrentIsEnabled", False),
+        lambda element, _value: setattr(element, "CurrentControlType", 50030),
+        lambda element, _value: setattr(element, "CurrentClassName", "RichEdit20W"),
+        lambda _element, value: setattr(value, "CurrentValue", "user typed ahead"),
+        lambda _element, value: setattr(value, "CurrentIsReadOnly", True),
+    ],
+)
+def test_whole_field_write_revalidates_field_and_value(change):
+    automation, privacy, value = writable_edit()
+    identity = privacy.focused().element
+    expected = privacy.edit_value(identity)
+    change(automation.element, value)
+    assert privacy.set_edit_value(identity, expected, "new", lambda: True) is (
+        Replacement.UNTOUCHED
+    )
+    assert value.writes == []
+
+
+def test_whole_field_write_checks_what_the_target_kept():
+    _automation, privacy, value = writable_edit()
+    identity = privacy.focused().element
+    expected = privacy.edit_value(identity)
+    value.SetValue = lambda corrected: setattr(value, "CurrentValue", corrected[:1])
+    assert privacy.set_edit_value(identity, expected, "new", lambda: True) is (
+        Replacement.UNCERTAIN
+    )
 
 
 def test_timed_out_worker_is_never_replaced_or_its_late_result_used():

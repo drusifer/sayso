@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from sayso.cleanup_mode import CleanupMode
+from sayso.replacement import Replacement
 from sayso.voice_command import CLEANUP, PROMPT
 
 
@@ -24,7 +25,7 @@ def mode(tmp_path):
     entry.begin_passage.side_effect = lambda preview: (
         SimpleNamespace(sensitive=False, context="") if preview else None
     )
-    entry.replace_passage.return_value = True
+    entry.replace_passage.return_value = Replacement.SENT
     cleaner = MagicMock(available=True)
     cleaner.clean.side_effect = lambda text, _context, *, mode=CLEANUP: (
         text.strip().capitalize() + "."
@@ -153,7 +154,7 @@ def test_diagnostics_distinguish_stream_skip_model_and_delivery_without_text(
     session = control.begin()
     session.receive("another private phrase ")
     control.finish(session)
-    entry.replace_passage.return_value = False
+    entry.replace_passage.return_value = Replacement.UNTOUCHED
     session.token.reason = "focus_out"
     jobs.pop()()
     control.sync()
@@ -202,7 +203,7 @@ def test_new_session_prevents_old_result_overwriting_live_words(tmp_path):
 
 def test_unsafe_replacement_keeps_cleaned_result_for_explicit_recovery(tmp_path):
     control, _cleaner, entry, jobs = mode(tmp_path)
-    entry.replace_passage.return_value = False
+    entry.replace_passage.return_value = Replacement.UNTOUCHED
     control.set_enabled(True)
     applied = MagicMock()
     control.on_applied = applied
@@ -389,7 +390,7 @@ def test_transcript_keeps_words_with_cleanup_off_and_nowhere_to_type(tmp_path):
 def test_transcript_takes_the_cleaned_text_even_if_the_field_cannot(tmp_path):
     control, _cleaner, entry, jobs = mode(tmp_path)
     control.set_enabled(True)
-    entry.replace_passage.return_value = False
+    entry.replace_passage.return_value = Replacement.UNTOUCHED
     session = control.begin()
     session.receive("hello ")
     control.finish(session)
@@ -521,7 +522,7 @@ def test_prompt_mode_unavailable_delivery_offers_trimmed_answer_recovery(tmp_pat
     control, cleaner, entry, jobs = mode(tmp_path)
     cleaner.clean.side_effect = None
     cleaner.clean.return_value = "  Line 1\nLine 2  \n"
-    entry.replace_passage.return_value = False
+    entry.replace_passage.return_value = Replacement.UNTOUCHED
     applied = control.on_applied = MagicMock()
     failed = control.on_failed = MagicMock()
     control.set_enabled(True)
@@ -826,7 +827,7 @@ def test_best_cleaner_and_comparison_share_prompt_candidates_without_duplicates(
     entry.begin_passage.return_value = SimpleNamespace(
         sensitive=False, abandoned=False, context="untrusted field text"
     )
-    entry.replace_passage.return_value = True
+    entry.replace_passage.return_value = Replacement.SENT
     control = CleanupMode(
         choice,
         entry,

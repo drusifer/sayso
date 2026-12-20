@@ -26,6 +26,7 @@ from sayso.box_memory import EXPIRY, Source
 from sayso.fix_match import Edit
 from sayso.linux import field_replace
 from sayso.linux.ibus_engine import SaySoEngine
+from sayso.replacement import backspaces
 from tests.test_fix_uat import PASSWORD, Desk
 
 RELEASED = 1 << 30
@@ -232,30 +233,27 @@ def test_a_change_since_the_target_was_read_forwards_no_key(box, change):
     assert_refused(box)
 
 
-UNSAFE = [
+UNUSUAL = [
     "one\ntwo ",
     "one\ttwo ",
-    "bell\x07 ",
-    "joined\N{ZERO WIDTH JOINER} ",
     "cafe\N{COMBINING ACUTE ACCENT} ",
-    "line\N{LINE SEPARATOR}two ",
     "party \N{PARTY POPPER} ",
 ]
-UNSAFE_IDS = ["newline", "tab", "control", "format", "mark", "separator", "emoji"]
+UNUSUAL_IDS = ["newline", "tab", "mark", "emoji"]
 
 
-@pytest.mark.parametrize("tail", UNSAFE, ids=UNSAFE_IDS)
-def test_text_after_the_match_that_may_not_be_one_backspace_each_forwards_no_key(
-    box, tail
-):
+@pytest.mark.parametrize("tail", UNUSUAL, ids=UNUSUAL_IDS)
+def test_text_after_the_match_is_removed_and_entered_again(box, tail):
     box.entry.memory.disturbed()
     box.entry.commit("the smeshion " + tail)
     del box.entered[:]
     box.start_fix()
-    assert_refused(box)
+    assert box.keys == BACKSPACE_PAIR * backspaces("smeshion " + tail)
+    box.tick()
+    assert box.entered == ["session " + tail]
 
 
-@pytest.mark.parametrize("prefix", UNSAFE, ids=UNSAFE_IDS)
+@pytest.mark.parametrize("prefix", UNUSUAL, ids=UNUSUAL_IDS)
 def test_text_before_the_match_is_neither_removed_nor_checked(box, prefix):
     box.entry.memory.disturbed()
     box.entry.commit(prefix + "the smeshion ended. ")
@@ -268,14 +266,6 @@ def test_text_before_the_match_is_neither_removed_nor_checked(box, prefix):
     assert box.entry.memory.target() == prefix + NEW
 
 
-def test_too_much_text_to_remove_forwards_no_key(box):
-    box.entry.memory.disturbed()
-    box.entry.commit("smeshion" + " x" * 997)  # 2002 characters to remove
-    del box.entered[:]
-    box.start_fix()
-    assert_refused(box)
-
-
 def test_a_long_box_whose_match_is_recent_is_still_replaced(box):
     box.entry.memory.disturbed()
     box.entry.commit("x " * 5000 + OLD)  # far over 2,000, but the match is near the end
@@ -284,11 +274,6 @@ def test_a_long_box_whose_match_is_recent_is_still_replaced(box):
     assert box.keys == BACKSPACE_PAIR * len(REMOVED)
     box.tick()
     assert box.entered == [TYPED]
-
-
-def test_an_unsafe_correction_forwards_no_key(box):
-    box.start_fix("fix smeshion to session\N{PARTY POPPER} ")
-    assert_refused(box)
 
 
 def test_exactly_2000_characters_are_removed(box):
@@ -505,21 +490,6 @@ def test_off_is_the_reason_while_off(bare, monkeypatch, caplog):
     token, source = landed_token(bare)
     monkeypatch.setattr(field_replace, "ENABLED", False)
     assert reason_of(bare, token, source, caplog) == "off"
-
-
-def test_the_tail_counts_toward_the_limit(bare):
-    bare.entry.memory.disturbed()
-    bare.entry.commit("smeshion" + " x" * 990)  # 1988 to remove, 2012 with the tail
-    del bare.entered[:]
-    bare.start_fix()
-    assert bare.keys == []
-    assert bare.control.error.endswith("Also delete the spoken words.")
-
-
-def test_an_unsafe_correction_forwards_no_key_in_a_bare_app(bare):
-    bare.start_fix("fix smeshion to session\N{PARTY POPPER} ")
-    assert bare.keys == []
-    assert bare.control.error.endswith("Also delete the spoken words.")
 
 
 def test_remembered_text_is_never_a_deletion_target(box):

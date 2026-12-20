@@ -42,6 +42,7 @@ class TestImports(unittest.TestCase):
                     "native",
                     "privacy",
                     "processes",
+                    "replacer",
                     "text_entry",
                 )
             },

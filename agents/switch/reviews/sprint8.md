@@ -337,3 +337,44 @@ rubric checked for scope, boundaries, evidence limits, ownership and consistent 
 security gate (design): No blocking findings
 
 Severity: Info | Verdict: No blocking findings | Owner: Neo
+
+## 2026-12-20 — WIN-6 replacement trial recheck
+
+- **Verdict:** No blocking findings for the bounded owner-led trial on disposable text. Ordinary enablement remains a separate owner decision.
+- **Target:** Final D1–D6 and clipboard-ownership changes in the uncommitted working tree. L3 review covers document integrity, edit destination, password metadata, clipboard contents, and uncertain delivery.
+- **Evidence:** Manual review of the shared replacement policy, Windows UIA and SendInput, Linux IBus forwarding, and the cleanup/recovery caller. Windows 361 targeted passes and 1 skip, 6 focused clipboard passes, and lint evidence are from the implementation and QA handoffs. Ubuntu 24.04 WSL 168 targeted passes are synthetic Linux evidence.
+- **SAST:** Python Bandit 0 findings on the final lint run. `bobp make security-scan` found no leaks across 121 committed revisions. The uncommitted diff was manually reviewed and remains outside that detector's coverage. Dependency audit (SEC-007) and local Git hook configuration remain open. No live input, provider, clipboard, or desktop test in this review.
+
+### Findings and limits
+
+| ID | Material risk or safeguard | Trial disposition |
+|---|---|---|
+| SEC-011 | Linux no-preview cleanup/prompt newly sends BackSpaces before committing output. Both the enlarged Linux scope and changed Linux fix trigger recheck. Linux invalidates memory before deletion and reports interruption as uncertain. | Existing acceptance covers Linux fix through 2027-03-09 under its recorded conditions. Keep broader enablement acceptance open. |
+| SEC-012/013 | Fix verifies the current source and suffix. Windows updates retained source after full native send and invalidates it on an uncertain partial send. | Safeguards verified in source. OS send is an indication of delivery and cannot confirm the editor's resulting text. |
+| SEC-014/019 | Known password is sticky and blocks mutation. A failed UIA read can allow prior typed text to stand in for current evidence, including when an unknown focus is in the same foreground window. A caret/selection change, unsupported app behavior or differing emoji deletion can produce wrong removal. Key modifiers held at dispatch are refused. | Medium residual risk under disposable trial scope. Keep one plain editor focused and stop on wrong removal. No extension of accepted risk. |
+| Clipboard | Newlines and tabs use a timed system clipboard paste on Windows. History/sync may retain these contents, a slow editor can receive the restored contents, and app exit can reduce SaySo-owned mixed clipboard formats to plain text. Shutdown checks ownership before acting. | Keep the trial clipboard and dictated content disposable. Native timing remains unverified. |
+| SEC-018 | The low-level input hooks are absent from the final path. | Prior hook-removal finding no longer applies. |
+
+### Next action
+
+Morpheus records the trial boundary and superseded design clauses. The owner performs native acceptance using a disposable document after the risks above are explained. Re-review after wrong removal or before ordinary enablement. No acceptance record was amended.
+
+security gate (WIN-6 disposable native trial): No blocking findings
+
+Severity: Medium | Verdict: No blocking findings | Owner: the user
+
+### 2026-12-20 — Windows whole-control fix follow-up
+
+Manual review of `win/privacy.py`, `win/text_entry.py`, `win/replacer.py`, and the shared `fix_delivery.py` preparation. Windows fix requires the original foreground window and current keyboard-focused, enabled, writable, positively non-password UIA Edit with matching runtime identity. ValuePattern compares the entire supplied old value before SetValue and checks its return value by rereading. No fix fallback sends keys, reads a document range, or pastes automatically. Windows cleanup/prompt and bounded Linux IBus remain separate delivery paths.
+
+**Medium, SEC-012 follow-up:** Windows records accepted SendInput as landed without confirming the insertion. The shared whole-control source removes a unique occurrence of that command anywhere in the value. A silently ignored command can therefore cause removal of an identical pre-existing occurrence. Seek positive insertion provenance before ordinary enablement and offer copy recovery if unavailable. The before/after comparison does not solve occurrence provenance.
+
+**Remaining trial limits:** The 9,996 UTF-8 byte limit excludes likely oversized provider values but cannot prove completeness or preserve editor formatting. A provider may return a shorter, lossy value. The value check and write are separate operations, so an intervening edit can race. A timed-out verification cannot proceed to SetValue after the worker deadline, but a call already in progress can complete later and is reported uncertain. The owner should use disposable plain text and stop on wrong removal.
+
+Evidence reused for this read-only review includes 326 Windows passes, 1 skip, 238 Ubuntu WSL passes, and final lint. SAST: Python Bandit 0 through lint; earlier Gitleaks run on unchanged committed history found no leaks across 121 revisions. The detector does not cover the uncommitted diff. Native provider behavior remains unverified.
+
+security gate (WIN-6 whole-control disposable trial): No blocking findings
+
+Severity: Medium | Verdict: No blocking findings | Owner: the user
+
+**Command provenance recheck, 2026-12-20:** Resolved in source. The first recognized fix chunk captures the bounded original value before input. Removing the single matching command from the later value must reproduce that original exactly. Missing or ambiguous proof uses copy recovery. Reviewed the targeted regression in `tests/test_win_replace.py` and reused the final lint and focused QA evidence. No new builds or scans. Existing provider completeness and concurrent-write limits remain.

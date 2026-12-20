@@ -13,6 +13,7 @@ from sayso import fix_delivery
 from sayso.box_memory import Source
 from sayso.cleanup_mode import CleanupMode
 from sayso.fix_match import Edit
+from sayso.replacement import Replacement
 from sayso.text_diff import changes
 from sayso.voice_command import CLEANUP, FIX
 
@@ -34,7 +35,7 @@ class Run:
         self.entry.begin_passage.side_effect = lambda **kwargs: SimpleNamespace(
             sensitive=False, context="field context", landed="", abandoned=False
         )
-        self.entry.replace_passage.return_value = True
+        self.entry.replace_passage.return_value = Replacement.SENT
         self.cleaner = MagicMock(available=True, verdict="")
         self.cleaner.clean.return_value = answer
         self.jobs = []

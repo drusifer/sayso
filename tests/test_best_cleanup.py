@@ -16,6 +16,7 @@ from sayso.jev_judge import PROMPT_QUESTION, JevJudge
 from sayso.model_choice import ModelChoice
 from sayso.model_race import Candidate, Race
 from sayso.model_switches import ModelSwitches
+from sayso.replacement import Replacement
 from sayso.text_diff import SAME
 from sayso.voice_command import CLEANUP, PROMPT
 
@@ -408,6 +409,7 @@ class TestCleanupModeWithBest(Case):
         self.judge.pick.return_value = (0, [0.7, 0.3])
         entry = MagicMock()
         entry.commit_passage.return_value = True
+        entry.replace_passage.return_value = Replacement.SENT
         entry.begin_passage.return_value = MagicMock(
             sensitive=False, abandoned=False, context=""
         )

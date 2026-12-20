@@ -15,9 +15,9 @@ def create_text_entry():
 
 
 def create_replacer(entry):
-    from sayso.replacement import NoReplacement
+    from sayso.win.replacer import WinReplacer
 
-    return NoReplacement()
+    return WinReplacer(entry)
 
 
 def create_talk_mode(dictation, entry):

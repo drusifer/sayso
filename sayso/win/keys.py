@@ -7,6 +7,7 @@ from dataclasses import dataclass
 MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004  # RegisterHotKey's
 VK_SHIFT, VK_CONTROL, VK_MENU, VK_PAUSE, VK_SPACE = 0x10, 0x11, 0x12, 0x13, 0x20
 VK_LWIN, VK_RWIN, VK_F9 = 0x5B, 0x5C, 0x78
+VK_BACK = 0x08
 
 MODIFIERS = {
     "Ctrl": (VK_CONTROL,),

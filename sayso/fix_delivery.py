@@ -8,8 +8,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from sayso.box_memory import Source
-from sayso.fix_match import Edit, Unparsed, find_replace, parse_request
-from sayso.replacement import Replacement
+from sayso.fix_match import (
+    MAX_TARGET_CHARS,
+    Edit,
+    Unparsed,
+    find_replace,
+    parse_request,
+)
+from sayso.replacement import Replacement, matching_text
 
 NOT_REPLACED = "Not replaced. Delete the old text, then paste."
 NOT_READ = (
@@ -93,7 +99,13 @@ def deliver(
 def prepare(session, memory, entry, replacer, is_private, settle) -> None:
     """Settle a fix once when dictation ends, without asking a model."""
     landed = getattr(session.token, "landed", "")
-    source = memory.source(landed or session.text, landed)
+    read_control = getattr(type(entry), "fix_control_values", None)
+    if read_control is None:
+        entry.refresh_box(session.token)
+        source = memory.source(landed or session.text, landed)
+    else:
+        before, current = read_control(entry, session.token)
+        source = _control_source(before, current, landed, memory.remembered)
     session.source = source
     decision = decide(session.input_text, source)
     if isinstance(decision, Edit):
@@ -103,3 +115,21 @@ def prepare(session, memory, entry, replacer, is_private, settle) -> None:
         memory.remember(session.text)
     entry.invalidate_passage(session.token)
     settle(decision)
+
+
+def _control_source(
+    before: str | None, value: str | None, landed: str, remembered: str
+) -> Source:
+    """Require proof that the control changed only by inserting this command."""
+    fallback = Source(remembered, False)
+    if before is None or value is None or not landed or len(value) > MAX_TARGET_CHARS:
+        return fallback
+    text, words = matching_text(value), matching_text(landed)
+    start = text.find(words)
+    if start < 0 or start != text.rfind(words):
+        return fallback
+    end = start + len(landed)
+    field = value[:start] + value[end:]
+    if field != before or not field.strip():
+        return fallback
+    return Source(field, True, control_value=value)

@@ -1,6 +1,7 @@
 # Mouse State
 
 ## Context
+- LATEST 2026-12-20 WIN-6: canonical entry reconciles the owner-led disposable source trial with the existing ordinary enablement gate. Trin QA and Switch cleared the trial. SEC-011 covers existing Linux fix scope only.
 - LATEST 2026-12-20: UX-ROWS-1 checked done (owner accepted final side-by-side cards, "looks good we can commit and push now"); conductor commits/pushes. UX-IMPL-2 native checks and TYPO-1 owner appearance check remain open (not explicitly confirmed). Supersedes older next steps on UX-ROWS-1.
 - LATEST 2026-12-20: owner tried native app and likes it (noted on UX-IMPL-2, still open for unreported native checks). UX-ROWS-1 added for Neo: comparison rows as per-model cards with aligned Model | Time | Jev | star columns; same data/states; owner visual acceptance. Next: route UX-ROWS-1 to Neo.
 - LATEST 2026-12-19 (supersedes older entries/next steps): UX-IMPL-1 checked done; TYPO-1 source QA PASS, owner appearance check pending; UX-IMPL-2 open only for owner native check (narrow Output card/wheel scroll, scroll reset with real answers, dark theme). task.md updated; no builds by Mouse.
@@ -36,6 +37,7 @@
 - Tank prepared Taskfile/SDLC/dependency draft; help/setup and Qt smoke passed. Mechanism approval remains owner-pending; setup is not isolated rebuild proof.
 
 ## Current Task
+- WIN-6 board reconciliation complete. Task stays unchecked for Morpheus final review, owner native evidence and explicit acceptance before ordinary enablement of expanded replacement.
 - UX implementation plan ready: UX-IMPL-1 Neo coherent correction; UX-IMPL-2 reviews/native acceptance. Owner design gate resolved, TYPO-1 remains sequencing prerequisite. No implementation/builds by Mouse.
 - TYPO-1 runtime ready: app39432/run85747 gracefully closed exit0; build/before-arimo.out preserved; build slot free, no source app running.
 - TYPO-1 registered pending owner font-delivery choice: root verified mockup uses Arial; offered bundled Arimo official/OFL vs installed Arial/fallback. Typography only, UX-REVIEW-1 layout not approved/implemented. App39432/run85747 untouched during decision, no builds.
@@ -81,6 +83,7 @@
 - [ ] Morpheus resolves plan review, especially R7 empty ledger versus parked Windows trial duplicate (7.3 records this unresolved acceptance conflict rather than waiving it).
 
 ## Next Steps
+0. Use the WIN-6 entry in task.md. Record Morpheus and owner outcomes when provided, preserving the distinction between source evidence, native trial and acceptance for ordinary enablement.
 0. Await owner UX-REVIEW-1 hierarchy feedback, then route approved implementation plan through Mouse. Use Smith/Morpheus contracts, do not mistake synthetic mock for live app. Leave last-known run85747/PID39432 running during review; no builds.
 0. Preserve run85747/PID39432 and occupied build slot; UI-COLOR-4 native owner visual try pending. Source QA complete, no unchanged reruns. Earlier runtime notes superseded.
 0. Preserve run30355/PID12764/build slot; UI-COLOR-3 owner visual retry pending. Source task complete, no unchanged reruns. Earlier runtime checkpoints superseded.

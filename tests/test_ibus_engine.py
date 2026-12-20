@@ -12,6 +12,7 @@ from gi.repository import IBus
 
 from sayso.linux import ibus_engine, ibus_restore
 from sayso.linux.ibus_engine import ENGINE_NAME, IBusTextEntry, SaySoEngine
+from sayso.replacement import Replacement
 
 
 class TestPassage(unittest.TestCase):
@@ -46,14 +47,18 @@ class TestPassage(unittest.TestCase):
         self.assertEqual(update[0].get_text(), "hello world ")
         self.assertTrue(update[2])
         self.assertEqual(update[3], ibus_engine.IBus.PreeditFocusMode.COMMIT)
-        self.assertTrue(
-            self.entry.replace_passage(token, "hello world ", "Hello world. ")
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Hello world. "),
+            Replacement.SENT,
         )
         self.assertEqual(
             self.field.commit_text.call_args.args[0].get_text(), "Hello world. "
         )
         self.field.delete_surrounding_text.assert_not_called()
-        self.assertFalse(self.entry.replace_passage(token, "hello world ", "Again"))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Again"),
+            Replacement.UNTOUCHED,
+        )
         self.field.commit_text.assert_called_once()
 
     def test_failure_finalizes_raw_once(self) -> None:
@@ -68,7 +73,9 @@ class TestPassage(unittest.TestCase):
 
     def test_wrong_original_finalizes_raw_without_deletion(self) -> None:
         token = self.dictate()
-        self.assertFalse(self.entry.replace_passage(token, "other", "Clean"))
+        self.assertIs(
+            self.entry.replace_passage(token, "other", "Clean"), Replacement.UNTOUCHED
+        )
         self.assertEqual(
             self.field.commit_text.call_args.args[0].get_text(), "hello world "
         )
@@ -78,13 +85,19 @@ class TestPassage(unittest.TestCase):
         token = self.dictate()
         SaySoEngine.do_focus_out(self.field)
         SaySoEngine.do_focus_in(self.field)
-        self.assertFalse(self.entry.replace_passage(token, "hello world ", "Clean"))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Clean"),
+            Replacement.UNTOUCHED,
+        )
         self.field.commit_text.assert_not_called()
 
     def test_reset_relies_on_native_commit_without_duplicate(self) -> None:
         token = self.dictate()
         SaySoEngine.do_reset(self.field)
-        self.assertFalse(self.entry.replace_passage(token, "hello world ", "Clean"))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Clean"),
+            Replacement.UNTOUCHED,
+        )
         self.field.commit_text.assert_not_called()
 
     def test_new_session_finalizes_previous_composition(self) -> None:
@@ -93,7 +106,10 @@ class TestPassage(unittest.TestCase):
         self.assertTrue(next_token.valid)
         self.assertFalse(token.valid)
         self.field.commit_text.assert_called_once()
-        self.assertFalse(self.entry.replace_passage(token, "hello world ", "Clean"))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Clean"),
+            Replacement.UNTOUCHED,
+        )
 
     def test_unsupported_client_still_gets_ordinary_raw_words(self) -> None:
         self.field._capabilities = 0
@@ -101,7 +117,10 @@ class TestPassage(unittest.TestCase):
         self.assertFalse(token.valid)
         self.assertEqual(self.field.commit_text.call_count, 2)
         self.field.update_preedit_text_with_mode.assert_not_called()
-        self.assertFalse(self.entry.replace_passage(token, "hello world ", "Clean"))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello world ", "Clean"),
+            Replacement.UNTOUCHED,
+        )
         self.field.delete_surrounding_text.assert_not_called()
 
     def test_key_press_after_stop_finalizes_raw_without_reading_values(self) -> None:
@@ -121,7 +140,9 @@ class TestPassage(unittest.TestCase):
         SaySoEngine.do_process_key_event(self.field, object(), object(), 0)
         self.entry.commit_passage(token, "late ")
         self.assertTrue(token.abandoned)
-        self.assertFalse(self.entry.replace_passage(token, "hello ", "Hello."))
+        self.assertIs(
+            self.entry.replace_passage(token, "hello ", "Hello."), Replacement.UNTOUCHED
+        )
         self.field.commit_text.assert_called_once()
 
     def test_field_text_is_read_only_when_supported_and_not_private(self) -> None:

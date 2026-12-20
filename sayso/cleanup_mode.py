@@ -11,7 +11,7 @@ from queue import Empty, Full, Queue
 from sayso import fix_delivery
 from sayso.box_memory import NOTHING, BoxMemory, Source
 from sayso.cleanup import MAX_INPUT_CHARS, CleanupError
-from sayso.replacement import NoReplacement
+from sayso.replacement import NoReplacement, Replacement
 from sayso.text_diff import changes
 from sayso.transcript import Transcript
 from sayso.voice_command import (
@@ -227,6 +227,7 @@ class CleanupMode:
 
     def drain(self, session: Session) -> None:
         """Deliver on the main thread before retaining words or testing completion."""
+        capture = getattr(type(self._entry), "capture_fix_baseline", None)
         while True:
             try:
                 text = session.words.get_nowait()
@@ -234,6 +235,13 @@ class CleanupMode:
                 return
             if self._closed or session.closed or session is not self._latest:
                 continue
+            if (
+                capture is not None
+                and session.enabled
+                and not session.text
+                and parse_command(text).mode == FIX
+            ):
+                capture(self._entry, session.token)
             self._entry.commit_passage(session.token, text)
             if self._is_private(session):
                 self._suppress(session)
@@ -502,10 +510,11 @@ class CleanupMode:
             return
         if value:
             self._apply(session, value)
+        else:
+            self._entry.invalidate_passage(session.token)  # nothing to put there
 
     def _apply(self, session: Session, value: str) -> None:
         """Put the answer in the field, or keep the words and offer it."""
-        copy = _COPY[session.mode]
         if session.mode == CLEANUP and value.strip() == session.text.strip():
             # Nothing improved: just drop the underline, with no "improved" sound.
             self._entry.invalidate_passage(session.token)
@@ -514,21 +523,49 @@ class CleanupMode:
             logger.info("Cleanup phase=applied changed=False mode=%s", session.mode)
             return
         replacement = self._record(session, value)
-        if self._entry.replace_passage(session.token, session.text, replacement):
+
+        def settle(outcome: Replacement) -> None:
+            self._replaced(session, value, replacement, outcome)
+
+        outcome = self._entry.replace_passage(session.token, session.text, replacement)
+        if outcome is Replacement.SENT:
+            settle(outcome)  # a live preview was swapped
+        else:  # the words are ordinary text in the box
+            self.replacer.replace_words(
+                session.token, session.text, replacement, settle
+            )
+
+    def _replaced(
+        self, session: Session, value: str, replacement: str, outcome: Replacement
+    ) -> None:
+        """Say what became of the box; `outcome` may arrive after a short wait."""
+        if self._closed:
+            return
+        current = session is self._latest
+        if outcome is Replacement.SENT:
             self.memory.remember(replacement)
-            self.status = self._with_verdict(copy["applied"])
             logger.info("Cleanup phase=applied changed=True mode=%s", session.mode)
-            self.result = ""
-            self._feedback(self.on_applied)
+            if current:
+                self.status = self._with_verdict(_COPY[session.mode]["applied"])
+                self.result = ""
+                self._feedback(self.on_applied)
             return
         self._entry.invalidate_passage(session.token)
-        self.result = replacement if session.mode == PROMPT else value
-        self.error = copy["recovery"]
         logger.info(
-            "Cleanup phase=recovery reason=%s mode=%s",
+            "Cleanup phase=recovery reason=%s outcome=%s mode=%s",
             getattr(session.token, "reason", "preview_unavailable"),
+            outcome.value,
             session.mode,
         )
+        if outcome is Replacement.UNCERTAIN:
+            self.error = fix_delivery.UNCERTAIN  # stays up over a new dictation
+        elif current:
+            self.error = _COPY[session.mode]["recovery"]
+        else:
+            return
+        if current:
+            self.status = ""
+            self.result = replacement if session.mode == PROMPT else value
         self._feedback(self.on_failed)
 
     def _show_fix(self, session: Session, outcome: fix_delivery.Outcome) -> None:

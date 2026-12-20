@@ -16,7 +16,6 @@ reported as done, only as sent.
 """
 
 import logging
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -25,15 +24,14 @@ import gi
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus
 
-from sayso.box_memory import BoxMemory, Source
-from sayso.fix_match import Edit
+from sayso.box_memory import BoxMemory
 from sayso.linux.ibus_engine import RELEASED, SaySoEngine
 from sayso.replacement import Replacement
+from sayso.replacer import Replacer
 
 logger = logging.getLogger("sayso.field_replace")
 
 ENABLED = True
-MAX_TARGET_CHARS = 2000
 WAIT_MS = 150  # keys and committed text travel separately: let the keys land
 BACKSPACE_KEYCODE = 14  # evdev
 
@@ -49,19 +47,12 @@ class _Removal:
     interrupted: bool = False
 
 
-def _one_backspace_each(text: str) -> bool:
-    """False for anything that may take other than one BackSpace, or run something."""
-    for char in text:
-        category = unicodedata.category(char)
-        if ord(char) > 0xFFFF or category[0] in "CM" or category in ("Zl", "Zp"):
-            return False
-    return True
+class FieldReplacer(Replacer):
+    """The IBus mechanics: forwarded BackSpaces, a short wait, then a commit."""
 
-
-class FieldReplacer:
     def __init__(self, entry, memory: BoxMemory) -> None:
+        super().__init__(memory)
         self._entry = entry
-        self._memory = memory
         self._removal: _Removal | None = None
         SaySoEngine.on_interaction = self.interrupt
 
@@ -78,69 +69,33 @@ class FieldReplacer:
             and self._memory.delivered_recently()
         )
 
-    def _words_refusal(self, token, source: Source) -> str:
-        """Whether the spoken words are a live preview, or exactly what landed."""
-        preview = token.valid and token.preedit_active
-        landed = token.landed
-        if preview and landed:
-            return "mixed_words"
-        if preview:
-            return "no_words" if source.tail else ""
-        if not (landed and source.tail and len(source.tail) == len(landed)):
-            return "no_words"
-        return ""
+    def _enabled(self) -> bool:
+        return ENABLED
 
-    def _refusal(self, token, source: Source, removed: str, typed: str) -> str:
-        """Why no key may be sent now; "" if they may.
+    def _preview(self, token) -> bool:
+        return token.valid and token.preedit_active
 
-        Only the stretch from the match to the cursor is removed and retyped, so
-        only that stretch is checked: what comes before it is never touched. With
-        landed words that stretch ends with the spoken words (`source.tail`).
-        """
-        if not ENABLED:
-            return "off"
-        if not source.from_box:
-            return "no_box_text"
-        if not source.at_cursor:
-            return "target_not_at_cursor"
-        if reason := self._words_refusal(token, source):
-            return reason
+    def _blocked(self, token) -> str:
         if token.engine is None:
             return "no_engine"
         if token.sensitive or self._entry.private_field:
             return "private_field"
-        if not (self._entry.focused(token.engine) and self._memory.still(source)):
-            return "state_changed"
-        if len(removed) + len(source.tail) > MAX_TARGET_CHARS:
-            return "too_long"
-        if not _one_backspace_each(removed + source.tail + typed):
-            return "unsafe_characters"
-        return ""
+        return "" if self._entry.focused(token.engine) else "state_changed"
 
-    def replace_box(
+    def _send(
         self,
         token,
-        source: Source,
-        edit: Edit,
+        erase: int,
+        text: str,
+        kept: str,
         done: Callable[[Replacement], None],
     ) -> None:
-        """BackSpace back to the match, wait, retype. `done` runs exactly once.
-
-        Landed spoken words are removed in the same run, before the old text.
-        """
-        removed = source.text[edit.start :]
-        typed = edit.new + source.text[edit.end :]
-        if reason := self._refusal(token, source, removed, typed):
-            logger.info("Replacement refused reason=%s", reason)
-            done(Replacement.UNTOUCHED)
-            return
+        """BackSpace, wait, commit."""
         engine = token.engine
         self._entry.discard_passage(token)  # the spoken words leave the box
-        removal = self._removal = _Removal(
-            engine, typed, source.text[: edit.start], done
-        )
+        removal = self._removal = _Removal(engine, text, kept, done)
         self._memory.disturbed()  # SEC-013: forget the old text however this ends
-        for _ in range(len(removed) + len(source.tail)):
+        for _ in range(erase):
             engine.forward_key_event(IBus.KEY_BackSpace, BACKSPACE_KEYCODE, 0)
             engine.forward_key_event(IBus.KEY_BackSpace, BACKSPACE_KEYCODE, RELEASED)
         GLib.timeout_add(WAIT_MS, lambda: self._finish(removal))

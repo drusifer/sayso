@@ -7,6 +7,7 @@ made, so the module imports anywhere.
 """
 
 import ctypes
+import struct
 from collections.abc import Callable
 from ctypes import POINTER, byref, c_int, c_size_t, c_ssize_t, c_void_p, sizeof
 from dataclasses import dataclass
@@ -24,6 +25,7 @@ LPARAM = c_ssize_t
 
 INPUT_KEYBOARD = 1
 KEYEVENTF_KEYUP, KEYEVENTF_UNICODE = 0x0002, 0x0004
+BACKSPACE_SCAN, VK_V = 0x0E, 0x56
 MOD_NOREPEAT = 0x4000
 WM_HOTKEY = 0x0312
 PM_REMOVE = 0x0001
@@ -106,6 +108,22 @@ _ADVAPI32 = {
 }
 
 
+def _characters(units: list[int]) -> list:
+    """Down and up for each UTF-16 unit, typed as a character rather than a key."""
+    return [
+        KEYBDINPUT(wScan=unit, dwFlags=flags)
+        for unit in units
+        for flags in (KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)
+    ]
+
+
+def _presses(vk: int, scan: int = 0) -> list:
+    """A virtual key down and up."""
+    return [
+        KEYBDINPUT(wVk=vk, wScan=scan, dwFlags=flags) for flags in (0, KEYEVENTF_KEYUP)
+    ]
+
+
 def _declare(library, functions):
     for name, (result, arguments) in functions.items():
         function = getattr(library, name)
@@ -144,18 +162,33 @@ class Native:
         Characters, not keys: whatever the keyboard layout, and nothing in `text`
         can be Enter or Tab. An administrator window swallows them with no error.
         """
-        units = keys.units(text)
-        if not units:
+        inputs = _characters(keys.units(text))
+        return not inputs or self._send(inputs) == len(inputs)
+
+    def replace_text(self, erase: int, text: str, *, paste=False) -> bool | None:
+        """`erase` BackSpaces, then `text` or Ctrl+V, in one call nothing can split.
+
+        True if all were taken, False if none, None if only some. The caller sends
+        any new line or tab by pasting, never here.
+        """
+        inputs = _presses(keys.VK_BACK, BACKSPACE_SCAN) * erase
+        data = text.encode("utf-16-le")  # not `keys.units`: that cuts at one word
+        inputs += _characters([unit for (unit,) in struct.iter_unpack("<H", data)])
+        if paste:
+            control, v = _presses(keys.VK_CONTROL), _presses(VK_V)
+            inputs += [control[0], *v, control[1]]
+        if any(self.is_down(vk) for group in keys.MODIFIERS.values() for vk in group):
+            return False  # a held modifier can turn BackSpace into a command
+        sent = self._send(inputs) if inputs else 0
+        if sent == len(inputs):
             return True
-        events = (INPUT * (2 * len(units)))(
-            *(
-                INPUT(INPUT_KEYBOARD, _InputUnion(ki=KEYBDINPUT(wScan=unit, dwFlags=f)))
-                for unit in units
-                for f in (KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)
-            )
+        return None if sent else False
+
+    def _send(self, inputs: list) -> int:
+        events = (INPUT * len(inputs))(
+            *(INPUT(INPUT_KEYBOARD, _InputUnion(ki=each)) for each in inputs)
         )
-        sent = self._user32.SendInput(len(events), events, sizeof(INPUT))
-        return sent == len(events)
+        return self._user32.SendInput(len(events), events, sizeof(INPUT))
 
     def claim(self, ident: int, key: keys.Key) -> int:
         """Take `key` from every app. 0, or the Windows error that stopped it."""

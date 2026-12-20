@@ -68,7 +68,8 @@ processing, recovery and settings-error display:
 | `fix_match.py` | `fix OLD to NEW`, standard library only and pure: `parse_request()`, `find_replace()` returning an `Edit(start, end, new)` (`difflib` ratio at least 0.75, words under 4 characters exact, 1 to 3 word runs, best score then nearest the end then shorter, 32,000-character cap) |
 | `box_memory.py` | In memory only: what SaySo typed, the app's report and the last dictation; picks what a `fix` searches; after a replacement, `kept_before()` puts the untouched text before the edit back in front of what was typed |
 | `fix_delivery.py` | One outcome per `fix`, computed at once: `decide()` returns the `Edit` or why the words are kept (bare, no request, old over three words, case only, no match, nothing to fix); `deliver()` settles an edit as sent, uncertain or pasted |
-| `linux/field_replace.py` | The only code that removes committed text and holds the input method for it. BackSpace runs only from the cursor back to the match start (`removed = text[start:]`), then waits and commits `typed = new + text[end:]`; refusals look at that stretch only. On: `ENABLED = True` (owner's acceptance in `agents/switch/accepted-risks.json`) |
+| `replacer.py`, `replacement.py` | Shared replacement eligibility, edit span, text handling and delivery outcomes |
+| `linux/field_replace.py`, `win/replacer.py` | Native replacement edges. Linux forwards BackSpace and commits through IBus. Windows `fix` reads and sets the value of the original writable UI Automation Edit. Windows cleanup and `prompt` can use SendInput to replace dictated words. See [ADR-0025](DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux). |
 | `text_diff.py` | Character-level changes between original and cleaned text |
 | `other_models.py` | Tool-less one-shot Claude CLI call |
 | `cleanup_error.py` | `CleanupError`, the user-visible reason any cleanup step raises (`cleanup.py` re-exports it) |
@@ -106,27 +107,18 @@ they are not committed document text while the cleanup result is pending.
 After mic-off and final stream flush, a worker passes the completed transcript to the
 selected cleaner (`model_choice.py`). `CleanupMode` runs one such worker at a time and
 keeps only the latest pending session. Starting a new session revokes older automatic
-correction; late results and results after quit cannot edit the field. If the user moves
-on after releasing the mic, cleanup still runs and its result goes only to `Transcript`.
-Each new dictation clears `Transcript`. The owned raw
-preview is finalized once on failure, context loss/reset, a new session or quit. A
-valid completion commits only the corrected owned composition. Clients lacking preedit
-support receive raw committed words and explicit cleaned-result recovery instead.
+correction; stale results and results after quit cannot edit the field. Each new dictation
+clears Output text. The owned raw preview is finalized once on failure, context loss/reset,
+a new session or quit. A valid completion commits the corrected owned composition.
 
-**SEC-004 supersedes the earlier committed-span replacement design.** The only
-deletion code is the `fix` replacement (ADR-0016), which is switched on. Real GTK
-cursor movement can leave all cached surrounding-text evidence unchanged, so
-that evidence cannot authorize relative deletion. Cleanup therefore performs no
-deletion or replacement of committed document text. It relies on the input
-method's native composition lifecycle for its own visible preview. A cleaned
-result can be recovered from the window by explicit copy; raw text is never
-duplicated to recover from a cleanup failure. The revised real-client and model
-integration evidence passed in actual isolated GTK, including model-corrected
-commit, injected cleaner failure, native user navigation/reset and focus-out
-original finalization once. Earlier committed-rewrite probes are rejected design
-evidence, not acceptance. Programmatic cursor placement can relocate native
-composition according to toolkit behavior; not every such move is promised to
-cancel cleanup. No universal application or installed-app acceptance is claimed.
+Windows and Linux clients without preedit receive raw words as committed text. The
+[source trial in ADR-0025](DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux)
+attempts to replace those words for cleanup and `prompt` when the passage still qualifies.
+If the target is unavailable when the answer arrives, the window offers the result for copy.
+Windows also falls back if a shortcut modifier is held. A delivery that may have deleted text
+without inserting the replacement shows an uncertainty message. SEC-004 documents the risks
+of relying on cached cursor evidence. Native desktop verification and acceptance for ordinary
+enablement of the expanded scope remain pending.
 
 Every adapter offers `name`, `available`, `prepare()`, `clean(text, context, *, mode=CLEANUP)` and
 `cancel()`. `Best` and `First` offer the same, so the controller does not know it is
@@ -268,11 +260,14 @@ machine, and **Compare models**, **First** and **Best (Jev)** do not apply. `Cle
 reads the target from `box_memory` when the dictation ends, `fix_delivery.decide()` parses the
 request and calls `fix_match.find_replace()`, and the outcome is settled at once. A `fix` that
 is not a request, has no target or no match keeps the spoken words as dictated. The design is in
-`docs/sprints/ARCH_SPRINT5.md`. Replacement in the field is on: where the guards allow, the
-spoken words and old text are removed with BackSpace and the correction is typed. Otherwise
-delivery is by **Output text**, the marked change view (scrolled to the first change) and the
-clipboard, and the preview of the spoken words is discarded. A wrong near match can silently change words
-the owner did not mean to change; **Copy old text** is the recovery.
+`docs/sprints/ARCH_SPRINT5.md`. Both platforms use the shared matcher. Linux edits the
+available caret-bound text. Windows snapshots the original writable Edit before sending the
+spoken command. It writes the corrected whole value only when removing the landed command from
+the current value reconstructs the original exactly and the focus and value still match.
+Windows leaves unsupported controls intact
+and can offer a correction of the last dictation. A wrong near match can change unintended words.
+**Copy old text** is available for recovery after a write. See
+[ADR-0025](DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux) for trial limits.
 
 ### Data and diagnostics
 

@@ -17,6 +17,7 @@ from sayso.cleanup_mode import CleanupMode
 from sayso.comparison import Comparison, Result
 from sayso.model_choice import ModelChoice
 from sayso.model_switches import ModelSwitches
+from sayso.replacement import Replacement
 from sayso.text_diff import ADDED, REMOVED, SAME
 from sayso.ui.app import AppSession
 from tests.quick_helpers import item
@@ -172,7 +173,7 @@ def real_core_session(tmp_path, qt_app):
         valid=True,
     )
     entry.commit_passage.return_value = True
-    entry.replace_passage.return_value = True
+    entry.replace_passage.return_value = Replacement.SENT
     models = []
     for name in ("Codex", "Claude"):
         model = MagicMock(available=True, verdict="")
@@ -270,7 +271,7 @@ def test_real_working_and_manual_recovery_preserve_mode_context_and_plain_output
     session, models, entry, jobs, _ = real_core_session(tmp_path, qt_app)
     session.presentation.setCleanup(True)
     cleanup = session.runtime.cleanup
-    entry.replace_passage.return_value = False
+    entry.replace_passage.return_value = Replacement.UNTOUCHED
     models[0].clean.return_value = "<b>answer</b>"
     passage = cleanup.begin()
     passage.receive(words)

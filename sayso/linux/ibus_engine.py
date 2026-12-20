@@ -19,6 +19,7 @@ gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus
 
 from sayso.box_memory import BoxMemory
+from sayso.replacement import Replacement
 
 logger = logging.getLogger("sayso.ibus")
 
@@ -339,7 +340,12 @@ class IBusTextEntry:
         """After final words, normal typing finalizes raw composition."""
         token.released = True
 
-    def replace_passage(self, token: Passage, original: str, cleaned: str) -> bool:
+    def refresh_box(self, token) -> None:
+        """IBus reports the box as it changes, so there is nothing to fetch."""
+
+    def replace_passage(
+        self, token: Passage, original: str, cleaned: str
+    ) -> Replacement:
         """Commit corrected engine-owned composition; never delete document text."""
         if (
             token is not self._passage
@@ -352,11 +358,11 @@ class IBusTextEntry:
             or original != token.original
         ):
             self.invalidate_passage(token)
-            return False
+            return Replacement.UNTOUCHED
         token.valid = token.preedit_active = False
         _hide_preedit(token.engine)
         _commit(token.engine, cleaned)
-        return True
+        return Replacement.SENT
 
     def restore(self) -> None:
         """Goes back to the engine that was active before activate()."""

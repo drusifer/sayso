@@ -19,10 +19,25 @@ overrides. Setup preserves an existing venv. Windows uses F9 to toggle dictation
 or hold to talk, and stores settings/logs in `%LOCALAPPDATA%\sayso`. Configure the
 server in Settings. Windows desktop installation is not provided yet.
 
-Windows types raw words as they arrive, without an inline preview. Cleanup and
-`prompt` results are offered for copying instead of replacing those words. `fix`
-uses remembered dictation and offers **Copy correction**; check it, remove the old
-text and any spoken command, then paste. No destructive replacement is enabled.
+Windows types words as they arrive, without an inline preview, including words still
+arriving after you turn the mic off. For cleanup and `prompt`, SaySo presses
+BackSpace over its words and types the result. A result with a new line or tab is
+pasted instead, and SaySo puts your clipboard back afterwards.
+
+Where the app lets SaySo read the text before the cursor, SaySo leaves the box alone if
+that text no longer ends with your words. Where it does not, SaySo replaces what it
+typed, so **keep the cursor at the end of your dictation until the result arrives**:
+anything you typed there meanwhile would be removed instead.
+
+If focus changes or an app runs as administrator, the result can be offered in
+**Output text**. Your words stay private in password fields. Check the destination
+after a cleanup or prompt because apps can respond differently to BackSpace.
+
+For `fix`, SaySo finds the requested words anywhere in the focused edit control,
+then writes and checks its whole value through Windows accessibility. The caret can
+be anywhere. This requires an app that exposes a readable, writable plain-text value.
+If SaySo cannot read the whole field, it can offer a correction from your last
+dictation. Check the corrected text before pasting it yourself.
 
 The same models are available when their CLI authentication or API keys are present.
 Cleanup key files live alongside `stt.env` in `%LOCALAPPDATA%\sayso` on Windows,
@@ -237,8 +252,8 @@ With Cleanup on, words appear in the focused text field as a **live inline previ
 while you speak. They are finalized as document text after cleanup. Turning the mic
 off or releasing **Super+Z** closes the mic, receives the final words, then starts
 cleanup. The window shows **Cleaning text…** while the model is working; the corrected
-passage is inserted once when ready. Existing document text is never deleted to
-make room for a rewrite. With Cleanup off, words are inserted immediately as before.
+passage is inserted once when ready. Only words SaySo itself just typed are ever
+removed to make room for a rewrite. With Cleanup off, words are inserted immediately as before.
 The window then reports **Cleanup applied.** or **No edits needed.** Skipped or
 failed cleanup also sends a notification, including when the window is hidden.
 
@@ -255,15 +270,15 @@ what changed. The cleaned text is in **Output text**; **Copy cleaned text** copi
 that passage for you to paste yourself. Cleanup never copies by itself (only a
 [`fix`](#fix-command) correction does); raw words are not inserted twice.
 
-Some applications cannot show an inline preview. They receive ordinary raw words
-and use manual-copy recovery for the cleaned result. Support is not promised for
+Some applications cannot show an inline preview. They receive ordinary raw words,
+which SaySo then removes with BackSpace and retypes cleaned, under the same risk as
+[replacing in the box](#replacing-in-the-box). Support is not promised for
 every editor, terminal or Electron application. Password/private input contexts
 reported by IBus skip cleanup.
 
 The Qt app's real desktop navigation/focus checks remain pending. An application
 that moves its cursor programmatically may move its native composition instead
 of cancelling it; SaySo cannot promise every such move cancels cleanup.
-It still never deletes existing document text.
 
 When cleanup changes your text, the window shows it inline: removed characters are
 struck through on red and added characters are on green. It stays until the next
@@ -376,7 +391,7 @@ To use it:
 - **Risk of a wrong match:** a wrong near match can silently change words you did not
   mean to change; **Copy old text** is the recovery. SaySo shows the change marked.
   Check your box after a replacement, and check the marked change before you paste.
-- **What gets fixed:** the text before the cursor, when the app reports it. Without a
+- **What gets fixed on Linux:** the text before the cursor, when the app reports it. Without a
   report (terminals give none that is used), the text SaySo itself entered there, if
   it is still your input method and nothing has disturbed it. It stays your input method
   for 30 seconds after entering text, so that text counts, in terminals too. After that,
@@ -403,7 +418,7 @@ To use it:
   clipboard history or sync tools may keep it. A correction of several lines pasted
   into a terminal can run each line; check it first.
 
-##### Replacing in the box
+##### Replacing in the box on Linux
 
 **This is on.** The project's author accepted this risk on 2026-12-09, until 2027-03-09. There is
 no setting for it: turning it off takes a code change. It does not turn itself off, so
@@ -438,14 +453,12 @@ Try it first on text you can afford to lose. It works like this:
   the removal and the new text, nothing more is typed. You get the failure sound and
   **Your field may have changed. Check it: the old text may be gone.**, with **Copy old
   text** and **Copy correction** (after Quit, only the notification).
-- **Pasted instead,** with nothing removed: when the box could not be read for certain,
-  the `fix` words already in the box (no inline preview) are no longer right before the
-  cursor, the field is private, something changed meanwhile, the text from the changed
-  words to the cursor (plus any `fix` words in the box) is over 2,000 characters, or that
-  text or the new words hold more than one line, a tab, an invisible or combining
-  character, or most emoji. Having no inline preview does not by itself mean paste.
-  Terminals give no report that is used, so changes made there without a key press, such
-  as a mouse paste, are not seen.
+- **Pasted instead,** with nothing removed: when SaySo has no record of the text in your
+  box, the `fix` words already in the box (no inline preview) are no longer right before
+  the cursor, the field is private, or something changed meanwhile. New lines, tabs,
+  emoji and length do not stop a replacement. Having no inline preview does not by
+  itself mean paste. Terminals give no report that is used, so changes made there
+  without a key press, such as a mouse paste, are not seen.
 
 #### Choosing the model
 

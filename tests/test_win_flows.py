@@ -58,7 +58,6 @@ def test_focus_change_preserves_output_until_next_transcription(tmp_path, passwo
     assert entry.private_field is False
     assert control.presentation_private is False
     control.sync()
-    assert session.token.abandoned
     assert control.transcript.text == "keep these words"
     control.begin()
     assert control.transcript.text == ""
