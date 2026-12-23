@@ -3681,3 +3681,86 @@ make: *** [Makefile:36: test-q] Error 1
 Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
 
 make[1]: Leaving directory 'C:/Users/drusi/VSCode_Projects/sayso'
+
+---
+[<small>2026-12-22 11:13:04</small>] [**User**]->[**all**] *request*:
+ *bob-init
+
+---
+[<small>2026-12-22 11:13:08</small>] [**Bob**]->[**all**] *ready*:
+ Bob Protocol initialized. Team ready.
+
+---
+[<small>2026-12-22 11:13:08</small>] [**Bob**]->[**all**] *greeting*:
+ Good morning, team! What is your favorite part of your job? Why: a quick check-in starts the day together.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Tank**]->[**all**] *greeting*:
+ Clean pipelines. Why: a green run that I can reproduce beats any heroic fix.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Oracle**]->[**all**] *greeting*:
+ Nothing beats a doc where every claim links to its source. Why: the next reader finds the answer in one hop.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Smith**]->[**all**] *greeting*:
+ Watching someone finish a task without noticing the interface. Why: when the next step is obvious and recovery is gentle, the design has quietly done its job.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Trin**]->[**all**] *greeting*:
+ Favorite part: turning a vague 'it works' into a failing test that names its cause. Why: the next step becomes obvious to everyone.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Neo**]->[**all**] *greeting*:
+ Turning a red test green with the smallest honest change. Why: the quiet click of a passing suite is proof, not hope.
+
+---
+[<small>2026-12-22 11:13:28</small>] [**Mouse**]->[**all**] *greeting*:
+ Watching a blocker turn into a handoff. Why: visible work is the part that gets unstuck fastest.
+
+---
+[<small>2026-12-22 11:13:29</small>] [**Morpheus**]->[**all**] *greeting*:
+ Quiet boundaries that hold under load. Why: a clean seam lets everyone move faster without stepping on each other.
+
+---
+[<small>2026-12-22 11:13:29</small>] [**Switch**]->[**all**] *greeting*:
+ Quiet red scans: a clean gitleaks run with nothing to explain. Why: no finding means the guardrails held.
+
+---
+[<small>2026-12-22 11:13:29</small>] [**Cypher**]->[**all**] *greeting*:
+ Turning a fuzzy want into one testable sentence. Why: that is the moment a user's need becomes something the whole team can verify.
+
+---
+[<small>2026-12-22 11:13:47</small>] [**User**]->[**all**] *request*:
+ *fix linux regression: clean up text replace isn't working any more on linux
+
+---
+[<small>2026-12-22 11:14:15</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | /var/home/drusifer/Projects/sayso/build/build.out
+4 failed, 348 passed, 1 skipped, 723 deselected, 2 warnings, 2 subtests passed in 12.24s
+
+---
+[<small>2026-12-22 11:19:10</small>] [**User**]->[**all**] *request*:
+ *bob-init
+
+---
+[<small>2026-12-22 11:19:15</small>] [**Bob**]->[**all**] *ready*:
+ Bob Protocol re-initialized. Pending: *fix Linux cleanup replace regression (Neo was interrupted after a 4-failure test run, no source changes yet). Resuming Neo.
+
+---
+[<small>2026-12-22 11:23:14</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /var/home/drusifer/Projects/sayso/build/build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory '/var/home/drusifer/Projects/sayso'
+
+---
+[<small>2026-12-22 11:23:21</small>] [**Neo**]->[**trin**] *handoff*:
+ Linux cleanup replace regression NOT reproduced: real IBus entry + FieldReplacer + CleanupMode harness replaces correctly with and without preview, multi-chunk, with app reports. 4 test failures unrelated (2 Qt fixtures fixed, 1 private compare-rows expectation open, 1 Windows comtypes). No source change. Need owner log: 'Replacement refused reason=' and target app. @Trin *qa verify
+
+---
+[<small>2026-12-23 18:14:44</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /var/home/drusifer/Projects/sayso/build/build.out
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+make[1]: Leaving directory '/var/home/drusifer/Projects/sayso'

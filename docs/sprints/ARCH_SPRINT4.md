@@ -37,7 +37,7 @@ Prompt mode reuses Nerd-Dock's existing desktop and external-provider boundaries
 
 ### Trust Boundary Shift (Security-Critical)
 In ordinary cleanup mode, both the transcript and surrounding field text are treated strictly as quoted data. In prompt mode, the spoken transcript *intentionally* crosses into evaluated instructions. To contain this trust boundary:
-1. **No field context egress or indirect injection:** Surrounding text from the focused field (`session.token.context`) is **never** read or sent in prompt mode (enforced at both `CleanupMode` and `request_text` / `JevJudge`). Untrusted text already in an editor, browser, or terminal cannot hijack prompt execution.
+1. **No field context egress or indirect injection:** Surrounding text from the focused field (`session.context`, read from the shared `BoxMemory`) is **never** read or sent in prompt mode (enforced at both `CleanupMode` and `request_text` / `JevJudge`). Untrusted text already in an editor, browser, or terminal cannot hijack prompt execution.
 2. **Cleanup rules excluded:** `rules.txt` and `rubric.RULES` are never read or sent in prompt mode, preventing cleanup rules from causing false refusals or leaking irrelevant instructions.
 3. **`names.txt` kept as bounded data:** `~/.config/nerd-dock/names.txt` is supplied as a JSON-encoded string array of spelling hints only, preserving fail-loud validation (ADR-0013).
 4. **Hard tool-less enforcement at every adapter:** Prompt instructions tell models not to use tools, but security relies on hard CLI flags, ACP/JSON-RPC permission denial, empty API tool lists, and output/event rejection — never prompt text alone.

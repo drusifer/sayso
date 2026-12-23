@@ -100,7 +100,12 @@ class TestHotkey(unittest.TestCase):
         self.assertEqual(self.problems, ["Another app already uses F9."] * 2)
 
     def test_the_key_is_read_from_a_real_message(self):
-        native = Native(user32=_Anything(), kernel32=_Anything(), advapi32=_Anything())
+        native = Native(
+            user32=_Anything(),
+            kernel32=_Anything(),
+            advapi32=_Anything(),
+            last_error=lambda: 0,  # `ctypes.get_last_error` exists only on Windows
+        )
         message = MSG(message=WM_HOTKEY, wParam=IDENT)
         self.assertEqual(native.hotkey(ctypes.addressof(message)), IDENT)
         message.message = 0

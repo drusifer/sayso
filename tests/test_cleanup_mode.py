@@ -23,7 +23,7 @@ def mode(tmp_path):
 
     entry.commit_passage.side_effect = deliver
     entry.begin_passage.side_effect = lambda preview: (
-        SimpleNamespace(sensitive=False, context="") if preview else None
+        SimpleNamespace(sensitive=False) if preview else None
     )
     entry.replace_passage.return_value = Replacement.SENT
     cleaner = MagicMock(available=True)
@@ -438,7 +438,7 @@ def test_prompt_command_strips_trigger_omits_context_and_inserts_plain_answer(tm
     control.set_enabled(True)
     applied = control.on_applied = MagicMock()
     session = control.begin()
-    session.token.context = "untrusted text already in editor"
+    session.context = "untrusted text already in editor"
     session.receive("Prompt: list three colors ")
     control.finish(session)
     assert control.mode == PROMPT
@@ -575,7 +575,7 @@ def test_non_trigger_words_stay_in_cleanup_mode(tmp_path, spoken):
     control, cleaner, _entry, jobs = mode(tmp_path)
     control.set_enabled(True)
     session = control.begin()
-    session.token.context = "surrounding editor text"
+    session.context = "surrounding editor text"
     session.receive(spoken)
     control.finish(session)
     jobs.pop()()
@@ -614,7 +614,7 @@ def test_prompt_mode_passes_identical_input_text_and_mode_to_comparison_and_choo
     cleaner.clean.return_value = "TCP is reliable."
     control.set_enabled(True)
     session = control.begin()
-    session.token.context = "secret field text"
+    session.context = "secret field text"
     session.receive("Prompt: explain TCP ")
     control.finish(session)
     comparison.start.assert_called_once_with("explain TCP", "", mode=PROMPT)

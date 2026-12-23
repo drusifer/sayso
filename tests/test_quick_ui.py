@@ -329,7 +329,10 @@ def test_enabled_waiting_box_keeps_body_and_selection_when_answer_arrives(app):
     before = body.height()
     top = body.mapToScene(QPointF()).y()
     assert not item(session, "result-B").property("visible")
-    core.cleanup.comparison.results = (Result("A", "0.1s", ((SAME, "Answer"),)),)
+    core.cleanup.comparison.results = (
+        Result("A", "0.1s", ((SAME, "Answer"),)),
+        Result("B", "Off", on=False),  # the configured models stay listed
+    )
     session.refresh()
     assert item(session, "result-A") is body
     assert body.height() == before

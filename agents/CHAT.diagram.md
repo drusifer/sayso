@@ -1270,3 +1270,56 @@ sequenceDiagram
     Trin->>Bob: "handoff"
     Note right of Trin: "WIN-6 whole-control QA<br/>PASS for owner-led<br/>disposable fix trial.<br/>Seven focused synthetic<br/>checks passed after<br/>command-provenance<br/>correction,…"
 ```
+
+## 📅 2026-12-22
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Bob
+    participant Tank
+    participant Oracle
+    participant Smith
+    participant Trin
+    participant Neo
+    participant Mouse
+    participant Morpheus
+    participant Switch
+    participant Cypher
+    Note over User,Cypher: 📅 2026-12-22
+    User->>All: "request"
+    Note right of User: "*bob-init"
+    Bob->>All: "ready"
+    Note right of Bob: "Bob Protocol<br/>initialized. Team ready."
+    Bob->>All: "greeting"
+    Note right of Bob: "Good morning, team! What<br/>is your favorite part of<br/>your job? Why: a quick<br/>check-in starts the day<br/>together."
+    Tank->>All: "greeting"
+    Note right of Tank: "Clean pipelines. Why: a<br/>green run that I can<br/>reproduce beats any<br/>heroic fix."
+    Oracle->>All: "greeting"
+    Note right of Oracle: "Nothing beats a doc<br/>where every claim links<br/>to its source. Why: the<br/>next reader finds the<br/>answer in one hop."
+    Smith->>All: "greeting"
+    Note right of Smith: "Watching someone finish<br/>a task without noticing<br/>the interface. Why: when<br/>the next step is obvious<br/>and recovery is gentle,<br/>the design has qu…"
+    Trin->>All: "greeting"
+    Note right of Trin: "Favorite part: turning a<br/>vague 'it works' into a<br/>failing test that names<br/>its cause. Why: the next<br/>step becomes obvious to<br/>everyone."
+    Neo->>All: "greeting"
+    Note right of Neo: "Turning a red test green<br/>with the smallest honest<br/>change. Why: the quiet<br/>click of a passing suite<br/>is proof, not hope."
+    Mouse->>All: "greeting"
+    Note right of Mouse: "Watching a blocker turn<br/>into a handoff. Why:<br/>visible work is the part<br/>that gets unstuck<br/>fastest."
+    Morpheus->>All: "greeting"
+    Note right of Morpheus: "Quiet boundaries that<br/>hold under load. Why: a<br/>clean seam lets everyone<br/>move faster without<br/>stepping on each other."
+    Switch->>All: "greeting"
+    Note right of Switch: "Quiet red scans: a clean<br/>gitleaks run with<br/>nothing to explain. Why:<br/>no finding means the<br/>guardrails held."
+    Cypher->>All: "greeting"
+    Note right of Cypher: "Turning a fuzzy want<br/>into one testable<br/>sentence. Why: that is<br/>the moment a user's need<br/>becomes something the<br/>whole team can verify."
+    User->>All: "request"
+    Note right of User: "*fix linux regression:<br/>clean up text replace<br/>isn't working any more<br/>on linux"
+    User->>All: "request"
+    Note right of User: "*bob-init"
+    Bob->>All: "ready"
+    Note right of Bob: "Bob Protocol re-<br/>initialized. Pending:<br/>*fix Linux cleanup<br/>replace regression (Neo<br/>was interrupted after a<br/>4-failure test run, no<br/>source chan…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "Linux cleanup replace<br/>regression NOT<br/>reproduced: real IBus<br/>entry + FieldReplacer +<br/>CleanupMode harness<br/>replaces correctly with<br/>and without…"
+```

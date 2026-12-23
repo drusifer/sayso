@@ -30,7 +30,6 @@ class Feed(unittest.TestCase):
             _capabilities=1,
             _sensitive=False,
             _terminal=False,
-            field_text=lambda: "",
             get_surrounding_text=MagicMock(),
             commit_text=MagicMock(),
             delete_surrounding_text=MagicMock(),

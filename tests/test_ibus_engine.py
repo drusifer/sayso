@@ -23,7 +23,6 @@ class TestPassage(unittest.TestCase):
             _passage=None,
             _capabilities=1,
             _sensitive=False,
-            field_text=lambda: "",
             get_surrounding_text=MagicMock(),
             commit_text=MagicMock(),
             delete_surrounding_text=MagicMock(),
@@ -144,17 +143,6 @@ class TestPassage(unittest.TestCase):
             self.entry.replace_passage(token, "hello ", "Hello."), Replacement.UNTOUCHED
         )
         self.field.commit_text.assert_called_once()
-
-    def test_field_text_is_read_only_when_supported_and_not_private(self) -> None:
-        text = MagicMock()
-        text.get_text.return_value = "Dear Sam, "
-        field = MagicMock(_sensitive=False, _capabilities=33)
-        field.get_surrounding_text.return_value = (text, 10, 10)
-        self.assertEqual(SaySoEngine.field_text(field), "Dear Sam, ")
-        field._capabilities = 1
-        self.assertEqual(SaySoEngine.field_text(field), "")
-        field._capabilities, field._sensitive = 33, True
-        self.assertEqual(SaySoEngine.field_text(field), "")
 
     def test_shortcut_release_after_stop_keeps_composition(self) -> None:
         token = self.dictate()

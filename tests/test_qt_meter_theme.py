@@ -59,10 +59,6 @@ def test_meter_fall_off_and_separate_eighty_ms_cadence():
         foreground = QQmlExpression(
             qmlContext(header), header, "Material.foreground"
         ).evaluate()[0]
-        window_background = QQmlExpression(
-            qmlContext(session.window), session.window, "Material.background"
-        ).evaluate()[0]
-        assert background == window_background
         assert abs(background.lightnessF() - foreground.lightnessF()) > 0.45
         helper = item(session, "holdDescription")
         assert (

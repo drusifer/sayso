@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlExpression, qmlContext
 
@@ -20,6 +21,7 @@ from sayso.model_switches import ModelSwitches
 from sayso.replacement import Replacement
 from sayso.text_diff import ADDED, REMOVED, SAME
 from sayso.ui.app import AppSession
+from sayso.ui.comparison_model import ROLES
 from tests.quick_helpers import item
 from tests.test_qt_app import runtime
 
@@ -167,10 +169,8 @@ def test_main_diff_choice_and_compare_hide_do_not_rewrite_field(qt_app):
 
 def real_core_session(tmp_path, qt_app):
     entry = MagicMock(private_field=False)
-    entry.begin_passage.side_effect = lambda **kwargs: SimpleNamespace(
-        sensitive=False,
-        context="field context",
-        valid=True,
+    entry.begin_passage.side_effect = lambda preview: (
+        SimpleNamespace(sensitive=False, valid=True) if preview else None
     )
     entry.commit_passage.return_value = True
     entry.replace_passage.return_value = Replacement.SENT
@@ -236,6 +236,7 @@ def test_comparison_choice_survives_late_primary_answer_without_field_rewrite(
     cleanup = session.runtime.cleanup
     session.presentation.setCleanup(True)
     session.presentation.setCompare(True)
+    cleanup.memory.reported("field context")  # as a platform entry reports the box
     passage = cleanup.begin()
     passage.receive("words ")
     cleanup.finish(passage)
@@ -273,6 +274,7 @@ def test_real_working_and_manual_recovery_preserve_mode_context_and_plain_output
     cleanup = session.runtime.cleanup
     entry.replace_passage.return_value = Replacement.UNTOUCHED
     models[0].clean.return_value = "<b>answer</b>"
+    cleanup.memory.reported("field context")  # as a platform entry reports the box
     passage = cleanup.begin()
     passage.receive(words)
     cleanup.finish(passage)
@@ -296,7 +298,7 @@ def test_real_working_and_manual_recovery_preserve_mode_context_and_plain_output
 @pytest.mark.parametrize(
     ("case", "reason"),
     [
-        ("private", "private field"),
+        ("private", "Password field"),
         ("overflow", "too long"),
         ("stream", "final words were not confirmed"),
         ("model", "model unavailable"),
@@ -336,6 +338,23 @@ def test_real_skip_and_error_reasons_reach_view_without_model_or_private_leak(
     session.close()
 
 
+def assert_only_model_names(model, secret: str) -> None:
+    """Rows keep each configured model's name, and nothing from the private words."""
+    assert model.rowCount() > 0
+    for row in range(model.rowCount()):
+        data = {
+            name: model.data(model.index(row), Qt.UserRole + number)
+            for number, name in enumerate(ROLES)
+        }
+        assert data["resultId"]
+        assert secret not in data["summary"]  # a neutral status line is fine
+        assert not data["segments"]
+        assert data["score"] is None
+        assert data["seconds"] is None
+        assert not data["picked"]
+        assert not data["chosen"]
+
+
 def test_private_new_passage_clears_old_boxes_and_suppresses_late_answers(
     qt_app,
     tmp_path,
@@ -358,8 +377,8 @@ def test_private_new_passage_clears_old_boxes_and_suppresses_late_answers(
     jobs.pop()()
     session.refresh()
     assert item(session, "outputText").property("text") == ""
-    assert "private field" in item(session, "cleanupStatus").property("text")
-    assert session.presentation.comparisons.rowCount() == 0
+    assert "Password field" in item(session, "cleanupStatus").property("text")
+    assert_only_model_names(session.presentation.comparisons, "secret")
     assert qt_app.clipboard().text() == "unchanged"
     entry.replace_passage.assert_not_called()
     session.close()

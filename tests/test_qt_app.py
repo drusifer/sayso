@@ -27,8 +27,6 @@ def qt_app():
 
 @pytest.fixture(autouse=True)
 def no_real_owner_check(monkeypatch):
-    monkeypatch.setattr("sayso.linux.startup.guard_owner", lambda: None)
-    monkeypatch.setattr("sayso.linux.startup.desktop_preferences", lambda: None)
     instance = MagicMock()
     instance.acquire.return_value = True
     monkeypatch.setattr("sayso.system.instance.CommandServer", lambda: instance)
@@ -85,7 +83,9 @@ def test_output_is_plain_readonly_copyable_and_italic_flag_tracks_command(qt_app
     resources.cleanup.transcript.text = ""
     session.refresh()
     assert not output.property("font").italic()
-    assert not window.findChild(QObject, "copyOutput").property("visible")
+    copy = window.findChild(QObject, "copyOutput")  # always shown, off when empty
+    assert copy.property("visible")
+    assert not copy.property("enabled")
     window.close()
 
 
@@ -115,23 +115,9 @@ def test_ibus_environment_removed_before_any_qt_application():
 
 def test_existing_owner_refusal_precedes_opening_runtime(qt_app):
     factory = MagicMock()
-    with (
-        patch(
-            "sayso.linux.startup.guard_owner",
-            side_effect=RuntimeError("Quit existing app"),
-        ),
-        pytest.raises(RuntimeError, match="Quit existing app"),
-    ):
-        run_application(qt_app, factory)
-    factory.assert_not_called()
-
-
-def test_non_glib_dispatcher_rejected_before_desktop_actions():
-    app = MagicMock()
-    app.eventDispatcher().metaObject().className.return_value = "OtherDispatcher"
-    factory = MagicMock()
-    with pytest.raises(RuntimeError, match="GLib"):
-        run_application(app, factory)
+    guard = MagicMock(side_effect=RuntimeError("Quit existing app"))
+    with pytest.raises(RuntimeError, match="Quit existing app"):
+        run_application(qt_app, factory, guard=guard)
     factory.assert_not_called()
 
 

@@ -495,6 +495,7 @@ def test_pasting_presses_control_v_after_the_backspaces():
 
 
 def test_a_slow_text_read_refuses_that_read_and_nothing_else():
+    pytest.importorskip("comtypes")  # the probe's worker thread starts COM
     probe, release = Privacy(), Event()
     reader = Privacy()
     reader._read_before = lambda _count: release.wait(3)

@@ -27,8 +27,6 @@ ENGINE_NAME = "sayso"
 COMPONENT_NAME = "io.github.drusifer.SaySo"
 FALLBACK_ENGINE = "xkb:us::eng"
 MAX_PASSAGE_CHARS = 32768
-MAX_CONTEXT_CHARS = 8000
-SURROUNDING_CAPABILITY = 32  # IBus.Capabilite.SURROUNDING_TEXT
 RELEASED = 1 << 30  # IBus.ModifierType.RELEASE_MASK
 # The hold to talk keys. Either coming up means the key is no longer held.
 SHORTCUT_KEYS = frozenset((IBus.KEY_Super_L, IBus.KEY_Super_R, IBus.KEY_z, IBus.KEY_Z))
@@ -61,7 +59,6 @@ class Passage:
     released: bool = False  # the mic is off; final words may still be coming
     abandoned: bool = False  # the user moved on: add nothing more to the field
     reason: str = "preview_unavailable"
-    context: str = ""  # text already in the field, reference for cleanup only
     landed: str = ""  # words of this passage the app now holds as ordinary text
 
 
@@ -137,15 +134,6 @@ class SaySoEngine(IBus.Engine):
     def do_focus_in(self) -> None:
         SaySoEngine.current = self
         self.get_surrounding_text()
-
-    def field_text(self) -> str:
-        """What the app reports around the cursor; empty if it reports nothing."""
-        if self._sensitive or not self._capabilities & SURROUNDING_CAPABILITY:
-            return ""
-        text, cursor, _anchor = self.get_surrounding_text()
-        value = text.get_text() or ""
-        start = max(0, min(cursor - MAX_CONTEXT_CHARS // 2, len(value)))
-        return value[start : start + MAX_CONTEXT_CHARS]
 
     def do_focus_out(self) -> None:
         _native_finished(self, "focus_out")
@@ -271,8 +259,6 @@ class IBusTextEntry:
         engine = SaySoEngine.current
         sensitive = bool(getattr(engine, "_sensitive", False)) if engine else False
         token = Passage(engine=engine, sensitive=sensitive)
-        if engine is not None and not sensitive:
-            token.context = engine.field_text()  # before our preview appears
         self._passage = token
         token.valid = bool(
             engine is not None

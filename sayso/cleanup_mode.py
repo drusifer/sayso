@@ -25,6 +25,8 @@ from sayso.voice_command import (
 
 logger = logging.getLogger("sayso.cleanup_mode")
 
+MAX_CONTEXT_CHARS = 8000  # the text nearest the cursor is the useful part
+
 UNAVAILABLE = "Cleanup model not set up. Sign in to its CLI, or add its API key."
 
 _COPY: dict[Mode, dict[str, str]] = {
@@ -60,6 +62,7 @@ class Session:
 
     enabled: bool
     token: object = None
+    context: str = ""  # the box's text before this dictation: reference only
     text: str = ""
     input_text: str = ""
     mode: Mode = CLEANUP
@@ -203,6 +206,10 @@ class CleanupMode:
         self.transcript.clear()  # Output text starts empty with each Super+Z
         token = self._entry.begin_passage(preview=self.enabled)
         session = Session(self.enabled, token)
+        if not self._is_private(session):
+            # What the box holds before our preview appears, on every platform.
+            box = self.memory.target(pending_words=True) or ""
+            session.context = box[-MAX_CONTEXT_CHARS:]
         self._sessions.append(session)
         self._latest = session
         self._presentation_key += 1
@@ -261,11 +268,6 @@ class CleanupMode:
         self.transcript.clear()
         session.text = ""
         self.error = "Password field: speech is not kept in Output or sent for cleanup."
-
-    @staticmethod
-    def _context(session: Session) -> str:
-        context = getattr(session.token, "context", "")
-        return context if isinstance(context, str) else ""
 
     def release(self, session: Session) -> None:
         """Mic off: show what has arrived, then watch for the user moving on."""
@@ -385,9 +387,7 @@ class CleanupMode:
             self._launch(session)
 
     def _model_context(self, session: Session) -> str:
-        if session.mode == PROMPT:
-            return ""
-        return self._context(session)
+        return "" if session.mode == PROMPT else session.context
 
     def _launch(self, session: Session) -> None:
         self._busy = True
@@ -399,9 +399,10 @@ class CleanupMode:
         if self.comparison:
             report = self.comparison.start(text, context, mode=session.mode)
         logger.info(
-            "Cleanup phase=started mode=%s input_chars=%d",
+            "Cleanup phase=started mode=%s input_chars=%d context_chars=%d",
             session.mode,
             len(text),
+            len(context),
         )
 
         def work() -> None:
@@ -497,6 +498,7 @@ class CleanupMode:
             self._entry.invalidate_passage(session.token)
             return
         if self._moved_on(session):
+            logger.info("Cleanup phase=kept_aside reason=moved_on")
             self._keep_aside(session, value, error)
             return
         self.error = error
@@ -515,6 +517,18 @@ class CleanupMode:
 
     def _apply(self, session: Session, value: str) -> None:
         """Put the answer in the field, or keep the words and offer it."""
+        token = session.token
+        logger.info(
+            "Cleanup phase=apply mode=%s words_chars=%d input_chars=%d "
+            "output_chars=%d same_as_words=%s preview=%s landed_chars=%d",
+            session.mode,
+            len(session.text),
+            len(session.input_text),
+            len(value),
+            value.strip() == session.text.strip(),
+            bool(getattr(token, "preedit_active", False)),
+            len(getattr(token, "landed", "") or ""),
+        )
         if session.mode == CLEANUP and value.strip() == session.text.strip():
             # Nothing improved: just drop the underline, with no "improved" sound.
             self._entry.invalidate_passage(session.token)
@@ -528,6 +542,7 @@ class CleanupMode:
             self._replaced(session, value, replacement, outcome)
 
         outcome = self._entry.replace_passage(session.token, session.text, replacement)
+        logger.info("Cleanup phase=preview_swap outcome=%s", outcome.value)
         if outcome is Replacement.SENT:
             settle(outcome)  # a live preview was swapped
         else:  # the words are ordinary text in the box

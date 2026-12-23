@@ -59,7 +59,6 @@ class Desk:
             _capabilities=SURROUNDING | (PREEDIT if preview else 0),
             _sensitive=False,
             _terminal=False,
-            field_text=lambda: "",
             get_surrounding_text=MagicMock(),
             commit_text=lambda text: self.entered.append(text.get_text()),
             delete_surrounding_text=MagicMock(),

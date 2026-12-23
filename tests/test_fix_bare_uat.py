@@ -41,6 +41,8 @@ class App(Box):
 
     def __init__(self, tmp_path, monkeypatch, kind: str) -> None:
         super().__init__(tmp_path, monkeypatch, preview=False)
+        # No cleaned answer: the dictated words stay, so only `fix` changes the box.
+        self.cleaner.clean.return_value = ""
         self.reports = kind != "silent"
         self.screen = TYPED_BY_HAND
         self.field._capabilities = SURROUNDING if self.reports else 0

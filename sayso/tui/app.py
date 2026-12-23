@@ -90,7 +90,8 @@ class SaySoTui(App):
 
     def update_meter(self) -> None:
         self._shown, lit, tone = meter_state(self.presentation.level, self._shown)
-        self.query_one("#meter", Static).update(render.meter_text(lit, tone))
+        for meter in self.query("#meter"):  # gone once the screen closes
+            meter.update(render.meter_text(lit, tone))
 
     def _copy(self, intent) -> None:
         if intent is not None:

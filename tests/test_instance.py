@@ -176,6 +176,7 @@ def test_partial_and_repeated_frames_never_dispatch_and_idle_clients_expire(
 def test_client_never_waits_forever_for_a_hung_server(qt_app, directory):
     endpoint = directory / "ipc"
     native = QLocalServer()
+    native.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)  # as shipped
     assert native.listen(endpoint_name(endpoint))
     try:
         with pytest.raises(TimeoutError):
@@ -281,6 +282,7 @@ def test_client_rejects_malformed_or_oversized_reply(qt_app, directory, reply):
         "from PySide6.QtCore import QCoreApplication,QTimer\n"
         "from PySide6.QtNetwork import QLocalServer\n"
         "app=QCoreApplication([]); server=QLocalServer(); clients=[]\n"
+        "server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)\n"
         "def accept():\n"
         "    client=server.nextPendingConnection(); clients.append(client)\n"
         "    def respond():\n"
