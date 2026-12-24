@@ -2,9 +2,10 @@
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from sayso import server_config
+from sayso import __version__, server_config
 from sayso.cleanup_error import CleanupError
 from sayso.settings import (
+    HOTKEY_NOTE,
     MODELS_NOTE,
     NAMES_NOTE,
     RULES_NOTE,
@@ -35,6 +36,9 @@ class SettingsEditor(QObject):
             ],
             "rules": draft.rules,
             "names": draft.names,
+            "hotkey": draft.hotkey,
+            "hotkeyNote": HOTKEY_NOTE,
+            "version": __version__,
             "locked": dict(draft.locked),
             "message": self._message,
             "serverNote": SERVER_NOTE,
@@ -72,6 +76,11 @@ class SettingsEditor(QObject):
             self._draft.rules = value
 
     @Slot(str)
+    def setHotkey(self, value):  # noqa: N802
+        if self._draft:
+            self._draft.hotkey = value
+
+    @Slot(str)
     def setNames(self, value):  # noqa: N802
         if self._draft:
             self._draft.names = value
@@ -94,6 +103,7 @@ class SettingsEditor(QObject):
                 models=draft.models,
                 rules=draft.rules,
                 names=draft.names,
+                hotkey_text=draft.hotkey,
             )
         except (ValueError, CleanupError) as error:
             self._message = str(error)

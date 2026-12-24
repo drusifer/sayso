@@ -55,6 +55,16 @@ Dialog {
                 onAccepted: dialog.editor.save()
             }
             CheckBox { id: reveal; objectName: "revealKey"; text: "Show API key" }
+            Label { text: "Hotkey" }
+            Label { text: dialog.editor.fields.hotkeyNote || ""; wrapMode: Text.WordWrap; font: dialog.helperFont; color: dialog.helperColor; Layout.fillWidth: true }
+            TextField {
+                objectName: "hotkey"
+                text: dialog.editor.fields.hotkey || ""
+                Accessible.name: "Hotkey"
+                Layout.fillWidth: true
+                onTextEdited: dialog.editor.setHotkey(text)
+                onAccepted: dialog.editor.save()
+            }
             Label { text: "Models" }
             Label { text: dialog.editor.fields.modelsNote || ""; wrapMode: Text.WordWrap; font: dialog.helperFont; color: dialog.helperColor; Layout.fillWidth: true }
             Repeater {
@@ -98,6 +108,12 @@ Dialog {
                 Accessible.name: "Names and terms"
                 Layout.fillWidth: true
                 onTextChanged: if (activeFocus) dialog.editor.setNames(text)
+            }
+            Label {
+                objectName: "settingsVersion"
+                text: "SaySo " + (dialog.editor.fields.version || "")
+                font: dialog.helperFont
+                color: dialog.helperColor
             }
             Label {
                 objectName: "settingsStatus"

@@ -1,4 +1,4 @@
-"""How Super+Z behaves: toggle the mic, or hold to talk. The choice is saved.
+"""How the hotkey behaves: toggle the mic, or hold to talk. The choice is saved.
 
 Toggle uses the installed GNOME shortcut, which also starts SaySo. Hold needs
 the release, so it takes that key and binds it through the desktop portal. That key
@@ -10,6 +10,7 @@ import subprocess  # nosec B404
 from collections.abc import Callable
 from pathlib import Path
 
+from sayso import hotkey
 from sayso.system.paths import config_file
 
 logger = logging.getLogger("sayso.talk_mode")
@@ -43,6 +44,7 @@ class TalkMode:
         self._path = path
         self._set_autostart = set_autostart
         self.hold = saved_hold(path)
+        self._applied = hotkey.load()
         self.on_change: Callable[[], None] = lambda: None
         self.on_error: Callable[[str], None] = lambda _reason: None
 
@@ -61,6 +63,12 @@ class TalkMode:
         except OSError:
             logger.exception("The talk mode was not saved")
         self._sync_autostart(hold)
+
+    def rebind(self) -> None:
+        """Moves the key to the saved hotkey, if it was changed."""
+        if hotkey.load() != self._applied:
+            self._dictation.stop()
+            self._apply()
 
     def shutdown(self) -> None:
         """Leaves Super+Z able to start SaySo again."""
@@ -84,6 +92,7 @@ class TalkMode:
         self._apply()
 
     def _apply(self) -> None:
+        self._applied = hotkey.load()
         if not self.hold:
             self._portal.close()
             self._give_toggle_key(True)

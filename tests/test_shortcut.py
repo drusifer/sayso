@@ -53,10 +53,9 @@ class TestShortcut(unittest.TestCase):
         shortcut.set_enabled(True, settings)
         self.assertEqual(settings.read(shortcut.OUR_PATH, "binding"), "<Super>z")
         item = f"{shortcut.ITEM_SCHEMA}:{shortcut.OUR_PATH}"
-        settings("set", item, "binding", repr("F9"))  # moved by the user
-        shortcut.set_enabled(False, settings)
-        shortcut.set_enabled(True, settings)
-        self.assertEqual(settings.read(shortcut.OUR_PATH, "binding"), "F9")
+        settings("set", item, "binding", repr("F9"))  # an old hotkey
+        shortcut.set_enabled(True, settings)  # the saved hotkey wins
+        self.assertEqual(settings.read(shortcut.OUR_PATH, "binding"), "<Super>z")
 
 
 if __name__ == "__main__":

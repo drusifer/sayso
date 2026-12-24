@@ -7,6 +7,7 @@ import pytest
 
 from sayso.cleanup import MAX_INPUT_CHARS
 from sayso.system.win_hotkey import IDENT, WinHotkey
+from sayso.win import keys
 from sayso.win.host import filter_streams as filtered_streams
 from sayso.win.native import MSG, WM_HOTKEY, Native, Window
 from sayso.win.privacy import Focus
@@ -58,7 +59,9 @@ def qt():
 class TestHotkey(unittest.TestCase):
     def setUp(self):
         self.native, self.events, self.problems = FakeNative(), [], []
-        self.key = WinHotkey(lambda: self.events.append("toggle"), self.native)
+        self.key = WinHotkey(
+            lambda: self.events.append("toggle"), self.native, keys.CANDIDATES[0]
+        )
         self.key.on_problem = self.problems.append
         self.addCleanup(self.key.close)
 

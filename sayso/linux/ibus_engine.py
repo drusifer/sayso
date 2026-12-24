@@ -12,12 +12,14 @@ import subprocess  # nosec B404
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 
 import gi
 
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus
 
+from sayso import hotkey
 from sayso.box_memory import BoxMemory
 from sayso.replacement import Replacement
 
@@ -28,23 +30,50 @@ COMPONENT_NAME = "io.github.drusifer.SaySo"
 FALLBACK_ENGINE = "xkb:us::eng"
 MAX_PASSAGE_CHARS = 32768
 RELEASED = 1 << 30  # IBus.ModifierType.RELEASE_MASK
-# The hold to talk keys. Either coming up means the key is no longer held.
-SHORTCUT_KEYS = frozenset((IBus.KEY_Super_L, IBus.KEY_Super_R, IBus.KEY_z, IBus.KEY_Z))
+_MODIFIER_MASKS = {
+    "Ctrl": int(IBus.ModifierType.CONTROL_MASK),
+    "Alt": int(IBus.ModifierType.MOD1_MASK),
+    "Shift": int(IBus.ModifierType.SHIFT_MASK),
+    "Super": int(IBus.ModifierType.SUPER_MASK) | int(IBus.ModifierType.MOD4_MASK),
+}
+_KEYSYM_PREFIX = {"Ctrl": "Control"}
+
+
+def _keyvals(names) -> set[int]:
+    return {IBus.keyval_from_name(name) for name in names}
+
+
+@cache
+def _key_values(chosen: hotkey.Hotkey) -> frozenset[int]:
+    """The key itself, in either case."""
+    return frozenset(_keyvals((chosen.keysym, chosen.key)))
+
+
+def _shortcut_keys() -> frozenset[int]:
+    """The hold to talk keys. Any coming up means the key is no longer held."""
+    chosen = hotkey.load()
+    sides = _keyvals(
+        f"{_KEYSYM_PREFIX.get(m, m)}_{side}" for m in chosen.mods for side in "LR"
+    )
+    return _key_values(chosen) | sides
+
+
 # Shift through Hyper, plus AltGr and the locks: alone they change no text.
 MODIFIER_KEYS = frozenset(range(IBus.KEY_Shift_L, IBus.KEY_Hyper_R + 1)) | {
     IBus.KEY_ISO_Level3_Shift,
     IBus.KEY_ISO_Level5_Shift,
     IBus.KEY_Num_Lock,
 }
-SUPER_HELD = int(IBus.ModifierType.SUPER_MASK) | int(IBus.ModifierType.MOD4_MASK)
 TERMINAL_PURPOSE = 10  # IBus.InputPurpose.TERMINAL
 
 
 def _may_edit(keyval: int, state: int) -> bool:
-    """A press that could change the box. `z` is the talk shortcut only with Super."""
+    """A press that could change the box; the hotkey chord itself cannot."""
     if keyval in MODIFIER_KEYS:
         return False
-    return not (keyval in (IBus.KEY_z, IBus.KEY_Z) and state & SUPER_HELD)
+    chosen = hotkey.load()
+    chord = all(state & _MODIFIER_MASKS[m] for m in chosen.mods)
+    return not (keyval in _key_values(chosen) and chord)
 
 
 @dataclass
@@ -174,7 +203,7 @@ class SaySoEngine(IBus.Engine):
         )
 
     def do_process_key_event(self, keyval: int, _keycode: int, state: int) -> bool:
-        if state & RELEASED and keyval in SHORTCUT_KEYS:
+        if state & RELEASED and keyval in _shortcut_keys():
             SaySoEngine.on_shortcut_key_up()
         token = getattr(self, "_passage", None)
         # Otherwise read only press/release. Recording control keys must pass through.

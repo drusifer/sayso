@@ -11,7 +11,7 @@ from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
 
-from sayso import APP_ID
+from sayso import APP_ID, hotkey
 from sayso.linux import former_name, shortcut
 from sayso.linux.startup import guard_owner
 from sayso.system.instance import owner_present
@@ -137,7 +137,8 @@ def run(
     except OSError as e:
         print(f"Not installed: {e}")
         return 1
-    print("Binding Super+Z: any other custom shortcut on Super+Z is removed.")
+    key = hotkey.load().label
+    print(f"Binding {key}: any other custom shortcut on {key} is removed.")
     try:
         hold = saved_hold(config_home / "sayso/talk-mode")
         shortcut.install(gsettings, command=f"{command} toggle", enabled=not hold)
@@ -147,6 +148,6 @@ def run(
             executable=executable,
         )
     except (OSError, subprocess.CalledProcessError) as e:
-        print(f"Super+Z was not bound ({e}). It needs a GNOME session.")
+        print(f"{key} was not bound ({e}). It needs a GNOME session.")
         return 1
     return 0

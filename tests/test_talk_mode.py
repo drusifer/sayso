@@ -111,7 +111,7 @@ class TestPortalShortcut(unittest.TestCase):
         self.bus = MagicMock()
         self.bus.get_unique_name.return_value = ":1.5"
         self.events = MagicMock()
-        self.portal = PortalShortcut(lambda: self.bus)
+        self.portal = PortalShortcut(lambda: self.bus, lambda: None)
         self.portal.bind(self.events.press, self.events.release, self.events.failed)
         self.portal._create_session(self.portal._attempt)
 
@@ -128,6 +128,13 @@ class TestPortalShortcut(unittest.TestCase):
     def _bind(self) -> None:
         self._signal("Response", 0, {"session_handle": "/session/1"})
         self._signal("Response", 0, {"shortcuts": [("hold", {})]})
+
+    def test_binding_first_clears_the_key_gnome_stored(self) -> None:
+        forget = MagicMock()
+        PortalShortcut(lambda: self.bus, forget).bind(
+            MagicMock(), MagicMock(), MagicMock()
+        )
+        forget.assert_called_once_with()
 
     def test_key_repeat_is_one_press_and_one_release(self) -> None:
         self._bind()
@@ -172,7 +179,7 @@ class TestPortalShortcut(unittest.TestCase):
             raise GLib.Error("no portal")
 
         failed = MagicMock()
-        portal = PortalShortcut(connect)
+        portal = PortalShortcut(connect, lambda: None)
         portal.bind(MagicMock(), MagicMock(), failed)
         portal._create_session(portal._attempt)
         failed.assert_called_once()

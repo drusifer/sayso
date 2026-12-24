@@ -3,7 +3,7 @@
 import logging
 from dataclasses import dataclass
 
-from sayso import server_config
+from sayso import hotkey, server_config
 from sayso.stt_stream import StreamingSTT, asr_url
 from sayso.system.paths import config_dir
 
@@ -72,6 +72,7 @@ def create_runtime(host) -> Runtime:
     from sayso.system.sounds import Sounds
     from sayso.tinker_cleanup import InklingCleaner
 
+    hotkey.DEFAULT = host.KEY_NAME
     text_entry = host.create_text_entry()
     sounds = Sounds(paths=host.sound_paths())
     audio = AudioService()
@@ -126,5 +127,5 @@ def create_runtime(host) -> Runtime:
     dictation.on_failed = lambda: sounds.play(FAILED)
     talk_mode = host.create_talk_mode(dictation, text_entry)
     return Runtime(
-        dictation, talk_mode, cleanup, sounds, audio, notifications, host.KEY_NAME
+        dictation, talk_mode, cleanup, sounds, audio, notifications, hotkey.load().label
     )

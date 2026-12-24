@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication, QTimer
 
+from sayso import hotkey
 from sayso.win import keys
 from sayso.win.native import Native
 
@@ -46,11 +47,12 @@ class WinHotkey:
         self,
         on_toggle: Callable[[], None],
         native: Native | None = None,
-        key: keys.Key = keys.CANDIDATES[0],
+        key: keys.Key | None = None,
     ) -> None:
         self._on_toggle = on_toggle
         self._native = native or Native()
-        self._key = key
+        self._fixed = key
+        self._key = key or keys.from_hotkey(hotkey.load())
         self._claimed = False
         self._press: Callable[[], None] | None = None
         self._release: Callable[[], None] | None = None
@@ -107,5 +109,6 @@ class WinHotkey:
             self._release()
 
     def _claim(self) -> bool:
+        self._key = self._fixed or keys.from_hotkey(hotkey.load())
         self._claimed = self._native.claim(IDENT, self._key) == 0
         return self._claimed

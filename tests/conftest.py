@@ -12,6 +12,14 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 
 @pytest.fixture(autouse=True)
+def no_saved_hotkey(monkeypatch, tmp_path):
+    """Tests see the default hotkey, never the owner's saved one."""
+    monkeypatch.setattr("sayso.hotkey.HOTKEY_FILE", tmp_path / "hotkey")
+    monkeypatch.setattr("sayso.hotkey.DEFAULT", "Super+Z")
+    monkeypatch.setattr("sayso.hotkey._current", None)
+
+
+@pytest.fixture(autouse=True)
 def synthetic_provider_process_edge(monkeypatch, tmp_path):
     """Provider tests own their Popen fakes; native job tests call the edge directly."""
     from sayso.system import executable, procio

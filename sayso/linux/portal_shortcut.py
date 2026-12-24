@@ -1,6 +1,7 @@
-"""Linux Super+Z through the GlobalShortcuts portal, with press and release."""
+"""The Linux talk hotkey through the GlobalShortcuts portal, with press and release."""
 
 import logging
+import subprocess  # nosec B404
 from collections.abc import Callable
 
 import gi
@@ -8,16 +9,32 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib
 
-from sayso import APP_ID
+from sayso import APP_ID, hotkey
+from sayso.linux.shortcut import run_host
 
 logger = logging.getLogger("sayso.portal_shortcut")
 
 BUS_NAME = "org.freedesktop.portal.Desktop"
 PATH = "/org/freedesktop/portal/desktop"
 SHORTCUTS = "org.freedesktop.portal.GlobalShortcuts"
-TRIGGER = "LOGO+z"
 # GNOME drops the custom shortcut on the same key a moment after we clear it.
 SETTLE_MS = 500
+ASSIGNMENT_PATH = f"/org/gnome/settings-daemon/global-shortcuts/{APP_ID}/"
+
+
+def forget_assignment() -> None:
+    """Clears the key GNOME stored for us, unless it is already the saved hotkey.
+
+    GNOME keeps the first key it assigned to a shortcut and treats a later
+    preferred trigger as only a wish. Clearing makes it ask the user to approve
+    the new key, so that is done only when the key differs.
+    """
+    try:
+        stored = run_host("dconf", "read", f"{ASSIGNMENT_PATH}shortcuts")
+        if f"'{hotkey.load().gnome}'" not in stored:
+            run_host("dconf", "reset", "-f", ASSIGNMENT_PATH)
+    except (OSError, subprocess.CalledProcessError):
+        logger.warning("The stored shortcut key was not checked", exc_info=True)
 
 
 def _connect() -> Gio.DBusConnection:
@@ -45,8 +62,13 @@ def _connect() -> Gio.DBusConnection:
 class PortalShortcut:
     """One portal session while bound. Key repeat is reported as one press."""
 
-    def __init__(self, connect: Callable[[], object] = _connect) -> None:
+    def __init__(
+        self,
+        connect: Callable[[], object] = _connect,
+        forget: Callable[[], None] | None = None,
+    ) -> None:
         self._connect = connect
+        self._forget = forget or forget_assignment
         self._bus = None
         self._session: str | None = None
         self._subscriptions: list[int] = []
@@ -61,6 +83,7 @@ class PortalShortcut:
         on_failed: Callable[[str], None],
     ) -> None:
         self.close()
+        self._forget()
         self._callbacks = (on_press, on_release, on_failed)
         GLib.timeout_add(SETTLE_MS, self._create_session, self._attempt)
 
@@ -129,12 +152,13 @@ class PortalShortcut:
         self._watch_portal()
         shortcut = {
             "description": GLib.Variant("s", "Hold to dictate"),
-            "preferred_trigger": GLib.Variant("s", TRIGGER),
+            "preferred_trigger": GLib.Variant("s", hotkey.load().portal),
         }
         token = f"sayso_bind_{self._attempt}"
         options = {"handle_token": GLib.Variant("s", token)}
         arguments = GLib.Variant(
-            "(oa(sa{sv})sa{sv})", (self._session, [("hold", shortcut)], "", options)
+            "(oa(sa{sv})sa{sv})",
+            (self._session, [("hold", shortcut)], "", options),
         )
         self._request("BindShortcuts", arguments, token, self._bound)
 
@@ -156,7 +180,11 @@ class PortalShortcut:
         if not results.get("shortcuts"):
             self._fail("GNOME did not assign the shortcut.")
         else:
-            logger.info("Hold to talk bound through the portal")
+            assigned = [
+                (name, info.get("trigger_description"))
+                for name, info in results["shortcuts"]
+            ]
+            logger.info("Hold to talk bound through the portal: %s", assigned)
 
     def _request(
         self, method: str, arguments: GLib.Variant, token: str, done: Callable
