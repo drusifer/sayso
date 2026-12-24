@@ -95,7 +95,7 @@ Limits:
 
 ## Upgrading
 
-SaySo 0.8.0 contains one Qt app. Quit the old running app before installing or
+SaySo 0.9.0 contains one Qt app. Quit the old running app before installing or
 running desktop setup. From a checkout, `make install` explicitly installs current source
 and runs `sayso setup`; source `make run` does neither. Setup removes the obsolete
 SaySo D-Bus activation service and rewrites the desktop shortcut/autostart commands.
@@ -175,6 +175,6 @@ make run                   # run Qt source; no installation
 
 `make test`, `make lint`, `make format`. The tests need the system `gi` bindings but no display.
 
-Release notes: [v0.8.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.8.0.md), [v0.7.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.7.0.md), [v0.6.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.6.0.md), [v0.5.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.5.0.md), [v0.4.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.4.0.md).
+Release notes: [v0.9.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.9.0.md), [v0.8.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.8.0.md), [v0.7.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.7.0.md), [v0.6.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.6.0.md), [v0.5.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.5.0.md), [v0.4.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.4.0.md).
 
 Licensed under [GPL-3.0](https://github.com/drusifer/sayso/blob/main/LICENSE) (GPL-3.0-only).

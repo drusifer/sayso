@@ -4,6 +4,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from sayso import __version__, server_config
 from sayso.cleanup_error import CleanupError
+from sayso.rubric import RULES
 from sayso.settings import (
     HOTKEY_NOTE,
     MODELS_NOTE,
@@ -35,6 +36,7 @@ class SettingsEditor(QObject):
                 {"name": name, "value": value} for name, value in draft.models.items()
             ],
             "rules": draft.rules,
+            "builtInRules": RULES,
             "names": draft.names,
             "hotkey": draft.hotkey,
             "hotkeyNote": HOTKEY_NOTE,

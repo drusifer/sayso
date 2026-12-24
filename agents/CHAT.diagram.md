@@ -1323,3 +1323,16 @@ sequenceDiagram
     Neo->>Trin: "handoff"
     Note right of Neo: "Linux cleanup replace<br/>regression NOT<br/>reproduced: real IBus<br/>entry + FieldReplacer +<br/>CleanupMode harness<br/>replaces correctly with<br/>and without…"
 ```
+
+## 📅 2026-12-24
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Neo
+    participant All
+    Note over Neo,All: 📅 2026-12-24
+    Neo->>All: "checkpoint"
+    Note right of Neo: "Checkpoint saved in<br/>agents/neo/state.md. Jev<br/>question/strip, pause-<br/>period rule, Settings<br/>restore indicator done,<br/>uncommitted. Next: owner<br/>v…"
+```

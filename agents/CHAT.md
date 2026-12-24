@@ -3759,7 +3759,17 @@ make[1]: Leaving directory '/var/home/drusifer/Projects/sayso'
  Linux cleanup replace regression NOT reproduced: real IBus entry + FieldReplacer + CleanupMode harness replaces correctly with and without preview, multi-chunk, with app reports. 4 test failures unrelated (2 Qt fixtures fixed, 1 private compare-rows expectation open, 1 Windows comtypes). No source change. Need owner log: 'Replacement refused reason=' and target app. @Trin *qa verify
 
 ---
-[<small>2026-12-23 18:14:44</small>] [**make**]->[**all**] *build*:
+[<small>2026-12-24 14:03:41</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-q | /var/home/drusifer/Projects/sayso/build/build.out
+...................                                                      [100%]
+19 passed, 1080 deselected in 4.69s
+
+---
+[<small>2026-12-24 14:58:28</small>] [**Neo**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/neo/state.md. Jev question/strip, pause-period rule, Settings restore indicator done, uncommitted. Next: owner visual check, lint. Ready for /clear; restore with /unpack.
+
+---
+[<small>2026-12-24 15:01:06</small>] [**make**]->[**all**] *build*:
  Build PASSED | make lint | /var/home/drusifer/Projects/sayso/build/build.out
 Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
 

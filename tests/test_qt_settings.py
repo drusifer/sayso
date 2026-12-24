@@ -75,3 +75,19 @@ def test_locked_groups_restore_only_on_save_and_fields_named(settings_files):
     assert not (settings_files / "rules.txt").exists()
     assert (settings_files / "names.txt").read_bytes() == b"\xff"
     session.close()
+
+
+def test_restore_enabled_only_when_instructions_differ_from_built_in(settings_files):
+    (settings_files / "rules.txt").write_text("Old rules.")
+    session, _dialog = opened()
+    restore, status = item(session, "restoreRules"), item(session, "rulesStatus")
+    assert restore.property("enabled")
+    assert "Differs" in status.property("text")
+    session.settings.restore()
+    QTest.qWait(100)
+    assert not restore.property("enabled")
+    assert "Matches" in status.property("text")
+    item(session, "rulesEditor").setProperty("text", RULES + "\nOne more rule.")
+    QTest.qWait(100)
+    assert restore.property("enabled")
+    session.close()

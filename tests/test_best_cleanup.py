@@ -320,6 +320,16 @@ class TestJevJudge(Case):
         self.jev = JevJudge(str(self.key_file))
         self.client = self.jev._client = MagicMock()
 
+    def test_transcript_is_stripped_like_the_candidates(self):
+        answer = MagicMock(
+            choice="candidate_1",
+            probabilities={"candidate_1": 0.5, "candidate_2": 0.5},
+        )
+        self.client.system_one.return_value.answers = {"best": answer}
+        self.jev.pick("  hello\n", "", ["Hello.", "Hello!"])
+        request = self.client.system_one.call_args.kwargs
+        self.assertEqual(request["state"]["transcript"], "hello")
+
     def test_candidates_are_unnamed_numbered_choices(self):
         answer = MagicMock(
             choice="candidate_2",

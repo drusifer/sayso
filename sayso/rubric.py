@@ -58,6 +58,14 @@ mentions commands is still a sentence, with its capital and end punctuation. Do 
 rewriting: do not rephrase, reorder, shorten or
 formalize wording that is already correct.
 
+The dictation comes from speech recognition that adds a period and a capital wherever
+the speaker pauses, even when they are still in the middle of a thought. Those breaks
+are artifacts, not the speaker's punctuation. When a period splits a sentence that
+plainly continues, such as a fragment that cannot stand alone, a clause that goes on
+into the next piece, or a sentence that reads better joined, remove the period and the
+capital and write it as one sentence. Keep a break where the speaker clearly ended a
+thought and began another. Do not change the words to do this.
+
 Examples of a good restoration and of damage. Never produce a BAD version, and never
 choose one when a GOOD one is offered.
 
@@ -76,6 +84,15 @@ BAD: The meeting is at two, sorry, three. (keeps what the speaker took back)
 Heard: send it to dana i mean we could also just post it
 GOOD: Send it to Dana. I mean, we could also just post it.
 BAD: We could just post it. ("i mean" adds a thought here; nothing was taken back)
+
+Heard: i think the cache. Is stale. Because we never clear it
+GOOD: I think the cache is stale because we never clear it.
+BAD: I think the cache. Is stale. Because we never clear it. (keeps the breaks a
+pause put in the middle of one thought)
+
+Heard: the build passed. Then we deployed it
+GOOD: The build passed. Then we deployed it.
+BAD: The build passed then we deployed it. (merges two finished thoughts)
 
 Heard: what port does the server use
 GOOD: What port does the server use?

@@ -14,12 +14,23 @@ Dialog {
     width: Math.min(parent.width - 32, 720)
     height: Math.min(parent.height - 48, 760)
     anchors.centerIn: parent
+    // Follows the live text, so it updates as the instructions are typed.
+    readonly property bool rulesMatchBuiltIn:
+        rulesEditor.text.trim() === (editor.fields.builtInRules || "").trim()
     onOpened: reveal.checked = false
     onClosed: editor.cancel()
     footer: RowLayout {
+        spacing: 8
         Item { Layout.fillWidth: true }
-        Button { text: "Cancel"; onClicked: dialog.close() }
-        Button { objectName: "settingsSave"; text: "Save"; highlighted: true; onClicked: dialog.editor.save() }
+        Button { text: "Cancel"; Layout.bottomMargin: dialog.bottomPadding; onClicked: dialog.close() }
+        Button {
+            objectName: "settingsSave"
+            text: "Save"
+            highlighted: true
+            Layout.rightMargin: dialog.rightPadding
+            Layout.bottomMargin: dialog.bottomPadding
+            onClicked: dialog.editor.save()
+        }
     }
     Connections { target: dialog.editor; function onSaved() { dialog.close() } }
     ScrollView {
@@ -87,6 +98,7 @@ Dialog {
             Label { text: "Cleanup instructions" }
             Label { text: dialog.editor.fields.rulesNote || ""; wrapMode: Text.WordWrap; font: dialog.helperFont; color: dialog.helperColor; Layout.fillWidth: true }
             TextArea {
+                id: rulesEditor
                 objectName: "rulesEditor"
                 text: dialog.editor.fields.rules || ""
                 readOnly: !!dialog.editor.fields.locked?.rules
@@ -96,7 +108,24 @@ Dialog {
                 Layout.fillWidth: true
                 onTextChanged: if (activeFocus) dialog.editor.setRules(text)
             }
-            Button { text: "Restore built-in instructions"; onClicked: dialog.editor.restore() }
+            RowLayout {
+                spacing: 12
+                Layout.fillWidth: true
+                Button {
+                    objectName: "restoreRules"
+                    text: "Restore built-in instructions"
+                    enabled: !rulesMatchBuiltIn
+                    onClicked: dialog.editor.restore()
+                }
+                Label {
+                    objectName: "rulesStatus"
+                    text: rulesMatchBuiltIn ? "Matches the built-in instructions." : "Differs from the built-in instructions."
+                    font: dialog.helperFont
+                    color: dialog.helperColor
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+            }
             Label { text: "Names and terms" }
             Label { text: dialog.editor.fields.namesNote || ""; wrapMode: Text.WordWrap; font: dialog.helperFont; color: dialog.helperColor; Layout.fillWidth: true }
             TextArea {
