@@ -32,6 +32,17 @@ ApplicationWindow {
     readonly property bool offerSaid: view.cleanup.view.said.length > 0
     readonly property bool offerOld: view.cleanup.view.old_text.length > 0
 
+    function modelStatusText(model) {
+        if (model.status === "downloading") {
+            const done = (model.downloaded_bytes / 1048576).toFixed(1)
+            const total = (model.total_bytes / 1048576).toFixed(1)
+            return "Downloading English (Local TinyASR) models… " + done + " / " + total + " MiB"
+        }
+        if (model.status === "error")
+            return model.error || "Local speech models are missing or damaged. Download them again to use Local TinyASR."
+        return "Local speech models (~34 MiB) are not downloaded yet. Download them to dictate offline in English."
+    }
+
     // One surface per section; nothing inside draws another card around itself.
     component Card: Pane {
         padding: 12
@@ -89,9 +100,10 @@ ApplicationWindow {
                     id: statusIcon
                     objectName: "statusIcon"
                     readonly property string tone: window.view.footer.tone
-                    text: tone === "attention" ? "⚠" : tone === "active" ? "●" : "✓"
+                    text: tone === "attention" ? "⚠" : tone === "active" ? "●" : tone === "info" ? "i" : "✓"
                     color: tone === "attention" ? Material.color(Material.Amber, Material.Shade800)
-                        : tone === "active" ? window.Material.accent : Material.color(Material.Green, Material.Shade700)
+                        : tone === "active" || tone === "info" ? window.Material.accent
+                        : Material.color(Material.Green, Material.Shade700)
                     Layout.alignment: Qt.AlignTop
                     Accessible.ignored: true
                 }
@@ -114,6 +126,17 @@ ApplicationWindow {
                         Accessible.name: text
                         onTextChanged: if (window.visible && typeof Accessible.announce === "function") Accessible.announce(text)
                     }
+                }
+                Label {
+                    id: speechEngineStatus
+                    objectName: "speechEngineStatus"
+                    text: window.view.local_model.engine_label
+                    textFormat: Text.PlainText
+                    font: window.helperFont
+                    color: window.helperColor
+                    wrapMode: Text.WordWrap
+                    Layout.alignment: Qt.AlignTop
+                    Accessible.name: "Speech engine: " + text
                 }
             }
             Flow {
@@ -269,6 +292,48 @@ ApplicationWindow {
                             visible: window.view.microphone.toggle_visible
                             Layout.alignment: Qt.AlignHCenter
                             onClicked: presentation.toggleMic()
+                        }
+                        ColumnLayout {
+                            id: localModelRow
+                            objectName: "localModelRow"
+                            visible: window.view.local_model.engine === "local"
+                                && window.view.local_model.status !== "ready"
+                            Layout.fillWidth: true
+                            spacing: 3
+                            Label {
+                                objectName: "localModelStatus"
+                                text: window.modelStatusText(window.view.local_model)
+                                textFormat: Text.PlainText
+                                font: window.helperFont
+                                color: window.helperColor
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            ProgressBar {
+                                objectName: "localModelProgress"
+                                visible: window.view.local_model.status === "downloading"
+                                from: 0
+                                to: Math.max(1, window.view.local_model.total_bytes)
+                                value: window.view.local_model.downloaded_bytes
+                                Layout.fillWidth: true
+                            }
+                            RowLayout {
+                                Layout.alignment: Qt.AlignHCenter
+                                spacing: 8
+                                Button {
+                                    objectName: "downloadModelsButton"
+                                    text: window.view.local_model.download_label
+                                    visible: window.view.local_model.status === "uncached"
+                                        || window.view.local_model.status === "error"
+                                    onClicked: presentation.downloadModels()
+                                }
+                                Button {
+                                    objectName: "cancelDownloadButton"
+                                    text: "Cancel download"
+                                    visible: window.view.local_model.status === "downloading"
+                                    onClicked: presentation.cancelDownload()
+                                }
+                            }
                         }
                     }
                 }
@@ -437,6 +502,20 @@ ApplicationWindow {
                                     previousText = text
                                 }
                             }
+                        }
+                        Label {
+                            id: outputDraft
+                            objectName: "outputDraft"
+                            visible: window.view.draft.length > 0
+                            text: window.view.draft
+                            textFormat: Text.PlainText
+                            wrapMode: Text.WordWrap
+                            font.italic: true
+                            color: window.helperColor
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            Layout.bottomMargin: 4
+                            Accessible.name: "Pending draft text"
                         }
                         DiffView {
                             objectName: "mainDiff"
@@ -843,6 +922,7 @@ ApplicationWindow {
     Settings {
         id: settings
         editor: settingsEditor
+        presenter: presentation
         font: window.font
         helperFont: window.helperFont
         helperColor: window.helperColor

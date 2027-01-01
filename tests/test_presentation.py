@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from sayso import local_models, speech_engine
 from sayso.comparison import Result
 from sayso.presentation import AppPresentation, FooterState
 from sayso.text_diff import ADDED
@@ -185,3 +186,92 @@ def test_comparison_ids_resolve_only_current_results_and_core_guards_choices():
     core.cleanup.choose.assert_not_called()
     core.cleanup.comparison.results = (Result("Other", "still working"),)
     assert app.copy_result("Other", revision) is None
+
+
+def test_draft_is_gated_on_privacy_bumps_revision_and_never_copies(monkeypatch):
+    monkeypatch.setattr(speech_engine, "load", lambda: speech_engine.LOCAL)
+    core = resources()
+    core.cleanup.transcript.draft = ""
+    core.cleanup.result, core.cleanup.diff, core.cleanup.old_text = "", (), ""
+    app = AppPresentation(core)
+    rev0 = app.state.revision
+    core.cleanup.transcript.draft = "hello draft"
+    state = app.refresh()
+    assert state.draft == "hello draft"
+    assert state.revision > rev0
+    # CopyIntent never carries draft text.
+    assert app.copy_recovery("output", state.revision).text == "words"
+    assert app.copy_recovery("cleaned", state.revision) is None
+
+    rev1 = state.revision
+    core.cleanup.presentation_private = True
+    priv = app.refresh()
+    assert priv.draft == ""
+    assert priv.revision > rev1
+
+
+def test_local_model_info_footer_download_cancel_and_clears_stale_error(monkeypatch):
+    monkeypatch.setattr(speech_engine, "load", lambda: speech_engine.LOCAL)
+    core = resources()
+    core.cleanup.result, core.cleanup.diff, core.cleanup.old_text = "", (), ""
+    snap = [local_models.ModelSnapshot("uncached", 0, local_models.TOTAL_BYTES, None)]
+    models = MagicMock()
+    models.snapshot.side_effect = lambda: snap[0]
+    core.local_models = models
+    core.dictation.engine_kind = "local"
+    core.dictation._error = None
+
+    app = AppPresentation(core)
+    assert app.state.local_model.engine == "local"
+    assert app.state.local_model.engine_label == "English (Local TinyASR)"
+    assert app.state.local_model.status == "uncached"
+    assert app.state.footer == FooterState("info", local_models.UNCACHED_NOTICE)
+
+    app.download_models()
+    models.start_download.assert_called_once()
+    app.cancel_download()
+    models.cancel.assert_called_once()
+
+    # Loading message comes from dictation's active speech backend metadata.
+    core.dictation.mic_on = True
+    core.dictation.connected = False
+    core.dictation.connecting_title = "Loading…"
+    core.dictation.connecting_message = "Loading local speech model…"
+    snap[0] = local_models.ModelSnapshot(
+        "ready", local_models.TOTAL_BYTES, local_models.TOTAL_BYTES, None
+    )
+    loading = app.refresh()
+    assert loading.microphone.title == "Loading…"
+    assert loading.footer == FooterState("active", "Loading local speech model…")
+
+    # Stale "missing or damaged" error clears via speech.recovered_error() +
+    # dictation.clear_error_if() once re-download transitions to "ready".
+    core.dictation.mic_on = False
+    core.speech = MagicMock()
+    core.speech.recovered_error.side_effect = lambda: (
+        local_models.MISSING_OR_DAMAGED if snap[0].status == "ready" else None
+    )
+    snap[0] = local_models.ModelSnapshot(
+        "error", 0, local_models.TOTAL_BYTES, local_models.MISSING_OR_DAMAGED
+    )
+    core.dictation._error = local_models.MISSING_OR_DAMAGED
+    core.dictation.last_error = local_models.MISSING_OR_DAMAGED
+    core.dictation.clear_error_if.side_effect = lambda expected: (
+        setattr(core.dictation, "_error", None)
+        if core.dictation._error == expected
+        else None
+    )
+    app.refresh()
+    snap[0] = local_models.ModelSnapshot(
+        "ready", local_models.TOTAL_BYTES, local_models.TOTAL_BYTES, None
+    )
+
+    def sync_clear():
+        core.dictation.last_error = core.dictation._error
+
+    core.dictation.sync.side_effect = sync_clear
+    recovered = app.refresh()
+    core.dictation.clear_error_if.assert_called_with(local_models.MISSING_OR_DAMAGED)
+    assert core.dictation._error is None
+    assert recovered.error is None
+    assert recovered.footer.tone == "ready"

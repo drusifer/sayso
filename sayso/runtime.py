@@ -1,13 +1,13 @@
 """Shared application composition, imported after the shell has prepared its toolkit."""
 
-import logging
 from dataclasses import dataclass
 
-from sayso import hotkey, server_config
-from sayso.stt_stream import StreamingSTT, asr_url
+from sayso import hotkey
+from sayso.local_models import LocalModelManager
+from sayso.speech_stream import SpeechBackend, SpeechChoice
+from sayso.stt_stream import RemoteKyutaiBackend
 from sayso.system.paths import config_dir
-
-logger = logging.getLogger("sayso.runtime")
+from sayso.tiny_asr_stream import LocalAsrEngine, LocalTinyAsrBackend
 
 
 @dataclass
@@ -21,37 +21,48 @@ class Runtime:
     audio: object
     notifications: object
     shortcut_label: str = "Super+Z"
+    local_models: object = None
+    local_asr: object = None
+    speech: object = None
 
     def close(self) -> None:
         from sayso.controller import release_resources
 
         release_resources(self.dictation, self.talk_mode)
         try:
-            self.sounds.close()
+            if self.speech is not None:
+                self.speech.close()
+            else:
+                try:
+                    if self.local_models is not None:
+                        self.local_models.cancel()
+                finally:
+                    if self.local_asr is not None:
+                        self.local_asr.close()
         finally:
             try:
-                self.audio.close()
+                self.sounds.close()
             finally:
-                self.notifications.close(final_warning=self.cleanup.quit_warning)
+                try:
+                    self.audio.close()
+                finally:
+                    self.notifications.close(final_warning=self.cleanup.quit_warning)
 
 
-def stream_factory(text_entry, sounds, audio):
-    """A new speech stream per mic-on, on every platform."""
-    from sayso.sound_cues import CLOSED, FAILED, READY
-
-    def new_stream(on_text=None) -> StreamingSTT:
-        server = server_config.load()
-        return StreamingSTT(
-            server.url,
-            server.api_key,
-            on_text or text_entry.commit_from_thread,
-            on_open=lambda: sounds.play(READY),
-            on_close=lambda: sounds.play(CLOSED),
-            on_fail=lambda: sounds.play(FAILED),
-            open_capture=audio.open_capture,
+def stream_factory(  # noqa: V103 - compatibility API tested in test_runtime_local.py
+    text_entry, sounds, audio, local_asr=None
+):
+    """A new speech stream per mic-on, selecting engine dynamically without fallback."""
+    backends: list[SpeechBackend] = [
+        RemoteKyutaiBackend(text_entry.commit_from_thread, sounds, audio)
+    ]
+    if local_asr is not None:
+        backends.append(
+            LocalTinyAsrBackend(
+                None, local_asr, text_entry.commit_from_thread, sounds, audio
+            )
         )
-
-    return new_stream
+    return SpeechChoice(backends).open_stream
 
 
 def create_runtime(host) -> Runtime:
@@ -77,13 +88,18 @@ def create_runtime(host) -> Runtime:
     sounds = Sounds(paths=host.sound_paths())
     audio = AudioService()
     notifications = Notifications()
-
-    new_stream = host.filter_streams(stream_factory(text_entry, sounds, audio))
-    server = server_config.load()
-    if server.problem:
-        logger.warning(server.problem)
-    else:
-        logger.info("Dictation server: %s", asr_url(server.url))
+    models_manager = LocalModelManager(on_fail=lambda: sounds.play(FAILED))
+    local_asr = LocalAsrEngine(models_manager)
+    speech = SpeechChoice(
+        (
+            RemoteKyutaiBackend(text_entry.commit_from_thread, sounds, audio),
+            LocalTinyAsrBackend(
+                models_manager, local_asr, text_entry.commit_from_thread, sounds, audio
+            ),
+        ),
+        filter_stream=host.filter_streams,
+    )
+    speech.log_startup()
     config = config_dir()
     inkling = InklingCleaner(str(config / "tinker.env"))
     models = (AgyCleaner(), ClaudeCleaner(), CodexCleaner(), inkling)
@@ -118,14 +134,18 @@ def create_runtime(host) -> Runtime:
     text_entry.on_problem = report
     cleanup.on_applied = lambda: sounds.play(CLEANUP)
     cleanup.on_failed = lambda: sounds.play(FAILED)
-    dictation = Dictation(
-        new_stream,
-        text_entry,
-        cleanup,
-        setup_problem=lambda: server_config.load().problem,
-    )
+    dictation = Dictation(speech.open_stream, text_entry, cleanup, speech=speech)
     dictation.on_failed = lambda: sounds.play(FAILED)
     talk_mode = host.create_talk_mode(dictation, text_entry)
     return Runtime(
-        dictation, talk_mode, cleanup, sounds, audio, notifications, hotkey.load().label
+        dictation,
+        talk_mode,
+        cleanup,
+        sounds,
+        audio,
+        notifications,
+        hotkey.load().label,
+        local_models=models_manager,
+        local_asr=local_asr,
+        speech=speech,
     )

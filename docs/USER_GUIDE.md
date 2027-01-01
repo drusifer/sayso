@@ -56,9 +56,61 @@ awaits independent review and native retry; synthetic coverage does not establis
 behavior in every application. Real microphone, server, provider, password-field and
 lock checks remain separate acceptance steps.
 
+## Local TinyASR (offline CPU)
+
+Fresh installs with no speech server file default to **English (Local TinyASR)** so you
+can dictate offline on your CPU without a Kyutai server (requires Python `>=3.12`; Python
+3.11 users stay on `v0.9.0`). Existing installs with `~/.config/sayso/stt.env` or legacy
+`~/.config/pi-patch/stt.env` keep **Remote Kyutai server** as their default. SaySo never
+falls back silently between engines and never rewrites `stt.env` when you switch.
+
+Model weights are not bundled in SaySo and are **never** downloaded automatically at
+launch, on engine switch, or when you tap **Start** or the hotkey. On first use:
+
+1. SaySo stays **Mic off** with a calm setup prompt (no failure sound or red error).
+2. Click **Download models (~34 MiB)** in the main window or **Settings** (or press
+   `d` in `sayso tui`).
+3. SaySo downloads two pinned, SHA-256-verified `.gz` files (35,337,796 bytes total)
+   into your private cache (`platformdirs.user_cache_dir("sayso", appauthor=False) /
+   "tinyasr"`, `~/.cache/sayso/tinyasr` on Linux with mode `0o700`). Click **Cancel
+   download** (or press `d` again) to stop cleanly; closing **Settings** leaves an active
+   download running.
+4. Once downloaded, SaySo loads the model with `offline=True` and makes zero network
+   requests while **Cleanup** is off. The loaded model stays warm between dictations.
+
+Key behavior and limits:
+
+- **Microphone:** Local TinyASR requires a **16 kHz mono PCM16** microphone. If none is
+  available, SaySo stays **Mic off** and shows that exact message instead of resampling.
+- **Loading state:** While loading the local model, the window shows **Loading…** /
+  **Loading local speech model…** (distinct from **Connecting…**).
+- **Live draft words:** On Linux with IBus preedit support, revisable draft words
+  appear live inline in the focused text field for both **Cleanup** ON (`COMMIT` once
+  finalized text exists, `CLEAR` when draft-only) and **Cleanup** OFF (`CLEAR`, hidden
+  before each finalized phrase is committed while staying active for subsequent drafts),
+  as well as in muted italic plain text beneath **Output text** (and dim italic plain
+  text in `sayso tui`). Non-preedit Linux apps and Windows (`SendInput`) keep drafts in
+  **Output text** and insert on pauses and stop. Drafts are **never** committed until
+  finalized, copied by **Copy**, saved to memory, sent to Cleanup models, logged, or
+  shown in notifications, and are withheld in password/private fields. **Cleanup**,
+  `prompt`, and `fix` run on finalized words only.
+- **5-minute session limit:** Continuous local dictation stops cleanly at 5 minutes even
+  if **Hold to talk** stays held. Any spoken words are flushed and kept (and cleaned if
+  **Cleanup** is on), the failure sound plays, and the window, notification, and TUI
+  display: *"Reached the 5-minute local session limit. Any spoken words were kept; start
+  again to continue."* (private fields omit *"Any spoken words were kept;"*). Start
+  again with a fresh press.
+- **Engine setting and status indicator:** Stored in `~/.config/sayso/speech-engine`
+  (Windows: `%LOCALAPPDATA%\sayso\speech-engine`). The active speech engine (**English
+  (Local TinyASR)** or **Remote Kyutai server**) is shown in the main window's bottom
+  status bar and in the `sayso tui` status area. Live Linux Local TinyASR and IBus
+  preedit acceptance verified by the owner; Windows `win_amd64` / Python 3.14 install
+  and runtime checks remain pending owner verification.
+
 ## Server and key
 
-SaySo has no server of its own: you need a Kyutai `moshi-server`. Enter its address and
+To use **Remote Kyutai server** instead of Local TinyASR, you need a Kyutai
+`moshi-server`. Enter its address and
 API key under [Settings](#settings), or put them in `~/.config/sayso/stt.env` yourself
 (keep it private: `chmod 600`):
 
@@ -155,9 +207,11 @@ What you dictate also appears under **Output text**, below the settings, so you 
 copy it even if no text field had the cursor. It is cleared every time you start
 dictating, so it holds only the latest dictation. When cleanup or a prompt command
 succeeds, it shows the cleaned text or prompt answer (starting at line 1); after a
-[`fix`](#fix-command) it shows the correction. The box is
+[`fix`](#fix-command) it shows the correction. With **English (Local TinyASR)**,
+pending draft words appear below the finalized text in muted italic plain text until
+committed; **Copy** copies finalized text only. The box is
 read-only: select part of it, or use the copy icon above it to copy it all. Nothing is
-saved to disk. Words dictated into a password field are left out.
+saved to disk. Words dictated into a password field (including drafts) are left out.
 
 With **Cleanup** on, a dictation that starts with `prompt` or `fix` shows in italics
 here while you speak and while the answer is on its way, so you can see the command was
@@ -184,10 +238,17 @@ and leaves a dictated command lower case with no final period. It happens only w
 
 **Settings**, beside **Quit**, lets you see and edit:
 
-- **Speech server**: the address and API key in use (the eye icon shows the key). They
-  are saved to `~/.config/sayso/stt.env`; only what you change is written. A key taken
-  from the early private setup is never copied there, so a new address needs its own key.
-- **Models**: the model each provider is asked for. Empty a box to go back to the
+- **Speech engine**: choose **English (Local TinyASR)** for offline CPU dictation or
+  **Remote Kyutai server**. Saved to `~/.config/sayso/speech-engine` only when changed;
+  existing server credentials are kept untouched when switching to Local mode. When
+  **English (Local TinyASR)** is selected, Settings shows local model status, progress,
+  and **Download models (~34 MiB)** / **Cancel download** (closing Settings keeps an
+  active download running).
+- **Speech server** (shown when **Remote Kyutai server** is selected): the address and
+  API key in use (the eye icon shows the key). They are saved to `~/.config/sayso/stt.env`;
+  only what you change is written. A key taken from the early private setup is never
+  copied there, so a new address needs its own key.
+- **Cleanup models**: the model each provider is asked for. Empty a box to go back to the
   built-in one. Changes are saved to `~/.config/sayso/models.env`. A name the provider
   does not know shows up as a failed cleanup. Gemini's name ends in its thinking level,
   such as `-low`.
@@ -198,8 +259,9 @@ and leaves a dictated command lower case with no final period. It happens only w
   instructions** and save.
 - **Names and terms** (`~/.config/sayso/names.txt`), one per line.
 
-If the server is not set up, or the address in the file cannot be used, the bottom of the
-window says so.
+If **Remote Kyutai server** is selected and the server is not set up, or the address in
+the file cannot be used, the bottom of the window says so. That server warning is
+suppressed while **English (Local TinyASR)** is selected.
 
 **Save** applies from the next dictation or request, with no restart. If any value is
 refused, nothing is written. Closing the window discards your edits.
@@ -695,11 +757,18 @@ Super+Z while another app has focus.
 |---|---|
 | Space | Start or stop the mic |
 | `h` / `c` / `p` | Hold to talk / Cleanup / Compare on or off |
+| `p` | Compare on or off |
 | `m` | Next cleanup model |
+| `d` | Download local models / Cancel download (shown only for Local TinyASR when not ready) |
 | `y` | Copy the cleaned text or answer |
 | `o` | Copy the output text (`e` old text, `s` what you said) |
 | `1`–`9` | Choose and copy that compared result |
 | `q` | Quit |
+
+The status area always shows the active speech engine (`Speech: English (Local TinyASR)`
+or `Speech: Remote Kyutai server`). With **English (Local TinyASR)** selected, it also
+shows uncached/download/error prompts and any **5-minute session limit** notice, and
+pending draft words appear in dim italic plain text after finalized output.
 
 Only one SaySo runs at a time: the terminal UI refuses to start while the window app is
 running, and opening the window while the terminal UI runs just makes the terminal beep. Copy uses `wl-copy` when installed, else your terminal's clipboard
@@ -730,10 +799,13 @@ run `sayso setup`. Setup is safe to repeat; it refuses a conflicting running own
 rather than stopping it. It rewrites desktop/shortcut/autostart commands and removes
 the old SaySo D-Bus service. Hold-to-talk login startup uses `sayso --background`.
 
-Settings remain in `~/.config/sayso` with the existing formats and file modes. The Qt
-runtime adds roughly 400 MB. The repository maintains no GTK fallback shell. Actual
-upgrade and login behavior still require desktop acceptance; no installed switch is
-implied by source tests or by `make run`.
+Settings remain in `~/.config/sayso` with the existing formats and file modes. Local
+TinyASR requires Python `>=3.12` (Python 3.11 users stay on `v0.9.0`); existing setups
+with `stt.env` stay on **Remote Kyutai server** by default. The Qt runtime adds roughly
+400 MB, and the `tinyasr` wheel brings transitive `av` media libraries on disk (not
+loaded at startup; loaded on first Local dictation). The repository maintains no GTK
+fallback shell. Actual upgrade and login behavior still require desktop acceptance; no
+installed switch is implied by source tests or by `make run`.
 
 ### From Nerd-Dock
 
@@ -754,6 +826,18 @@ pipx uninstall nerd-dock
 
 ## Troubleshooting
 
+- "Local speech models (~34 MiB) are not downloaded yet", "missing or damaged", or
+  "download failed": click **Download models (~34 MiB)** in the main window or
+  **Settings** (or press `d` in `sayso tui`) — see [Local TinyASR](#local-tinyasr-offline-cpu).
+- "No microphone supporting 16 kHz mono PCM16 is available": select a microphone that
+  supports 16 kHz mono PCM16 in system sound settings, or switch to **Remote Kyutai
+  server** in **Settings**.
+- "Reached the 5-minute local session limit": your spoken words were kept (except in
+  private fields); press **Start** / the hotkey again for a new session.
+- "Local speech model could not be loaded": download the models again in **Settings**
+  (or press `d` in `sayso tui`), or switch engines in **Settings**.
+- "Speech engine setting needs attention" or "could not be read": open **Settings** or
+  fix/delete `~/.config/sayso/speech-engine` (`local` or `remote`).
 - "Speech server not set up", or "The saved server address cannot be used": see
   [Server and key](#server-and-key).
 - "rejected the API key": the key does not match the server's.

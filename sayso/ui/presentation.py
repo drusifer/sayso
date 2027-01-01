@@ -125,6 +125,14 @@ class QtAppPresentation(QObject):
         self._copy(self.plain.copy_recovery(kind, revision))
         self._publish(self.plain.state)
 
+    @Slot()
+    def downloadModels(self):  # noqa: N802
+        self._publish(self.plain.download_models())
+
+    @Slot()
+    def cancelDownload(self):  # noqa: N802
+        self._publish(self.plain.cancel_download())
+
     @staticmethod
     def _copy(intent):
         if intent is not None:

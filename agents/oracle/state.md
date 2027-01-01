@@ -1,6 +1,9 @@
 # Oracle State
 
 ## Context
+- 2026-12-31 Sprint 9 `S9-C.6` (`*ora report SPRINT_9`): Generated `agents/chat_archive/CHAT_SPRINT_9.md` (278,371 B) and `agents/chat_archive/CHAT_SPRINT_9.diagram.md` (145,869 B) via `bobp chat-report --moniker SPRINT_9 --summary "Sprint 9: Local TinyASR standalone CPU dictation"`; `agents/CHAT.md` reset.
+- 2026-12-31 Sprint 9 `S9-C.2` (`*ora groom`): Updated `docs/USER_GUIDE.md` (Local TinyASR setup/offline reuse, Settings **Speech engine** & **Cleanup models**, `sayso tui` `[d]`, 5-min limit, Troubleshooting, Upgrading), fixed `docs/sprints/ARCH_SPRINT9.md:7` (`ADR-0021`–`ADR-0029`) and `docs/sprints/USER_STORIES_SPRINT9.md:6` (`Approved / Implemented in Sprint 9`), updated `ADR-0026`..`0029` statuses in `docs/DECISIONS.md` (`Accepted / Implemented in Sprint 9`; `ADR-0026` keeps owner release-confirmation note on Python `>=3.12`), and recorded 2 Sprint 9 lessons in `docs/LESSONS.md`.
+- 2026-12-31 Sprint 9: Recorded draft `ADR-0026` through `ADR-0029` from `docs/sprints/ARCH_SPRINT9.md` into `docs/DECISIONS.md` as `Proposed` (later updated in `S9-C.2`).
 - 2026-12-18 WIN-7: Windows developer docs now follow Tank's native cmd/POSIX Makefile, explicit Python override and preserved venv. Shared feature integration/native acceptance still pending; no shipped parity claim. README/USER_GUIDE only plus own state/chat edited. Existing protocol migration preserved.
 - Sprint6 source is Qt-only, DRY/KISS, no GTK fallback. Phase0-5 source/synthetic gates approved; real desktop O1-O6 remain pending.
 - Oracle owns docs only. Neo Phase6.1 source setup/shortcut/autostart; Tank6.2 tooling/SDLC.
@@ -10,6 +13,9 @@
 - Flagged main.setup copy_config-before-guard ordering to Neo for implementation correction; no app edits by Oracle.
 
 ## Current Task
+- Sprint 9 `S9-C.6` (`*ora report SPRINT_9`) COMPLETE (2026-12-31): Archived Sprint 9 chat report to [CHAT_SPRINT_9.md](../chat_archive/CHAT_SPRINT_9.md) and diagram to [CHAT_SPRINT_9.diagram.md](../chat_archive/CHAT_SPRINT_9.diagram.md); reset `agents/CHAT.md`. No product code/tests/builds/commits touched.
+- Sprint 9 `S9-C.2` (`*ora groom`) COMPLETE (2026-12-31): Docs/ADRs/lessons groomed; zero live rubric blocks; `bobp diff .` clean (note: project set up with `bobp 0.8.1`, installed `0.9.0`; no `bobp/templates/` tree in repo). Passed `SDLC` rubric (`TRUE=S WHOLE=S CLEAN=S CLASS=S CHECK=S GAPS=S`), `DECISION` rubric (`ADR-0026`..`0029`: `WHY=S OPTS=S CONS=S STATE=S`), and Grooming Gate (`ACCURACY=S USABILITY=S CONSISTENCY=S SYNC=S`). Flagged `README.md` top blurb (still Kyutai-only) as optional pre-release follow-up. No product code/tests/builds/commits touched.
+- Sprint 9 `*ora record decision` COMPLETE (2026-12-31): Appended `ADR-0026`..`ADR-0029` to `docs/DECISIONS.md` (superseded by `S9-C.2` status update).
 - COMPARE-1 docs complete 2026-12-19: source-checked comparison_history Run/History, comparison.start, platform log paths and Neo report. README/USER_GUIDE explain exact-score/completion tie order, single producer, metadata-only start/finish JSONL fields/locations, no deletion/rotation, write-failure isolation, null-score meaning and interrupted start records. No builds; parent reports held fixture approved/passed.
 - WIN-FIX-2 cue correction: parent directed review of shared core; verified CleanupMode._suppress deduplicates on_failed by session.private, runtime binds it to FAILED cue. README/USER_GUIDE now include once-per-episode failure sound. Earlier runtime-only inspection was incomplete, corrected without source change.
 - WIN-FIX-2 docs (2026-12-18): superseded unknown-focus suppression wording in README/USER_GUIDE with independent Output retention AND optional insertion. Positive-password exception/status explicit, unknown metadata not positive evidence. Source reviewed cleanup_mode._on_text and Windows _observe_password. Failure cue requirement not claimed yet because runtime report currently only status/notification; parent notified. Independent reviews/native retry pending. No builds.
@@ -31,6 +37,9 @@
 - Earlier Oracle rename/groom work preserved; no chat archive/report invoked.
 
 ## Next Steps
+- Sprint 9: Hand off `S9-C.6` to `@Mouse *sm review` for final Sprint Close folder archival (`docs/sprints/sprint9/`, `task.md` `"sprint": null`). Optional pre-release backlog: update `README.md` top blurb (Kyutai-only), fix 3 `#replacing-in-the-box` anchors in `docs/USER_GUIDE.md`, and align `bobp` 0.8.1→0.9.0.
+- Sprint 9: `S9-C.2` completed (`USER_GUIDE.md`, `ARCH_SPRINT9.md:7`, `USER_STORIES_SPRINT9.md:6`, `ADR-0026`..`0029`, 2 lessons).
+- Sprint 9: Earlier Gate 2 / Gate 2b handoff completed (`S9-C.2` closed doc/ADR updates).
 - COMPARE-1 documentation complete; parent reconciles task/review status. No further tests/builds or native/provider actions needed for this prose change.
 - WIN-FIX-2: add once-per-episode failure-cue wording only when implementation verified; parent owns source reviews and native retry. Earlier unknown-withholding descriptions are superseded.
 - Current docs reflect built WIN-5/6 with independent gates/native acceptance pending. Parent may update gate wording after verdicts; preserve copy-only limitations. No further automatic work.

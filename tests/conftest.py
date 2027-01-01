@@ -86,6 +86,14 @@ def no_owner_rules(monkeypatch, tmp_path):
     monkeypatch.setattr("sayso.rules_file.RULES_FILE", str(tmp_path / "rules.txt"))
 
 
+@pytest.fixture(autouse=True)
+def no_owner_speech_engine(monkeypatch, tmp_path):
+    """Tests never read the owner's saved speech-engine selection."""
+    monkeypatch.setattr(
+        "sayso.speech_engine.CONFIG_FILE", str(tmp_path / "speech-engine")
+    )
+
+
 @pytest.fixture
 def settings_files(tmp_path, monkeypatch):
     """Readable names for whole-form Qt/core settings tests, all in one sandbox."""
@@ -95,6 +103,7 @@ def settings_files(tmp_path, monkeypatch):
         ("sayso.model_names.MODELS_FILE", "models.env"),
         ("sayso.rules_file.RULES_FILE", "rules.txt"),
         ("sayso.names.NAMES_FILE", "names.txt"),
+        ("sayso.speech_engine.CONFIG_FILE", "speech-engine"),
     ):
         monkeypatch.setattr(target, str(tmp_path / filename))
     return tmp_path

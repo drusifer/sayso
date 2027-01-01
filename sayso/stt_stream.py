@@ -12,23 +12,51 @@ are typed while you talk. Protocol (kyutai-labs/delayed-streams-modeling):
 No GTK imports, so it is testable without a display.
 """
 
-import array
 import logging
-import sys
 import threading
 import time
-from collections import deque
 from collections.abc import Callable
 
 import msgpack
 
+from sayso import server_config, speech_engine
 from sayso.audio_level import level
+from sayso.sound_cues import CLOSED, FAILED, READY
+from sayso.speech_stream import (
+    MIC_LOST,
+    STATE_RECORDING,
+    STATE_STOPPED,
+    STATE_STOPPING,
+    SpeechBackend,
+    SpeechStream,
+    pcm16_to_floats,
+)
+
+__all__ = [
+    "ASR_PATH",
+    "BUFFER_FRAMES",
+    "FLUSH_TAIL_S",
+    "FLUSH_TIMEOUT",
+    "FRAME_BYTES",
+    "FRAME_SAMPLES",
+    "FRAME_SECONDS",
+    "MAX_BACKOFF",
+    "MIC_LOST",
+    "NOT_SENT",
+    "SAMPLE_RATE",
+    "SILENCE",
+    "STATE_RECORDING",
+    "STATE_STOPPED",
+    "STATE_STOPPING",
+    "MicrophoneLostError",
+    "RemoteKyutaiBackend",
+    "StreamingSTT",
+    "asr_url",
+    "audio_message",
+    "pcm16_to_floats",
+]
 
 logger = logging.getLogger("sayso.stt")
-
-STATE_STOPPED = "STOPPED"
-STATE_RECORDING = "RECORDING"
-STATE_STOPPING = "STOPPING"  # flushing the last words
 
 SAMPLE_RATE = 24000
 FRAME_SAMPLES = 1920  # 80 ms, the model's frame
@@ -39,7 +67,6 @@ FLUSH_TIMEOUT = 5.0  # stop: max wait for the marker echo
 FLUSH_TAIL_S = 1.5  # stop: silence before the marker so the last word completes
 MAX_BACKOFF = 15.0
 BUFFER_FRAMES = int(5 / FRAME_SECONDS)  # speech kept while (re)connecting
-MIC_LOST = "The microphone stopped sending audio."
 NOT_SENT = "Stopped before the speech server was connected. Nothing was sent."
 ASR_PATH = "/api/asr-streaming"
 
@@ -49,15 +76,6 @@ def asr_url(base_url: str) -> str:
     url = base_url.rstrip("/")
     url = url.replace("https://", "wss://", 1).replace("http://", "ws://", 1)
     return url if url.endswith(ASR_PATH) else url + ASR_PATH
-
-
-def pcm16_to_floats(chunk: bytes) -> list[float]:
-    """Little-endian PCM16 bytes -> floats in [-1, 1)."""
-    samples = array.array("h")
-    samples.frombytes(chunk[: len(chunk) // 2 * 2])
-    if sys.byteorder == "big":
-        samples.byteswap()
-    return [s / 32768.0 for s in samples]
 
 
 class MicrophoneLostError(Exception):
@@ -71,12 +89,16 @@ def audio_message(samples: list[float]) -> bytes:
     )
 
 
-class StreamingSTT:
+class StreamingSTT(SpeechStream):
     """One stretch of dictation: the microphone and a server connection of its own.
 
     stop() releases the microphone at once, then sends a Marker and silence until the
     server echoes it, so the last words still arrive before the connection closes.
     """
+
+    engine_kind = speech_engine.REMOTE
+    connecting_title = "Connecting…"
+    connecting_message = "Connecting to the speech server…"
 
     def __init__(
         self,
@@ -87,25 +109,21 @@ class StreamingSTT:
         on_close: Callable[[], None] | None = None,
         on_fail: Callable[[], None] | None = None,
         open_capture: Callable | None = None,
+        on_partial: Callable[[str], None] | None = None,
     ) -> None:
+        super().__init__(
+            type_text,
+            on_partial,
+            on_open,
+            on_close,
+            on_fail,
+            open_capture,
+            BUFFER_FRAMES,
+        )
         self.url = asr_url(url)
         self._api_key = api_key
-        self._type_text = type_text
-        self._open_capture = open_capture
-        self._on_open = on_open
-        self._on_close = on_close
-        self._on_fail = on_fail
-        self._failure_reported = False  # once per outage, not once per retry
-        self.state: str = STATE_STOPPED
-        self.last_error: str | None = None
-        self.level = 0.0  # loudness of the latest microphone frame, 0 to 1
-        self._frames: deque[list[float]] = deque(maxlen=BUFFER_FRAMES)
-        self._frame_ready = threading.Event()
-        self._mic_lost = threading.Event()
-        self._stop = threading.Event()
         self._marker_seen = threading.Event()
         self._marker_ack = False
-        self._capture = None
         self._ws = None
 
     # Public control surface -------------------------------------------------
@@ -117,44 +135,18 @@ class StreamingSTT:
 
     def start(self) -> bool:
         """Opens the microphone and begins streaming. False if it cannot start."""
-        if self.state != STATE_STOPPED:
-            return False
         try:
-            if self._open_capture is None:
-                raise OSError("Microphone capture is not configured.")
-            self._capture = self._open_capture()
+            if not self._begin_capture():
+                return False
         except OSError as e:
             self.last_error = f"Cannot start microphone capture: {e}"
             logger.error(self.last_error)
             return False
-        self.last_error = None
-        self._stop.clear()
-        self._mic_lost.clear()
-        self._frames.clear()
-        self.state = STATE_RECORDING
-        threading.Thread(
-            target=self._read_mic, args=(self._capture,), daemon=True
-        ).start()
-        threading.Thread(target=self._run, daemon=True).start()
-        return True
-
-    def stop(self) -> bool:
-        """Closes the microphone; the words still on their way are delivered."""
-        if self.state != STATE_RECORDING:
-            return False
-        self.state = STATE_STOPPING
-        self._stop.set()
-        self._kill_capture()
-        # Non-blocking: the stream thread flushes, then reports STOPPED itself.
+        self.words_confirmed = False
+        self._launch_workers()
         return True
 
     # Internals --------------------------------------------------------------
-
-    def _kill_capture(self) -> None:
-        proc, self._capture = self._capture, None
-        if proc:
-            proc.kill()
-            proc.wait()
 
     def _read_mic(self, capture) -> None:
         """Reads the mic whether or not the server is there, so the level is true."""
@@ -163,10 +155,7 @@ class StreamingSTT:
             self.level = level(samples)
             self._frames.append(samples)
             self._frame_ready.set()
-        if not self._stop.is_set():
-            self.level = 0.0
-            self._mic_lost.set()
-            self._frame_ready.set()
+        self._mark_mic_lost()
 
     def _send(self, data: bytes) -> None:
         ws = self._ws
@@ -241,6 +230,7 @@ class StreamingSTT:
             try:
                 self._stream_audio(receiver)
                 confirmed = self._flush(receiver)
+                self.words_confirmed = confirmed
                 if not confirmed:
                     self.last_error = "Final transcription could not be confirmed."
             finally:
@@ -253,19 +243,6 @@ class StreamingSTT:
                         self._feedback(self._on_close)
                     else:
                         self._report_failure()
-
-    def _report_failure(self) -> None:
-        if not self._failure_reported:
-            self._failure_reported = True
-            self._feedback(self._on_fail)
-
-    @staticmethod
-    def _feedback(callback: Callable[[], None] | None) -> None:
-        if callback is not None:
-            try:
-                callback()
-            except Exception:
-                logger.debug("Stream audio feedback unavailable.")
 
     def _stream_audio(self, receiver: threading.Thread) -> None:
         while not self._stop.is_set() and receiver.is_alive():
@@ -315,9 +292,51 @@ class StreamingSTT:
             text = (event.get("text") or "").strip()
             if text:
                 logger.info("STT word event received")
-                self._type_text(text + " ")
+                self._on_text(text + " ")
         elif kind == "Marker":
             self._marker_ack = True
             self._marker_seen.set()
         elif kind == "Error":
             logger.warning("STT server error: %s", event.get("message", event))
+
+
+class RemoteKyutaiBackend(SpeechBackend):
+    """Remote 24 kHz Kyutai speech-server backend."""
+
+    kind = speech_engine.REMOTE
+    label = speech_engine.LABELS[speech_engine.REMOTE]
+    connecting_title = StreamingSTT.connecting_title
+    connecting_message = StreamingSTT.connecting_message
+
+    def __init__(self, default_on_text: Callable[[str], None], sounds, audio) -> None:
+        self._default_on_text = default_on_text
+        self._sounds = sounds
+        self._audio = audio
+
+    def setup_problem(self) -> str | None:
+        return server_config.load().problem
+
+    def log_startup(self) -> None:
+        server = server_config.load()
+        if server.problem:
+            logger.warning(server.problem)
+        else:
+            logger.info("Dictation server: %s", asr_url(server.url))
+
+    def open_stream(
+        self,
+        on_text: Callable[[str], None] | None = None,
+        *,
+        on_partial: Callable[[str], None] | None = None,
+    ) -> StreamingSTT:
+        server = server_config.load()
+        return StreamingSTT(
+            server.url,
+            server.api_key,
+            on_text or self._default_on_text,
+            on_open=lambda: self._sounds.play(READY),
+            on_close=lambda: self._sounds.play(CLOSED),
+            on_fail=lambda: self._sounds.play(FAILED),
+            open_capture=self._audio.open_capture,
+            on_partial=on_partial,
+        )

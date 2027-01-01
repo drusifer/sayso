@@ -1,9 +1,22 @@
 """A settings draft: read once, validate every edit, then use existing file APIs."""
 
-from sayso import env_file, hotkey, model_names, names, rules_file, server_config
+from sayso import (
+    env_file,
+    hotkey,
+    model_names,
+    names,
+    rules_file,
+    server_config,
+    speech_engine,
+)
 from sayso.cleanup_error import CleanupError
 from sayso.rubric import RULES
 
+ENGINE_NOTE = (
+    "Choose English (Local TinyASR) to dictate offline on CPU, or Remote Kyutai "
+    "server to use your own server. Saved server settings are kept when you switch. "
+    "Used from the next time you talk."
+)
 SERVER_NOTE = (
     "Where your speech is turned into text. A new server needs its own API key. "
     "Used from the next time you talk."
@@ -31,6 +44,7 @@ class SettingsDraft:
         self.locked: dict[str, str] = {}
         self._lock_env("server", server_config.CONFIG_FILE)
         self._lock_env("models", model_names.MODELS_FILE)
+        self.engine = self._load_engine()
         server = server_config.load()
         self.server = {
             server_config.URL_VAR: server.url,
@@ -41,6 +55,7 @@ class SettingsDraft:
         self.names = self._load_text("names", names.read_names_text)
         self.hotkey = hotkey.load().label
         self._server_warning = server.problem or ""
+        self._engine_original = self.engine
         self._server_original = self.server.copy()
         self._models_original = self.models.copy()
         self._rules_original, self._names_original = self.rules, self.names
@@ -49,7 +64,15 @@ class SettingsDraft:
 
     @property
     def warning(self) -> str:
-        return "\n".join(filter(None, (*self.locked.values(), self._server_warning)))
+        server = self._server_warning if self.engine == speech_engine.REMOTE else ""
+        return "\n".join(filter(None, (*self.locked.values(), server)))
+
+    def _load_engine(self) -> str:
+        try:
+            return speech_engine.load()
+        except ValueError as error:
+            self.locked["engine"] = str(error)
+            return speech_engine.LOCAL
 
     def _lock_env(self, group: str, path: str) -> None:
         try:
@@ -71,12 +94,21 @@ class SettingsDraft:
         self._restored = True
 
     def save(
-        self, *, server: dict, models: dict, rules: str, names: str, hotkey_text=None
+        self,
+        *,
+        server: dict,
+        models: dict,
+        rules: str,
+        names: str,
+        hotkey_text=None,
+        engine=None,
     ) -> None:
         hotkey_text = self.hotkey if hotkey_text is None else hotkey_text
+        engine = self.engine if engine is None else engine
         server_changes = self._changes(server, self._server_original)
         model_changes = self._changes(models, self._models_original)
         changed = {
+            "engine": engine != self._engine_original,
             "server": bool(server_changes),
             "models": bool(model_changes),
             "rules": rules != self._rules_original or self._restored,
@@ -87,7 +119,7 @@ class SettingsDraft:
             if edited and group in self.locked:
                 raise ValueError(self.locked[group])
         edits = self._edits(
-            changed, server_changes, model_changes, rules, names, hotkey_text
+            changed, server_changes, model_changes, rules, names, hotkey_text, engine
         )
         # Refused values leave every file untouched. Filesystem failures are
         # reported; this is not a multi-file atomic transaction.
@@ -102,8 +134,13 @@ class SettingsDraft:
             name: value for name, value in values.items() if value != original[name]
         }
 
-    def _edits(self, changed, server, models, rules, names_text, hotkey_text) -> list:
+    def _edits(
+        self, changed, server, models, rules, names_text, hotkey_text, engine
+    ) -> list:
         edits = []
+        if changed["engine"]:
+            speech_engine.load()
+            edits.append((speech_engine.check, speech_engine.save, engine))
         if changed["server"]:
             env_file.read_text(server_config.CONFIG_FILE)
             edits.append((server_config.check, server_config.save, server))

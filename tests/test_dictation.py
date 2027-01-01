@@ -4,7 +4,12 @@ import unittest
 from unittest.mock import MagicMock
 
 from sayso.dictation import Dictation
-from sayso.stt_stream import STATE_RECORDING, STATE_STOPPED, STATE_STOPPING
+from sayso.speech_stream import (
+    STATE_RECORDING,
+    STATE_STOPPED,
+    STATE_STOPPING,
+    SpeechStream,
+)
 
 
 def fake_stream():
@@ -234,6 +239,113 @@ class TestDictation(unittest.TestCase):
             dictation.shutdown()
         stream.stop.assert_called_once()
         self.entry.close.assert_called_once()
+
+    def test_setup_notice_keeps_mic_off_calmly_without_error_or_fail_cue(self) -> None:
+        failed = MagicMock()
+        dictation = Dictation(
+            self._new_stream,
+            self.entry,
+            setup_notice=lambda: "Local models not downloaded yet.",
+        )
+        dictation.on_error = self.errors.append
+        dictation.on_failed = failed
+        self.assertIsNone(dictation.last_error)
+        dictation.start()
+        self.assertFalse(dictation.mic_on)
+        self.assertIsNone(dictation.last_error)
+        self.assertEqual(self.errors, [])
+        failed.assert_not_called()
+        self.entry.activate.assert_not_called()
+        self.assertEqual(self.streams, [])
+
+    def test_attaches_on_partial_and_honors_words_confirmed_and_private_limit(
+        self,
+    ) -> None:
+        class _LocalFake(SpeechStream):
+            engine_kind = "local"
+            connecting_title = "Loading…"
+            connecting_message = "Loading local speech model…"
+
+            def __init__(self, on_text):
+                super().__init__(on_text)
+                self._connected = False
+                self.limit_reached = True
+
+            @property
+            def connected(self) -> bool:
+                return self._connected
+
+            def start(self) -> bool:
+                self.state = STATE_RECORDING
+                return True
+
+            def stop(self) -> bool:
+                self.state = STATE_STOPPING
+                return True
+
+            def error_for(self, *, private: bool = False) -> str | None:
+                if private and self.limit_reached and self.last_error:
+                    return (
+                        "Reached the 5-minute local session limit. "
+                        "Start again to continue."
+                    )
+                return self.last_error
+
+        cleanup = MagicMock(processing=False, presentation_private=False)
+        session = MagicMock()
+        cleanup.begin.return_value = session
+        stream = _LocalFake(session.receive)
+        stream.words_confirmed = True
+        stream.last_error = (
+            "Reached the 5-minute local session limit. "
+            "Any spoken words were kept; start again to continue."
+        )
+        speech = MagicMock(
+            kind="local",
+            connecting_title="Loading…",
+            connecting_message="Loading local speech model…",
+        )
+        speech.setup_problem.return_value = None
+        speech.setup_notice.return_value = None
+        dictation = Dictation(
+            lambda _receive: stream, self.entry, cleanup, speech=speech
+        )
+        self.assertEqual(dictation.engine_kind, "local")
+        self.assertEqual(dictation.connecting_title, "Loading…")
+        self.assertEqual(dictation.connecting_message, "Loading local speech model…")
+        dictation.start()
+        self.assertIs(stream.on_partial, session.set_draft)
+        self.assertTrue(dictation.loading)
+        stream._connected = True
+        self.assertFalse(dictation.loading)
+        stream.state = STATE_STOPPED
+        dictation.sync()
+        cleanup.finish.assert_called_once_with(session, failed=False)
+        self.assertIn("Any spoken words were kept", dictation.last_error)
+
+        # Private field omits "Any spoken words were kept".
+        cleanup.presentation_private = True
+        dictation2 = Dictation(
+            lambda _receive: stream, self.entry, cleanup, speech=speech
+        )
+        stream.state = STATE_STOPPED
+        dictation2.start()
+        stream.state = STATE_STOPPED
+        dictation2.sync()
+        self.assertEqual(
+            dictation2.last_error,
+            "Reached the 5-minute local session limit. Start again to continue.",
+        )
+
+    def test_clear_error_if_only_clears_matching_setup_error(self) -> None:
+        problem = ["Local speech models are missing or damaged."]
+        dictation = Dictation(
+            self._new_stream, self.entry, setup_problem=lambda: problem[0]
+        )
+        dictation.clear_error_if("Other error.")
+        self.assertEqual(dictation.last_error, problem[0])
+        dictation.clear_error_if(problem[0])
+        self.assertIsNone(dictation.last_error)
 
 
 if __name__ == "__main__":

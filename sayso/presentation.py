@@ -3,11 +3,20 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from sayso import local_models, speech_engine
 from sayso.cleanup_view import COPY_LABEL, CleanupView, cleanup_view
-from sayso.controller import DictationController, StateView, notice, state_view
+from sayso.controller import (
+    CONNECTING,
+    DictationController,
+    StateView,
+    notice,
+    state_view,
+)
 from sayso.notification_text import safe_status
 from sayso.text_diff import cleaned_text
 from sayso.voice_command import FIX
+
+DOWNLOAD_LABEL = "Download models (~34 MiB)"
 
 
 @dataclass(frozen=True)
@@ -42,8 +51,31 @@ class CleanupState:
 class FooterState:
     """The one application status line: derived on each projection, never stored."""
 
-    tone: str  # noqa: V107 - Main.qml footer icon: attention, active, done, ready
+    tone: str  # noqa: V107 - Main.qml footer icon: info, attention, active, done, ready
     message: str
+
+
+@dataclass(frozen=True)
+class LocalModelState:
+    engine: str  # "local" | "remote"
+    engine_label: str  # noqa: V107 - QML/TUI engine label
+    engine_error: str | None  # noqa: V107 - QML/TUI engine config error
+    status: str  # "uncached" | "downloading" | "ready" | "error"
+    downloaded_bytes: int  # noqa: V107 - QML/TUI progress
+    total_bytes: int  # noqa: V107 - QML/TUI progress
+    error: str | None
+    download_label: str = DOWNLOAD_LABEL  # noqa: V107 - QML/TUI action label
+
+
+_DEFAULT_LOCAL_MODEL = LocalModelState(
+    speech_engine.REMOTE,
+    speech_engine.LABELS[speech_engine.REMOTE],
+    None,
+    "ready",
+    0,
+    0,
+    None,
+)
 
 
 @dataclass(frozen=True)
@@ -61,6 +93,48 @@ class PresentationState:
     passage: int = 0  # noqa: V107 - Main.qml resets answers on a new passage
     footer: FooterState = FooterState("ready", "Ready.")  # noqa: V107 - Main.qml
     retained_notice: str | None = None  # the last dictation problem, now over
+    draft: str = ""
+    local_model: LocalModelState = _DEFAULT_LOCAL_MODEL
+
+
+def _local_model_state(runtime) -> LocalModelState:
+    engine_error: str | None = None
+    try:
+        engine = speech_engine.load()
+    except ValueError as error:
+        engine = getattr(runtime.dictation, "engine_kind", speech_engine.LOCAL)
+        if engine not in speech_engine.ENGINES:
+            engine = speech_engine.LOCAL
+        engine_error = str(error)
+    models = getattr(runtime, "local_models", None)
+    if models is None:
+        snap = local_models.ModelSnapshot(status="ready")
+    else:
+        snap = models.snapshot()
+    return LocalModelState(
+        engine,
+        speech_engine.LABELS[engine],
+        engine_error,
+        snap.status,
+        snap.downloaded_bytes,
+        snap.total_bytes,
+        snap.error,
+        DOWNLOAD_LABEL,
+    )
+
+
+def _idle_local_footer(local_model: LocalModelState) -> FooterState | None:
+    if local_model.engine != speech_engine.LOCAL:
+        return None
+    if local_model.status == "uncached":
+        return FooterState("info", local_models.UNCACHED_NOTICE)
+    if local_model.status == "downloading":
+        return FooterState("active", "Downloading local speech models…")
+    if local_model.status == "error":
+        return FooterState(
+            "attention", local_model.error or local_models.MISSING_OR_DAMAGED
+        )
+    return None
 
 
 def _footer(
@@ -72,6 +146,8 @@ def _footer(
     recovery: bool,
     mic_on: bool,
     listening: bool,
+    connecting_message: str = "Connecting to the speech server…",
+    local_model: LocalModelState = _DEFAULT_LOCAL_MODEL,
 ) -> FooterState:
     """Privacy and failures, then recovery, then activity, then the last result.
 
@@ -92,10 +168,10 @@ def _footer(
     if cleanup.processing:
         return FooterState("active", text or "Cleaning text…")
     if mic_on:
-        active = (
-            "Listening. Speak now." if listening else "Connecting to the speech server…"
-        )
+        active = "Listening. Speak now." if listening else connecting_message
         return FooterState("active", text or active)
+    if not text and (idle := _idle_local_footer(local_model)) is not None:
+        return idle
     return FooterState("done" if text else "ready", text or "Ready.")
 
 
@@ -158,22 +234,62 @@ class AppPresentation:
     def level(self) -> float | None:
         return None if self._closed else self.runtime.dictation.level
 
+    def _sync_model_recovery(self) -> None:
+        speech = getattr(self.runtime, "speech", None)
+        if speech is not None:
+            recovered = speech.recovered_error()
+            if not recovered:
+                return
+        else:
+            models = getattr(self.runtime, "local_models", None)
+            if models is None or models.snapshot().status != "ready":
+                return
+            recovered = local_models.MISSING_OR_DAMAGED
+        dictation = self.runtime.dictation
+        clear = getattr(dictation, "clear_error_if", None)
+        if callable(clear):
+            clear(recovered)
+        elif getattr(dictation, "_error", None) == recovered:
+            dictation._error = None
+        stale_notice = "Last dictation notice: " + safe_status(recovered, "problem")
+        if self._last_problem == stale_notice:
+            self._last_problem = None
+
     def _project(self) -> PresentationState:
         cleanup = self.runtime.cleanup
         private = self._closed or cleanup.presentation_private is True
         text = "" if private else cleanup.transcript.text
+        raw_draft = "" if private else getattr(cleanup.transcript, "draft", "")
+        draft = raw_draft if isinstance(raw_draft, str) else ""
         projection = _cleanup_state(cleanup, private, text)
-        content = (cleanup.presentation_key, private, text, projection)
+        local_model = _local_model_state(self.runtime)
+        content = (
+            cleanup.presentation_key,
+            private,
+            text,
+            draft,
+            projection,
+            local_model,
+        )
         if content != self._content:
             self._revision += 1
             self._content = content
         dictation, talk = self.runtime.dictation, self.runtime.talk_mode
+        raw_title = getattr(dictation, "connecting_title", None)
+        connecting_title = raw_title if isinstance(raw_title, str) else CONNECTING[0]
+        raw_message = getattr(dictation, "connecting_message", None)
+        connecting_message = (
+            raw_message
+            if isinstance(raw_message, str)
+            else "Connecting to the speech server…"
+        )
         microphone = state_view(
             dictation.mic_on,
             dictation.last_error,
             dictation.connected,
             talk.hold,
             getattr(self.runtime, "shortcut_label", "Super+Z"),
+            connecting_title=connecting_title,
         )
         view = projection.view
         recovery = bool(
@@ -202,17 +318,34 @@ class AppPresentation:
                 notice_text=self._last_problem,
                 recovery=recovery,
                 mic_on=dictation.mic_on,
-                listening=microphone.listening,
+                listening=microphone.listening and dictation.loading is not True,
+                connecting_message=connecting_message,
+                local_model=local_model,
             ),
             self._last_problem,
+            draft,
+            local_model,
         )
 
     def refresh(self) -> PresentationState:
         if not self._closed:
+            self._sync_model_recovery()
             self.controller.refresh()
             self._cleanup_notices()
             self.state = self._project()
         return self.state
+
+    def download_models(self) -> PresentationState:
+        models = getattr(self.runtime, "local_models", None)
+        if not self._closed and models is not None:
+            models.start_download()
+        return self.refresh()
+
+    def cancel_download(self) -> PresentationState:
+        models = getattr(self.runtime, "local_models", None)
+        if not self._closed and models is not None:
+            models.cancel()
+        return self.refresh()
 
     def toggle_mic(self) -> PresentationState:
         if not self._closed:

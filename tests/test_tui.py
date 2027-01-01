@@ -14,8 +14,10 @@ pytest.importorskip("textual")
 
 from sayso.command_protocol import Command
 from sayso.comparison import Result
+from sayso.local_models import TOTAL_BYTES, ModelSnapshot
 from sayso.presentation import AppPresentation
 from sayso.text_diff import ADDED, REMOVED, SAME
+from sayso.tiny_asr_stream import LIMIT_REACHED
 from sayso.tui import render
 from sayso.tui.app import SaySoTui
 from sayso.tui.session import TuiSession
@@ -67,6 +69,60 @@ class TestRender:
         assert "[1] A ★" in text
         assert "[2] B" in text
 
+    def test_output_text_renders_draft_plain_without_markup_parsing(self):
+        core = resources()
+        core.cleanup.transcript.text = ""
+        core.cleanup.transcript.draft = "[bold]draft[/bold]"
+        text = render.output_text(AppPresentation(core).state)
+        assert text.plain == "[bold]draft[/bold]"
+        assert all("bold" not in str(s.style) for s in text.spans)
+
+    def test_status_text_shows_uncached_downloading_error_and_limit(self):
+        core = resources()
+        models = MagicMock()
+        models.snapshot.return_value = ModelSnapshot(
+            status="uncached", downloaded_bytes=0, total_bytes=TOTAL_BYTES
+        )
+        core.local_models = models
+        text = render.status_text(AppPresentation(core).state)
+        assert "[d]" in text.plain
+        assert "Settings" in text.plain
+        assert "en-ru-uk" not in text.plain
+        assert "red" not in " ".join(str(s.style) for s in text.spans)
+
+        models.snapshot.return_value = ModelSnapshot(
+            status="downloading",
+            downloaded_bytes=16 * 1024 * 1024,
+            total_bytes=TOTAL_BYTES,
+        )
+        text = render.status_text(AppPresentation(core).state)
+        assert "MiB" in text.plain
+        assert "[d]" in text.plain
+
+        models.snapshot.return_value = ModelSnapshot(
+            status="error",
+            downloaded_bytes=0,
+            total_bytes=TOTAL_BYTES,
+            error="[bold]bad model[/bold]",
+        )
+        text = render.status_text(AppPresentation(core).state)
+        assert "[bold]bad model[/bold]" in text.plain
+        assert "[d]" in text.plain
+
+        models.snapshot.return_value = ModelSnapshot(
+            status="ready", downloaded_bytes=TOTAL_BYTES, total_bytes=TOTAL_BYTES
+        )
+        core.dictation.last_error = LIMIT_REACHED
+        text = render.status_text(AppPresentation(core).state)
+        assert LIMIT_REACHED in text.plain
+        assert "\nSpeech: English (Local TinyASR)" in text.plain
+
+    def test_status_text_shows_remote_engine_label(self, settings_files):
+        core = resources()
+        (settings_files / "speech-engine").write_text("remote\n")
+        text = render.status_text(AppPresentation(core).state)
+        assert "\nSpeech: Remote Kyutai server" in text.plain
+
 
 class TestApp:
     def test_shows_state_and_transcript_from_the_shared_presentation(self):
@@ -110,6 +166,80 @@ class TestApp:
     def test_comparison_box_hidden_until_enabled(self):
         core = resources()
         assert not drive(core)["compare-box"][1]
+
+    def test_tui_draft_only_shows_output_box_and_hides_when_private(self):
+        core = resources()
+        core.cleanup.transcript.text = ""
+        core.cleanup.transcript.draft = "[italic]live words[/italic]"
+        screen = drive(core)
+        assert screen["output-box"][1]
+        assert "[italic]live words[/italic]" in screen["output-box"][0]
+        core.cleanup.presentation_private = True
+        screen = drive(core)
+        assert not screen["output-box"][1]
+        assert "live words" not in screen["output-box"][0]
+
+    def test_tui_download_binding_toggles_and_hides_when_remote_or_ready(
+        self, settings_files
+    ):
+        core = resources()
+        models = MagicMock()
+        models.snapshot.return_value = ModelSnapshot(
+            status="uncached", downloaded_bytes=0, total_bytes=TOTAL_BYTES
+        )
+        core.local_models = models
+        app = SaySoTui(AppPresentation(core))
+
+        async def go():
+            with patch("sayso.tui.app.copy"):
+                async with app.run_test(size=(100, 40)) as pilot:
+                    assert app.check_action("local_models", ()) is True
+                    assert "[d]" in str(app.query_one("#options").render())
+                    assert "Settings" in str(app.query_one("#status").render())
+                    await pilot.press("d")
+                    await pilot.pause(0.1)
+                    models.start_download.assert_called_once()
+
+                    models.snapshot.return_value = ModelSnapshot(
+                        status="downloading",
+                        downloaded_bytes=1024 * 1024,
+                        total_bytes=TOTAL_BYTES,
+                    )
+                    app.poll()
+                    assert app.check_action("local_models", ()) is True
+                    await pilot.press("d")
+                    await pilot.pause(0.1)
+                    models.cancel.assert_called_once()
+
+                    models.start_download.reset_mock()
+                    models.snapshot.return_value = ModelSnapshot(
+                        status="ready",
+                        downloaded_bytes=TOTAL_BYTES,
+                        total_bytes=TOTAL_BYTES,
+                    )
+                    app.poll()
+                    assert app.check_action("local_models", ()) is False
+                    await pilot.press("d")
+                    await pilot.pause(0.1)
+                    models.start_download.assert_not_called()
+
+                    models.snapshot.return_value = ModelSnapshot(
+                        status="uncached", downloaded_bytes=0, total_bytes=TOTAL_BYTES
+                    )
+                    (settings_files / "speech-engine").write_text("remote\n")
+                    app.poll()
+                    assert app.check_action("local_models", ()) is False
+                    await pilot.press("d")
+                    await pilot.pause(0.1)
+                    models.start_download.assert_not_called()
+
+        asyncio.run(go())
+
+    def test_tui_shows_five_minute_limit_in_status(self):
+        core = resources()
+        core.dictation.last_error = LIMIT_REACHED
+        screen = drive(core)
+        assert LIMIT_REACHED in screen["status"][0]
 
 
 class TestSession:

@@ -189,6 +189,115 @@ class TestPassage(unittest.TestCase):
         self.assertFalse(token.valid)
         self.assertEqual(self.field.commit_text.call_count, 2)
 
+    def test_draft_preedit_cleanup_off_uses_clear_then_commits_without_dup(
+        self,
+    ) -> None:
+        token = self.entry.begin_passage(preview=False)
+        self.assertIsNotNone(token)
+        self.entry.update_draft(token, "um hel")
+        first = self.field.update_preedit_text_with_mode.call_args.args
+        self.assertEqual(first[0].get_text(), "um hel")
+        self.assertTrue(first[2])
+        self.assertEqual(first[3], IBus.PreeditFocusMode.CLEAR)
+        # Duplicate draft update is a no-op.
+        self.entry.update_draft(token, "um hel")
+        self.assertEqual(self.field.update_preedit_text_with_mode.call_count, 1)
+        # Final commit hides draft and commits text while keeping token valid.
+        self.assertTrue(self.entry.commit_passage(token, "Hello. "))
+        self.assertEqual(self.field.commit_text.call_args.args[0].get_text(), "Hello. ")
+        self.assertEqual(token.draft, "")
+        self.assertTrue(token.valid)
+        # Next sentence draft still works while preview=False token remains valid.
+        self.entry.update_draft(token, "next")
+        last = self.field.update_preedit_text_with_mode.call_args.args
+        self.assertEqual(last[0].get_text(), "next")
+        self.assertEqual(last[3], IBus.PreeditFocusMode.CLEAR)
+        # replace_passage rejects preview=False tokens without deleting text.
+        self.assertIs(
+            self.entry.replace_passage(token, "Hello. ", "Fixed."),
+            Replacement.UNTOUCHED,
+        )
+        self.field.delete_surrounding_text.assert_not_called()
+
+    def test_draft_preedit_cleanup_on_uses_commit_mode_and_blocks_replace(
+        self,
+    ) -> None:
+        token = self.entry.begin_passage(preview=True)
+        self.entry.update_draft(token, "first draft")
+        first = self.field.update_preedit_text_with_mode.call_args.args
+        self.assertEqual(first[3], IBus.PreeditFocusMode.CLEAR)
+        self.entry.commit_passage(token, "Hello ")
+        self.entry.update_draft(token, "world")
+        both = self.field.update_preedit_text_with_mode.call_args.args
+        self.assertEqual(both[0].get_text(), "Hello world")
+        self.assertEqual(both[3], IBus.PreeditFocusMode.COMMIT)
+        # replace_passage rejects while a non-empty draft is active.
+        self.assertIs(
+            self.entry.replace_passage(token, "Hello ", "Cleaned."),
+            Replacement.UNTOUCHED,
+        )
+
+    def test_draft_only_native_finish_and_raw_finish_never_commit_or_land(self) -> None:
+        token = self.entry.begin_passage(preview=False)
+        self.entry.update_draft(token, "ephemeral")
+        SaySoEngine.do_focus_out(self.field)
+        self.assertEqual(token.landed, "")
+        self.assertEqual(token.draft, "")
+        self.field.commit_text.assert_not_called()
+
+        SaySoEngine.do_focus_in(self.field)
+        token2 = self.entry.begin_passage(preview=True)
+        self.entry.update_draft(token2, "ephemeral2")
+        self.entry.invalidate_passage(token2)
+        self.assertEqual(token2.draft, "")
+        self.assertEqual(token2.landed, "")
+        self.field.commit_text.assert_not_called()
+
+    def test_draft_mid_stream_sensitive_and_focus_out_and_overflow_and_keys(
+        self,
+    ) -> None:
+        token = self.entry.begin_passage(preview=True)
+        self.entry.commit_passage(token, "ok ")
+        self.entry.update_draft(token, "x" * 40000)
+        self.assertEqual(len(token.original) + len(token.draft), 32768)
+
+        # Mid-draft sensitive transition clears draft and commits only original.
+        SaySoEngine.do_set_content_type(self.field, 8, 0)
+        self.assertTrue(token.sensitive)
+        self.assertEqual(token.draft, "")
+        self.assertEqual(self.field.commit_text.call_args.args[0].get_text(), "ok ")
+        # Further drafts suppressed while sensitive.
+        self.entry.update_draft(token, "secret")
+        self.assertEqual(token.draft, "")
+
+        # Post-release key press abandons and hides draft-only preedit.
+        SaySoEngine.do_set_content_type(self.field, 0, 0)
+        token2 = self.entry.begin_passage(preview=False)
+        self.entry.update_draft(token2, "tail")
+        self.entry.release_passage(token2)
+        SaySoEngine.do_process_key_event(self.field, 97, 38, 0)
+        self.assertTrue(token2.abandoned)
+        self.assertEqual(token2.draft, "")
+        self.entry.update_draft(token2, "late")
+        self.assertEqual(token2.draft, "")
+
+        # Non-preedit Linux client is a safe no-op for drafts.
+        self.field._capabilities = 0
+        self.field.update_preedit_text_with_mode.reset_mock()
+        token3 = self.entry.begin_passage(preview=False)
+        self.entry.update_draft(token3, "ignored")
+        self.field.update_preedit_text_with_mode.assert_not_called()
+
+    def test_native_finished_commit_mode_records_original_plus_draft_landed(
+        self,
+    ) -> None:
+        token = self.entry.begin_passage(preview=True)
+        self.entry.commit_passage(token, "Hello ")
+        self.entry.update_draft(token, "world")
+        SaySoEngine.do_focus_out(self.field)
+        self.assertEqual(token.landed, "Hello world")
+        self.assertEqual(token.draft, "")
+
 
 def engine_desc(name: str):
     return MagicMock(get_name=MagicMock(return_value=name))

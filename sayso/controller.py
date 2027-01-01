@@ -36,11 +36,16 @@ class StateView:
 
 
 def state_view(
-    mic_on: bool, error: str | None, connected: bool, hold: bool, shortcut="Super+Z"
+    mic_on: bool,
+    error: str | None,
+    connected: bool,
+    hold: bool,
+    shortcut: str = "Super+Z",
+    connecting_title: str = CONNECTING[0],
 ) -> StateView:
     look = LOOK[mic_on]
     if mic_on and not connected:
-        look = OFFLINE if error else CONNECTING
+        look = OFFLINE if error else (connecting_title, CONNECTING[1], CONNECTING[2])
     hint = HINT[hold].replace(KEY_NAME, shortcut)
     if mic_on and not connected and error:
         hint = OFFLINE_HINT

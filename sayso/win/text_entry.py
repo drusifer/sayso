@@ -244,6 +244,10 @@ class WinTextEntry:
     def seal_passage(self, token) -> None:
         """Completion preserves the token for safe result/copy presentation."""
 
+    def update_draft(self, token, draft: str) -> None:
+        """No-op: Windows SendInput cannot non-destructively revise inline text."""
+        del token, draft
+
     def replace_passage(self, _token, _original: str, _cleaned: str) -> Replacement:
         """There is no live preview to swap: the replacer removes the typed words."""
         return Replacement.UNTOUCHED

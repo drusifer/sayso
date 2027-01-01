@@ -1,5 +1,29 @@
 # Sprint log
 
+## Sprint 9: Local TinyASR CPU Dictation (closed 2026-12-31)
+
+- Tier 1 (Major). Prior root `task.md` archived byte-identically to `docs/sprints/TASK_SPRINT8.md`; migrated to v2 folder board (`task.md` index + `agents/tasks/sprint9/`).
+- Gates passed: Stage 0 (`docs/SDLC.md` present), Smith Gate 1 (`OUT=S TEST=S FAIL=S SCOPE=S SIZE=A DESIGN=A`), Smith Gate 2 (`ARCH: S/S/S/S/S/S`, `DECISION: S/S/S/S`), Oracle `ADR-0026`..`0029`, Switch Gate 2b (`No blocking findings`, conditions `SEC-020`..`023`), Morpheus Step 3a (`PLAN: SIZE=S GATE=S VERIF=S ALIGN=S OWNER=S LEVEL=S`).
+- Complexity tally (23 total tasks across 9 phases, 2–3 tasks each, 0×L4): **2×L1, 12×L2, 9×L3**. Status at close: **23/23 checked `[x]`** (archived to `docs/sprints/sprint9/`; chat archive at `agents/chat_archive/CHAT_SPRINT_9.md` and `CHAT_SPRINT_9.diagram.md`).
+- Final quality metrics (synthetic/non-live): **39/39 UAT scenarios PASS** (P1 13, P3 14, P5 12); full suite **`1215 passed, 5 skipped, 19 subtests`** pre-fix plus `65 passed, 1 skipped` (Neo) and `2 passed` (`test_import_boundaries`, Tank) post-fix; `bobp make lint` `10.00/10` (0 Bandit); `bobp make package` `852562B` / 122 entries / 0 weights (`sha256 bfe8db75...`); gitleaks 419 commits / 0 leaks; `SEC-021`/`022`/`023`/`025` **Fixed**, `SEC-020` code verified (`SEC-007` open), `SEC-024` (Low, `av==19.1.0`) open.
+- Closeout gates: Tank `S9-C.1` PASS (after Neo moved `os.name == "posix"` to `paths.check_private_file()`); Oracle `S9-C.2` (`SDLC`/`DECISION`/`GROOM` all `S`, 2 lessons); Smith `S9-C.3` APPROVE (`UAT: COVER=S STEPS=S FAIL=S DATA=S EVID=A`, both `LESSON`s `S/S/S/S/S`).
+- **Retrospective (`docs/sprints/BACKLOG_SPRINT9.md`):**
+  - *What worked:* Gate 1 reject caught 3 UX traps early (`OQ2` download trigger, `OQ3` hidden drafts, Hold/loading states) — zero UX rework later; Tank Phase 0 wheel/upstream inspection caught `av==19.1.0` (~107 MiB FFmpeg/`x264`/`x265`) and unbounded gzip read before coding; `_BaseStream` DRY + single `AppPresentation` kept pylint `10.00/10` and OS-edge churn at zero; TDD + Trin caught `UAT-S9-P3-09` and `MagicMock` deepcopy early; round-1 fixes resolved both `UAT-S9-P3-09` and `local_models.py:174` immediately (0 Anti-Loop triggers).
+  - *What dragged:* Targeted `-k 'notification_text'` missed `tests/test_notifications.py` (`UAT-S9-P3-09`); `test_import_boundaries.py` wasn't in Phase 1 selectors so `os.name == "posix"` survived until `S9-C.1`; stale doc lines (`USER_STORIES_SPRINT9:6`, `ARCH_SPRINT9:7`) lingered until closeout; `modelStatusText` duplicated across QML/TUI; `presentation.py` touched private `dictation._error`; manual Vulture `# noqa` annotations; non-live closeout leaves Linux live mic/IBus/TUI-Space and Windows `win_amd64`/Py3.14 unverified.
+  - *Process actions:* (1) Write download triggers, cancel, and TUI status as binary ACs pre-Gate 1 (Cypher); (2) Include `test_import_boundaries.py` and exact test filenames in phase verification selectors (Mouse/Trin); (3) Inspect installed native wheels for redirects, symlink/size bounds, and eager transitive imports during Phase 0 (Oracle/Tank/Switch).
+
+| Phase | Owner | Scope | Stories / Findings | Outcome |
+|---|---|---|---|---|
+| 0 (`phase-0-sdlc`) | Tank → Switch | `>=3.12`, `tinyasr>=0.3,<0.4`, `docs/SDLC.md`, setup/package, wheel & upstream SHA-256 check | SAYSO-35 AC3; ADR-0026; SEC-020 | PASS (`SEC-024` Low logged) |
+| 1 (`phase-1-core-seam`) | Neo | `speech_engine.py`, `cache_dir`, 16/24 kHz `audio.py`, `stt_stream`, hardened `local_models.py` | SAYSO-35/36/37; ADR-0027/28; SEC-021/23 | PASS (10.00/10) |
+| 2 (`phase-2-core-seam-gates`) | Trin → Switch → Morpheus | UAT + Step 5a + code review for Phase 1 | SEC-020/21/23 | PASS (`SEC-021` Fixed; `SEC-025` folded to P3) |
+| 3 (`phase-3-tinyasr-runtime`) | Neo | `tiny_asr_stream.py`, `_BaseStream`, runtime/dictation/transcript/cleanup_mode/controller/`_KNOWN` | SAYSO-35/36/38/39; ADR-0027/29; SEC-022/23/25 | PASS (0 OS-edge churn) |
+| 4 (`phase-4-tinyasr-runtime-gates`) | Trin → Switch → Morpheus | UAT + Step 5a + code review for Phase 3 | SEC-020/22/23/25 | PASS (round-1 fix `UAT-S9-P3-09`; `SEC-023/025` Fixed) |
+| 5 (`phase-5-ui-tui-settings`) | Neo | `settings.py`, `settings_editor.py`, `presentation.py`, `Settings.qml`, `Main.qml`, `tui/` `[d]`/draft | SAYSO-36/37/38/39; ADR-0027/29; SEC-022 | PASS (10.00/10) |
+| 6 (`phase-6-ui-tui-settings-gates`) | Trin → Switch → Morpheus | UAT + Step 5a + code review for Phase 5 | SEC-022 | PASS (`SEC-022` Fixed) |
+| 7 (`phase-7-closeout-checks`) | Tank → Oracle → Smith | `*devops sdlc-check`, `*ora groom` (+ doc typos), `*user test` | SAYSO-35..39; ADR-0026..29 | PASS (round-1 fix `paths.check_private_file`) |
+| 8 (`phase-8-closeout-launch`) | Mouse → Cypher → Oracle | Retro, `*pm launch sprint9`, `chat-report` | Closeout | PASS — 23/23 `[x]`; archived to `docs/sprints/sprint9/` |
+
 ## Sprint 5: Fix command (planned 2026-12-08)
 
 Prior board archived to `docs/sprints/TASK_SPRINT4.md`. No Tank Phase 0.

@@ -73,6 +73,8 @@ class Session:
     source: Source = NOTHING  # the text a `fix` corrects
     waiting: bool = False  # a command's words are with a model, not yet answered
     words: Queue = field(default_factory=lambda: Queue(maxsize=256))
+    _draft: str = field(default="", repr=False)
+    _draft_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def receive(self, text: str) -> None:
         """Apply backpressure, with a quit escape, instead of unbounded buffering."""
@@ -83,6 +85,21 @@ class Session:
                     break
                 except Full:
                     continue
+
+    def set_draft(self, text: str) -> None:
+        """Replace the latest pending draft; ignored once the session is closed."""
+        with self._draft_lock:
+            if self.closed:
+                return
+            self._draft = text
+
+    def get_draft(self) -> str:
+        with self._draft_lock:
+            return self._draft
+
+    def clear_draft(self) -> None:
+        with self._draft_lock:
+            self._draft = ""
 
 
 class CleanupMode:
@@ -239,7 +256,7 @@ class CleanupMode:
             try:
                 text = session.words.get_nowait()
             except Empty:
-                return
+                break
             if self._closed or session.closed or session is not self._latest:
                 continue
             if (
@@ -258,11 +275,34 @@ class CleanupMode:
                 session.text += text
             else:
                 session.overflow = True
+        self._sync_draft(session)
+
+    def _update_entry_draft(self, token, draft: str) -> None:
+        update = getattr(self._entry, "update_draft", None)
+        if callable(update):
+            update(token, draft)
+
+    def _sync_draft(self, session: Session) -> None:
+        """Sync pending local draft outside the words queue; suppress if private."""
+        if self._closed or session.closed or session is not self._latest:
+            return
+        draft = session.get_draft()
+        if self._is_private(session):
+            if draft or self.transcript.draft:
+                self._suppress(session)
+            else:
+                self.transcript.set_draft("")
+                self._update_entry_draft(session.token, "")
+            return
+        self.transcript.set_draft(draft)
+        self._update_entry_draft(session.token, draft)
 
     def _suppress(self, session):
         if not session.private:
             self._feedback(self.on_failed)
         session.private = True
+        session.clear_draft()
+        self._update_entry_draft(session.token, "")
         if self.comparison:
             self.comparison.clear("private")
         self.transcript.clear()
@@ -357,6 +397,10 @@ class CleanupMode:
     def finish(self, session: Session, failed: bool = False) -> None:
         self.drain(session)
         session.closed = True
+        session.clear_draft()
+        if session is self._latest:
+            self.transcript.set_draft("")
+            self._update_entry_draft(session.token, "")
         if session in self._sessions:
             self._sessions.remove(session)
         current = not self._closed and session is self._latest
@@ -680,6 +724,10 @@ class CleanupMode:
         latest = self._latest
         for session in self._sessions:
             session.closed = True
+            session.clear_draft()
+        if latest is not None:
+            latest.closed = True
+            latest.clear_draft()
         self._sessions.clear()
         self._pending = self._latest = None
         self._drain_results()

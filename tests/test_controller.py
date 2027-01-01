@@ -42,6 +42,16 @@ def test_state_never_claims_mic_on_before_server_is_receiving():
     assert not state_view(False, None, False, True).toggle_visible
 
 
+def test_state_view_uses_supplied_connecting_title():
+    local = state_view(True, None, False, False, connecting_title="Loading…")
+    assert local.title == "Loading…"
+    assert local.toggle_label == "Stop"
+    assert local.icon_name == "content-loading-symbolic"
+    assert local.listening is False
+    remote = state_view(True, None, False, False)
+    assert remote.title == "Connecting…"
+
+
 def test_shutdown_releases_shortcut_even_when_dictation_raises():
     dictation = MagicMock()
     mode = MagicMock()

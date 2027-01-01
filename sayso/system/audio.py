@@ -4,24 +4,60 @@ from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from PySide6.QtMultimedia import QAudioFormat, QAudioSource, QMediaDevices, QtAudio
 
 from sayso.capture_buffer import CAPACITY, CaptureBuffer
-from sayso.stt_stream import FRAME_BYTES, SAMPLE_RATE
+from sayso.stt_stream import SAMPLE_RATE
 
 
-def pcm_format() -> QAudioFormat:
+def _check_sample_rate(sample_rate: int) -> int:
+    if sample_rate <= 0:
+        raise ValueError("Sample rate must be positive.")
+    return sample_rate
+
+
+def _default_frame_bytes(sample_rate: int) -> int:
+    # 80 ms PCM16 chunk matching StreamingSTT framing at 24 kHz (3840 bytes)
+    # and 16 kHz (2560 bytes).
+    return max(2, (sample_rate * 80 // 1000) * 2)
+
+
+def _unsupported_mic_message(sample_rate: int) -> str:
+    rate = (
+        f"{sample_rate // 1000}"
+        if sample_rate % 1000 == 0
+        else f"{sample_rate / 1000:g}"
+    )
+    return f"No microphone supporting {rate} kHz mono PCM16 is available."
+
+
+def pcm_format(sample_rate: int = SAMPLE_RATE) -> QAudioFormat:
+    rate = _check_sample_rate(sample_rate)
     format_ = QAudioFormat()
-    format_.setSampleRate(SAMPLE_RATE)
+    format_.setSampleRate(rate)
     format_.setChannelCount(1)
     format_.setSampleFormat(QAudioFormat.SampleFormat.Int16)
     return format_
 
 
 class AudioCapture(QObject):
-    """Popen-shaped reader for StreamingSTT; kill never waits on the UI thread."""
+    """Popen-shaped reader for speech streams; kill never waits on the UI thread."""
 
     stop_requested = Signal()
 
-    def __init__(self, service) -> None:
+    def __init__(
+        self,
+        service,
+        sample_rate: int = SAMPLE_RATE,
+        frame_bytes: int | None = None,
+    ) -> None:
         super().__init__(service)
+        self._sample_rate = _check_sample_rate(sample_rate)
+        resolved = (
+            _default_frame_bytes(self._sample_rate)
+            if frame_bytes is None
+            else frame_bytes
+        )
+        if resolved <= 0 or resolved % 2 != 0:
+            raise ValueError("Frame size must be a positive even byte count.")
+        self._frame_bytes = resolved
         self.buffer = CaptureBuffer()
         self._service = service
         self._source = self._io = None
@@ -33,10 +69,10 @@ class AudioCapture(QObject):
         self.buffer.clear()
         if self.buffer.closed:
             return
-        format_ = pcm_format()
+        format_ = pcm_format(self._sample_rate)
         if device.isNull() or not device.isFormatSupported(format_):
             self.buffer.close()
-            raise OSError("No microphone supporting 24 kHz mono PCM16 is available.")
+            raise OSError(_unsupported_mic_message(self._sample_rate))
         self._source = self._service.source_factory(device, format_)
         self._source.setBufferSize(CAPACITY)
         self._io = self._source.start()
@@ -53,7 +89,7 @@ class AudioCapture(QObject):
         for _ in range(32):
             if self._io is None or self.buffer.closed:
                 return
-            count = min(FRAME_BYTES, self._io.bytesAvailable())
+            count = min(self._frame_bytes, self._io.bytesAvailable())
             if count <= 0:
                 return
             data = bytes(self._io.read(count))
@@ -110,11 +146,11 @@ class AudioService(QObject):
         self._timer.timeout.connect(self.refresh)
         self._timer.start()
 
-    def open_capture(self) -> AudioCapture:
+    def open_capture(self, sample_rate: int = SAMPLE_RATE) -> AudioCapture:
         if self._closed:
             raise OSError("Microphone capture is closed.")
         self.refresh()
-        capture = AudioCapture(self)
+        capture = AudioCapture(self, sample_rate=sample_rate)
         self._captures.append(capture)
         return capture
 

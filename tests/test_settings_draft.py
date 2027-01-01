@@ -7,7 +7,7 @@ import stat
 
 import pytest
 
-from sayso import names, rules_file, server_config
+from sayso import names, rules_file, server_config, speech_engine
 from sayso.rubric import RULES
 from sayso.settings import SettingsDraft
 
@@ -136,3 +136,90 @@ def test_file_becoming_unreadable_after_open_blocks_all_edits(settings_files):
             models=draft.models | {"Codex": "model-2"},
         )
     assert not (settings_files / "stt.env").exists()
+
+
+def test_fresh_install_defaults_local_without_server_warning(settings_files):
+    draft = SettingsDraft()
+    assert draft.engine == speech_engine.LOCAL
+    assert "Speech server not set up" not in draft.warning
+    save(draft)
+    assert list(settings_files.iterdir()) == []
+
+
+def test_switching_engine_preserves_stt_env_and_legacy_key_untouched(settings_files):
+    own = settings_files / "stt.env"
+    legacy = settings_files / "legacy.env"
+    legacy_bytes = b"STT_API_KEY=old-secret\n"
+    legacy.write_bytes(legacy_bytes)
+    draft = SettingsDraft()
+    assert draft.engine == speech_engine.REMOTE
+    draft.save(
+        server=draft.server,
+        models=draft.models,
+        rules=draft.rules,
+        names=draft.names,
+        engine=speech_engine.LOCAL,
+    )
+    assert (settings_files / "speech-engine").read_text() == "local\n"
+    assert not own.exists()
+    assert legacy.read_bytes() == legacy_bytes
+
+    reopened = SettingsDraft()
+    assert reopened.engine == speech_engine.LOCAL
+    assert reopened.server[server_config.KEY_VAR] == "old-secret"
+    assert "Speech server not set up" not in reopened.warning
+    reopened.save(
+        server=reopened.server,
+        models=reopened.models,
+        rules=reopened.rules,
+        names=reopened.names,
+        engine=speech_engine.REMOTE,
+    )
+    assert (settings_files / "speech-engine").read_text() == "remote\n"
+    assert not own.exists()
+    assert legacy.read_bytes() == legacy_bytes
+
+
+def test_locked_or_invalid_engine_blocks_edit_without_touching_files(settings_files):
+    path = settings_files / "speech-engine"
+    path.write_bytes(b"\xff")
+    draft = SettingsDraft()
+    assert "engine" in draft.locked
+    assert "Speech engine setting" in draft.warning
+    # Unchanged locked engine allows saving nothing without touching corrupt file.
+    save(draft)
+    assert path.read_bytes() == b"\xff"
+    with pytest.raises(ValueError, match="Speech engine setting"):
+        draft.save(
+            server=draft.server,
+            models=draft.models,
+            rules="Only typos.",
+            names=draft.names,
+            engine=speech_engine.REMOTE,
+        )
+    assert path.read_bytes() == b"\xff"
+    assert not (settings_files / "rules.txt").exists()
+
+    # Becoming unreadable after open blocks every write.
+    path.write_text("local\n")
+    draft2 = SettingsDraft()
+    path.write_bytes(b"\xff")
+    with pytest.raises(ValueError, match="Speech engine setting"):
+        draft2.save(
+            server=draft2.server,
+            models=draft2.models,
+            rules="Only typos.",
+            names=draft2.names,
+            engine=speech_engine.REMOTE,
+        )
+    assert not (settings_files / "rules.txt").exists()
+
+
+def test_warning_updates_when_draft_toggles_between_local_and_remote(settings_files):
+    draft = SettingsDraft()
+    assert draft.engine == speech_engine.LOCAL
+    assert draft.warning == ""
+    draft.engine = speech_engine.REMOTE
+    assert "Speech server not set up" in draft.warning
+    draft.engine = speech_engine.LOCAL
+    assert draft.warning == ""

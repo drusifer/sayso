@@ -19,6 +19,56 @@ def test_known_statuses_explain_action_without_repeating_arbitrary_text():
     assert "needs attention" not in safe_status("SECRET raw failure", "problem")
 
 
+def test_local_tinyasr_messages_have_exact_known_entries_without_server_fallback():
+    exact_messages = [
+        (
+            "Reached the 5-minute local session limit. "
+            "Any spoken words were kept; start again to continue."
+        ),
+        "Reached the 5-minute local session limit. Start again to continue.",
+        (
+            "Local speech model could not be loaded. "
+            "Download it again or switch engines in Settings."
+        ),
+        (
+            "Local speech models are missing or damaged. "
+            "Download them again to use Local TinyASR."
+        ),
+        "Model download failed. Check your connection and retry.",
+        "Local model cache directory cannot be used. Check its permissions and retry.",
+        "Local model download failed integrity verification. Retry the download.",
+        (
+            "Local speech models (~34 MiB) are not downloaded yet. "
+            "Download them to dictate offline in English."
+        ),
+        "No microphone supporting 16 kHz mono PCM16 is available.",
+    ]
+    for msg in exact_messages:
+        shown = safe_status(msg, "problem")
+        assert shown == msg
+        assert "speech server" not in shown.lower()
+    for engine_err in (
+        "Speech engine setting must be 'local' or 'remote'.",
+        "Speech engine setting is not UTF-8 text.",
+        "Speech engine setting is over 64 characters; shorten it.",
+        "Speech engine setting cannot be read (PermissionError).",
+        "Speech engine setting cannot be read (IsADirectoryError).",
+    ):
+        shown = safe_status(engine_err, "problem")
+        assert "speech server" not in shown.lower()
+        assert "Settings" in shown
+    for near_miss in (
+        "Speech engine setting cannot be read (SECRET detail).",
+        "Speech engine setting cannot be read (PermissionError).\n",
+        "Speech engine setting cannot be read (PermissionError) extra.",
+        "Speech engine setting cannot be read ().",
+    ):
+        shown = safe_status(near_miss, "problem")
+        assert shown != "Speech engine setting could not be read. Open Settings."
+        assert "SECRET detail" not in shown
+        assert "PermissionError" not in shown
+
+
 class Backend:
     def __init__(self):
         self.events = []

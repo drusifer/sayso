@@ -73,7 +73,12 @@ class FieldReplacer(Replacer):
         return ENABLED
 
     def _preview(self, token) -> bool:
-        return token.valid and token.preedit_active
+        return (
+            token.valid
+            and getattr(token, "preview", True)
+            and token.preedit_active
+            and not getattr(token, "draft", "")
+        )
 
     def _blocked(self, token) -> str:
         if token.engine is None:

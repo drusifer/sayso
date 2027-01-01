@@ -75,7 +75,10 @@ def sound_paths():
 def filter_streams(factory):
     from sayso.win.text_entry import Word
 
-    def make(on_text):
-        return factory(lambda word: on_text(Word(word)))
+    def make(on_text=None, *, on_partial=None):
+        wrapped = None if on_text is None else (lambda word: on_text(Word(word)))
+        if on_partial is None:
+            return factory(wrapped)
+        return factory(wrapped, on_partial=on_partial)
 
     return make

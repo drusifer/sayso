@@ -827,3 +827,136 @@ without preedit await acceptance for ordinary enablement.
 The initial trial cleared Trin and Switch review before the owner reported the caret-range defect.
 The whole-value follow-up has 326 targeted Windows passes with one skip, passing lint and 238 targeted
 passes on Ubuntu WSL. Native desktop confirmation of the revised edit path remains open.
+
+## ADR-0026: Add `tinyasr` as a core dependency and raise Python floor to `>=3.12`
+
+*   **Status**: Accepted / Confirmed by owner for `v1.0.0` (2027-01-01; Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved)
+*   **Deciders**: Morpheus, Owner (confirmed `requires-python = ">=3.12"` for `v1.0.0`; Python 3.11 stays on `v0.9.0`)
+*   **Date**: 2026-12-31
+*   **Related**: [ARCH_SPRINT9.md](sprints/ARCH_SPRINT9.md), [USER_STORIES_SPRINT9.md](sprints/USER_STORIES_SPRINT9.md) (`STORY-SAYSO-35`), [SDLC.md](SDLC.md), `SEC-007`
+
+### 1. Context and Problem Statement
+The owner wants a version of SaySo that runs locally on CPU with no backend speech server installed. `tinyasr==0.3.0` provides prebuilt `cp312-abi3` CPU wheels (`GPL-3.0-or-later`) for Linux x86_64, Windows x64, and macOS arm64 with no Rust/FFmpeg requirement, but declares `requires-python >=3.12`. SaySo currently declares `requires-python = ">=3.11"`, though its classifiers already start at `3.12` and active hosts run Python 3.15.3 (Linux) and 3.14 (Windows).
+
+### 2. Decision Drivers
+* Fresh installs must work backend-free out of the box without an extra install flag.
+* Pre-1.0 binary dependencies must be upper-bounded (`SEC-007`) and license-compatible with `GPL-3.0-only`.
+* Build/setup must stay simple with no Rust compiler or FFmpeg requirement.
+
+### 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Core dep `tinyasr>=0.3,<0.4`, `requires-python = ">=3.12"` | Out-of-the-box local CPU dictation; single install path; aligns with existing 3.12+ classifiers and active hosts | Drops Python 3.11 (stays on `v0.9.0`); platforms without prebuilt `cp312-abi3` wheel cannot install cleanly | Selected — directly matches the backend-free product goal |
+| Optional extra `sayso[local]`, keep `>=3.11` | Preserves Python 3.11 and smaller Remote-only install | Fresh `pip`/`pipx` installs cannot dictate locally without extra flags; splits testing matrix and UX copy | Rejected — complicates setup and fails the out-of-the-box goal |
+| Vendor/shell out to a Rust binary or `whisper.cpp` | Independent of Python version | Adds compiler/binary distribution burden, FFmpeg/platform packaging, and security maintenance | Rejected — unnecessary when prebuilt `cp312-abi3` wheels exist |
+
+### 4. Decision Outcome & Justification
+* **Chosen Option:** **Core dependency `tinyasr>=0.3,<0.4` with `requires-python = ">=3.12"`.**
+* **Justification:** Satisfies the owner's goal with minimal packaging complexity, compatible licensing (`GPL-3.0-or-later`), and prebuilt wheels on both active OSes. Tank Phase 0 validates wheel installation and inspects `tinyasr==0.3.0`'s exact API before coding.
+
+#### Consequences
+- **Expected benefit:** One install works without a speech server on Linux x86_64, Windows x64, and macOS arm64.
+- **Costs or risks:** Python 3.11 users stay on `v0.9.0`. Non-prebuilt architectures (e.g., Linux arm64, Windows arm64) lack wheels until upstream publishes them. Dependency footprint increases by `tinyasr` and its transitive wheel deps.
+
+## ADR-0027: Speech-engine seam behind `Dictation.new_stream` with parameterized audio capture and no silent fallback
+
+*   **Status**: Accepted / Live Linux verified by owner for `v1.0.0` (2027-01-01; Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved; Windows `win_amd64` / Python 3.14 acceptance pending)
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-31
+*   **Related**: [ARCH_SPRINT9.md](sprints/ARCH_SPRINT9.md), [USER_STORIES_SPRINT9.md](sprints/USER_STORIES_SPRINT9.md) (`STORY-SAYSO-35`, `STORY-SAYSO-37`, `STORY-SAYSO-38`), ADR-0021, ADR-0022
+
+### 1. Context and Problem Statement
+SaySo must support both 16 kHz Local TinyASR and 24 kHz Remote Kyutai with a single runtime, clean Settings switching, preserved Kyutai credentials (including legacy `~/.config/pi-patch/stt.env`), warm reuse of the ~120 MiB local model, and honest handling of TinyASR's 5-minute `StreamLimitError` without touching OS input-method adapters.
+
+### 2. Decision Drivers
+* Preserve existing `stt.env` and legacy `~/.config/pi-patch/stt.env` untouched; zero silent fallback between engines.
+* Keep one runtime and avoid duplicating `Dictation`, `CleanupMode`, or OS text-entry code.
+* Allow engine switching without restart while keeping an active dictation on the engine it started with.
+* Distinguish a clean flushed 5-minute limit stop from a fatal unconfirmed stream failure.
+
+### 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Separate `speech-engine` file + dynamic `stream_factory` + parameterized `AudioService.open_capture(sample_rate)` + `TinyAsrStream` + `LocalAsrEngine` | Minimal diff; reuses `Dictation` & OS edges unchanged; clean dynamic switching; zero `stt.env` mutation | One new flag (`words_confirmed`) on stream completion; rejects mics that lack 16 kHz mono PCM16 | Selected — simplest design supporting the full lifecycle |
+| Store engine choice inside `stt.env` | One fewer config file | Risks touching/rewriting legacy/credential file when switching to Local mode | Rejected — violates credential separation invariant |
+| Add a software 24 kHz -> 16 kHz resampler now | Works on 48 kHz-only mics | Extra DSP code/dependency before real hardware failure is demonstrated | Rejected (YAGNI) — fail loud naming 16 kHz; revisit only if hardware requires it |
+| Dual `Dictation` instances or separate runtime | Isolates local and remote completely | Duplicates lifecycle, queueing, talk-mode, and cleanup wiring | Rejected — violates DRY and single-runtime architecture |
+
+### 4. Decision Outcome & Justification
+* **Chosen Option:** **Separate `speech-engine` file with dynamic `stream_factory`, parameterized `AudioService.open_capture(sample_rate)`, warm `LocalAsrEngine`, and `TinyAsrStream` matching `StreamingSTT`.**
+* **Justification:** Keeps all existing OS adapters untouched, preserves credentials safely, avoids redundant abstractions, and reuses `Dictation._queued` to prevent concurrent local streams. `words_confirmed=True` lets `CleanupMode` keep and clean flushed words after a 5-minute limit while `last_error` still reports the limit and plays the failure cue.
+
+#### Consequences
+- **Expected benefit:** Clean two-engine seam, warm model reuse, no credential risk, zero regression path into Remote Kyutai or OS edges.
+- **Costs or risks:** Microphones rejecting 16 kHz mono PCM16 fail clearly instead of resampling. Changing the engine mid-dictation takes effect on the next dictation.
+
+#### Amendment (2026-12-31, REF-S9-1)
+- Replaced `_BaseStream` and ad-hoc `if speech_engine.load() == ...` branches in `dictation.py`, `runtime.py`, `controller.py`, and `presentation.py` with the shared `sayso/speech_stream.py` contracts: `SpeechStream`, `SpeechBackend`, and `SpeechChoice` (mirroring `ModelChoice`), implemented by `RemoteKyutaiBackend` (`StreamingSTT`) and `LocalTinyAsrBackend` (`TinyAsrStream`). `Dictation` accepts `speech=`, exposes `connecting_title`/`connecting_message` and `clear_error_if()`, and `controller.state_view()` takes `connecting_title` instead of `engine_kind`.
+
+## ADR-0028: Explicit, cancellable, SHA-256-verified local model downloader (`offline=True` runtime)
+
+*   **Status**: Accepted / Implemented in Sprint 9 (Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved; live Linux/Windows owner acceptance pending)
+*   **Deciders**: Morpheus, Smith (Gate 1 explicit-trigger decision)
+*   **Date**: 2026-12-31
+*   **Related**: [ARCH_SPRINT9.md](sprints/ARCH_SPRINT9.md), [USER_STORIES_SPRINT9.md](sprints/USER_STORIES_SPRINT9.md) (`STORY-SAYSO-36`, `STORY-SAYSO-37`)
+
+### 1. Context and Problem Statement
+TinyASR requires `en-ru-uk.tzf.gz` (~31.9 MiB) and `silero_vad.onnx.gz` (~1.9 MiB) from a pinned upstream commit (`c2e03f26442ab2e4b9e14c3919a85eede2f86d84`). SaySo must never auto-download at launch or on accidental hotkey taps, never fetch `tinylid`, allow cancellation mid-download with no corrupted cache, verify SHA-256 before caching and on load, and guarantee zero outbound traffic once cached.
+
+### 2. Decision Drivers
+* Explicit user trigger only with visible progress and clean cancel/quit.
+* Strict two-file allowlist, pinned HTTPS URLs, byte caps, SHA-256 verification, and atomic cache replacement.
+* Zero reliance on third-party library hidden download behavior during dictation.
+
+### 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Small stdlib downloader (`urllib.request` + `hashlib` + `tempfile` + `os.replace`) + `tinyasr.Model(..., offline=True)` | Exact control over no-auto-download, two-file allowlist, cancel, progress, byte caps, permissions, and atomic swap | Small amount of downloader code (~150 lines) and pinned manifest copied from wheel's `models.json` | Selected — enforces every UX, integrity, and privacy invariant directly |
+| Reuse `tinyasr`'s built-in downloader | Less code | No guaranteed cancel/progress/no-`tinylid`/temp-file atomicity contract; risks hidden download inside `Model()` | Rejected — cannot prove Gate 1 / `STORY-SAYSO-36` AC1–AC4 invariants |
+| Bundle weights in SaySo wheel / git repo | Works offline immediately | Adds ~33.8 MiB to every package release and git history | Rejected — explicitly out of scope |
+
+### 4. Decision Outcome & Justification
+* **Chosen Option:** **Own small stdlib cancellable SHA-256-verified downloader in `sayso/local_models.py`, paired with `offline=True` (or explicit verified local paths) at inference time.**
+* **Justification:** Gives auditable, testable guarantees for cancellation, integrity, private cache hygiene, and zero network traffic after setup without adding any new HTTP library dependency.
+
+#### Consequences
+- **Expected benefit:** Deterministic offline reuse, clean cancel/quit behavior, clear Switch-auditable download boundary, no extra dependencies.
+- **Costs or risks:** Upstream commit/checksum updates require updating the pinned constants in `local_models.py` when bumping `tinyasr`.
+
+## ADR-0029: Separate `Transcript.draft` seam for pending Local TinyASR words
+
+*   **Status**: Accepted / Live Linux verified by owner for `v1.0.0` (2027-01-01; Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved; Windows `win_amd64` / Python 3.14 acceptance pending)
+*   **Deciders**: Morpheus, Smith (Gate 1 draft-display decision)
+*   **Date**: 2026-12-31
+*   **Related**: [ARCH_SPRINT9.md](sprints/ARCH_SPRINT9.md), [USER_STORIES_SPRINT9.md](sprints/USER_STORIES_SPRINT9.md) (`STORY-SAYSO-38`, `STORY-SAYSO-39`), ADR-0023
+
+### 1. Context and Problem Statement
+Kyutai streams immutable finalized words; Local TinyASR emits revisable `Partial(open, tail)` drafts alongside finalized `Commit(words)`. `Transcript` and `CleanupMode` are append-only today. Drafts must be visibly displayed in **Output text** (and `sayso tui`) without leaking into external target apps, `Copy`, `BoxMemory`, Cleanup LLMs, logs, notifications, or password/private fields.
+
+### 2. Decision Drivers
+* Zero duplicate or garbled words in target applications, Output text, or Cleanup input.
+* Safe plain-text rendering (no HTML/RichText markup injection).
+* Immediate suppression in password/private fields.
+* Minimal changes to `Transcript`, `CleanupMode`, and `AppPresentation`.
+
+### 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Separate `Session` latest-draft slot + `Transcript.draft` + `PresentationState.draft` | Immutable `transcript.text` protects Copy/Cleanup/`BoxMemory`; non-queued draft avoids backpressure/flicker; plain-text styling in QML and `rich.text.Text` in TUI | Adds one small field across `Transcript`, `PresentationState`, `Main.qml`, and `render.py` | Selected — cleanest separation with zero mutation risk to finalized text |
+| Append and slice/overwrite inside `Transcript.text` | No new field | Easy to leak drafts into Copy, `session.text`, `command_heard`, or Cleanup; fragile offset tracking | Rejected — risks duplicate/corrupted output and breaks append-only contract |
+| Type `Partial` drafts into target apps and erase with BackSpaces | Live words appear in external apps | Fragile cross-app BackSpace erasure, risks deleting user text, violates `STORY-SAYSO-38` AC2 | Rejected — unsafe and out of scope |
+
+### 4. Decision Outcome & Justification
+* **Chosen Option:** **Separate `Transcript.draft` and `PresentationState.draft` backed by a lock-guarded latest-draft slot on `Session`.**
+* **Justification:** Keeps finalized text immutable, renders drafts cleanly as italic muted plain text in `Main.qml` and dim italic `rich.text.Text` in `sayso tui`, and withholds drafts automatically in private fields.
+
+#### Consequences
+- **Expected benefit:** Clear live visual feedback during continuous local speech without corrupting target apps, Copy, or Cleanup.
+- **Costs or risks:** External target apps update on pauses/stop rather than mid-phrase, matching Gate 1's accepted assumption.
+
+#### Amendment (2026-12-31, REF-S9-2)
+- Added `update_draft(token, draft)` so Linux IBus renders intermediate `draft` words inside engine-owned preedit for both Cleanup ON (`COMMIT` when finalized `original` is present, `CLEAR` when draft-only) and Cleanup OFF (`CLEAR`, hidden before committing finalized words while keeping `token.valid` for subsequent drafts). Draft-only preedit never commits or records `landed` on raw/native finish; `replace_passage()` and `FieldReplacer._preview()` reject `not token.preview` or non-empty `draft`. `WinTextEntry.update_draft()` and non-preedit Linux clients remain explicit safe no-ops; zero `.delete_surrounding_text(` calls and `.forward_key_event(` stays isolated in `field_replace.py`.

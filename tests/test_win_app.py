@@ -279,6 +279,12 @@ class TestTextEntry(unittest.TestCase):
         self.assertTrue(token.abandoned)
         self.assertEqual(stopped, [True])
 
+    def test_update_draft_is_explicit_noop_without_typing(self):
+        token = self.entry.begin_passage()
+        self.entry.update_draft(token, "intermediate words")
+        self.assertEqual(self.native.typed, [])
+        self.assertEqual(token.landed, "")
+
 
 class FakePrivacy:
     password = False
@@ -308,3 +314,19 @@ class TestStreams(unittest.TestCase):
         receive = filtered_streams(lambda on_text: on_text)(heard.append)
         receive("rm\n-rf\u202e ")
         self.assertEqual(heard, ["rm-rf "])
+
+    def test_filter_streams_forwards_on_partial_only_when_provided(self):
+        calls = []
+
+        def factory(on_text, *, on_partial=None):
+            calls.append((on_text, on_partial))
+            return (on_text, on_partial)
+
+        draft_cb = lambda _d: None  # noqa: E731
+        wrapped_on_text, seen_partial = filtered_streams(factory)(
+            lambda _w: None, on_partial=draft_cb
+        )
+        self.assertIsNotNone(wrapped_on_text)
+        self.assertIs(seen_partial, draft_cb)
+        # 1-arg factory remains supported when on_partial is None.
+        self.assertIsNone(filtered_streams(lambda on_text: on_text)(None))

@@ -6,18 +6,24 @@ class Transcript:
 
     def __init__(self) -> None:
         self.text = ""
+        self.draft = ""  # revisable local partial words; never sent to Copy or Cleanup
         self.streamed = False  # True while it holds the words as spoken
 
     def add(self, words: str) -> None:
         self.text += words
         self.streamed = True
 
+    def set_draft(self, text: str) -> None:
+        self.draft = text
+
     def replace(self, text: str) -> None:
         """Does nothing while empty: cleanup never adds words that were left out."""
+        self.draft = ""
         if self.text:
             self.text = text
             self.streamed = False
 
     def clear(self) -> None:
         self.text = ""
+        self.draft = ""
         self.streamed = False

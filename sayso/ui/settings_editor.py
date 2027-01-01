@@ -2,10 +2,11 @@
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from sayso import __version__, server_config
+from sayso import __version__, server_config, speech_engine
 from sayso.cleanup_error import CleanupError
 from sayso.rubric import RULES
 from sayso.settings import (
+    ENGINE_NOTE,
     HOTKEY_NOTE,
     MODELS_NOTE,
     NAMES_NOTE,
@@ -30,6 +31,13 @@ class SettingsEditor(QObject):
         if draft is None:
             return {}
         return {
+            "engine": draft.engine,
+            "engineLabel": speech_engine.label(draft.engine),
+            "engineNote": ENGINE_NOTE,
+            "engineChoices": [
+                {"value": code, "label": speech_engine.LABELS[code]}
+                for code in speech_engine.ENGINES
+            ],
             "address": draft.server[server_config.URL_VAR],
             "key": draft.server[server_config.KEY_VAR],
             "models": [
@@ -60,6 +68,13 @@ class SettingsEditor(QObject):
         self._draft = None
         self._message = ""
         self.changed.emit()
+
+    @Slot(str)
+    def setEngine(self, value):  # noqa: N802
+        if self._draft and value in speech_engine.ENGINES:
+            self._draft.engine = value
+            self._message = self._draft.warning
+            self.changed.emit()
 
     @Slot(str, str)
     def setServer(self, name, value):  # noqa: N802
@@ -106,6 +121,7 @@ class SettingsEditor(QObject):
                 rules=draft.rules,
                 names=draft.names,
                 hotkey_text=draft.hotkey,
+                engine=draft.engine,
             )
         except (ValueError, CleanupError) as error:
             self._message = str(error)

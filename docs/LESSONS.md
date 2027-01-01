@@ -268,3 +268,61 @@ Prefer the local step when the input already names what to change.
 - **References:** ADR-0016 (amended 2026-12-09); `sayso/fix_match.py`;
   `sayso/fix_delivery.py`; `docs/sprints/ARCH_SPRINT5.md`.
 - **Applies when:** a new voice command or text edit is specified in terms of "the model does X".
+
+## [2026-12-31] Run import-boundary checks when adding platform-gated helpers
+
+> **Tags:** #Architecture #Testing #Boundaries #Tank #Neo
+
+### Context
+During Sprint 9 Phase 1, `sayso/local_models.py` added private file-stat validation
+(`os.name == "posix"`, hardlink/reparse/UID/mode checks) to enforce `SEC-022`/`SEC-023`.
+
+### Observation and Cause
+Targeted phase tests stayed green across Phases 1–6 because they did not select
+`tests/test_import_boundaries.py`. Tank's full closeout `bobp make test-q` (`S9-C.1`)
+caught the violation: `sayso/local_models.py:174` read `os.name`, which the AST boundary
+test restricts to `sayso/system/` and `sayso/runtime.py`.
+
+### Rule
+Put every `os.name` and `sys.platform` check inside `sayso/system/` (for example,
+`sayso/system/paths.py:check_private_file`) and run `tests/test_import_boundaries.py`
+whenever adding a module that branches on OS stat or platform behavior — do not leave
+boundary checks solely for sprint close.
+
+### Evidence and Scope
+- **References:** `tests/test_import_boundaries.py`; `sayso/system/paths.py`
+  (`check_private_file`); `sayso/local_models.py` (`_check_file_stat`); `agents/CHAT.md`
+  2026-12-31 `S9-C.1` reject/fix/pass.
+- **Applies when:** adding or refactoring any module outside `sayso/system/` or
+  `sayso/runtime.py` that touches OS permissions, paths, or platform attributes.
+
+## [2026-12-31] Read installed native wheels before relying on loaders, downloaders, or startup weight
+
+> **Tags:** #Security #Dependencies #SupplyChain #Switch #Tank
+
+### Context
+Sprint 9 added `tinyasr>=0.3,<0.4` (`tinyasr==0.3.0`) for offline CPU streaming, with
+only two pinned model assets downloaded on explicit user action (`ADR-0026`, `ADR-0028`).
+
+### Observation and Cause
+Direct inspection of the installed wheel in `S9-0.2` (`SEC-020`, `SEC-024`) uncovered
+three behaviors not obvious from package metadata: `tinyasr._models._HTTPSRedirects`
+checks only the `https://` scheme (no host pinning), `tinyasr._models._read()` follows
+symlinks and calls unbounded `GzipFile.read()`, and `import tinyasr` eagerly imports
+`tinyasr._audio` and `av==19.1.0` (~106.8 MiB installed FFmpeg libs) even though SaySo
+only uses `Model.stream()`.
+
+### Rule
+Before depending on a third-party native wheel or delegating to its loader or
+downloader, inspect the installed wheel source for redirect host checks, symlink/size
+bounds on file reads, and eager transitive imports. Keep downloads behind an explicit
+allowlisted downloader, verify file metadata with `lstat`+`O_NOFOLLOW`+SHA-256 before
+calling the loader, and import the package lazily inside the loader if startup must stay
+light.
+
+### Evidence and Scope
+- **References:** `agents/switch/reviews/sprint9.md` (`SEC-020`, `SEC-024`);
+  `docs/SDLC.md` (Toolchain, Known gaps); `sayso/local_models.py`;
+  `sayso/tiny_asr_stream.py` (`_open_model`).
+- **Applies when:** evaluating or integrating a native Python wheel, downloader, or
+  model loader whose runtime surface exceeds what SaySo uses.

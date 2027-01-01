@@ -86,6 +86,7 @@ class AppSession:
         self.meter_timer = self.presentation.meter_timer
         self.presentation.quitRequested.connect(self.quit)
         self.settings.saved.connect(runtime.talk_mode.rebind)
+        self.settings.saved.connect(self.refresh)
         self.engine.rootContext().setContextProperty("presentation", self.presentation)
         self.engine.rootContext().setContextProperty("settingsEditor", self.settings)
         path = qml_path or Path(__file__).with_name("qml") / "Main.qml"

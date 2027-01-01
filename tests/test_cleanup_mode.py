@@ -118,6 +118,77 @@ def test_live_words_then_final_transcript_is_rewritten(tmp_path):
     assert control.diff[:2] == (("-", "h"), ("+", "H"))
 
 
+def test_draft_syncs_outside_words_loop_and_withholds_in_private_field(tmp_path):
+    control, cleaner, entry, jobs = mode(tmp_path)
+    control.set_enabled(True)
+    failed = MagicMock()
+    control.on_failed = failed
+    session = control.begin()
+
+    # Empty words queue: draft still syncs into transcript.draft, never text/LLM.
+    session.set_draft("pending phrase")
+    control.drain(session)
+    assert control.transcript.draft == "pending phrase"
+    assert control.transcript.text == ""
+    assert session.text == ""
+    entry.commit_passage.assert_not_called()
+    cleaner.clean.assert_not_called()
+
+    # Switching to a password field mid-phrase with empty words queue suppresses
+    # both draft and beep (once only).
+    entry.private_field = True
+    control.drain(session)
+    assert session.private is True
+    assert control.transcript.draft == ""
+    assert control.transcript.text == ""
+    assert session.get_draft() == ""
+    failed.assert_called_once()
+    control.drain(session)
+    failed.assert_called_once()
+
+    # Late set_draft after finish()/closed is ignored.
+    control.finish(session, failed=False)
+    assert session.closed is True
+    session.set_draft("late secret")
+    assert session.get_draft() == ""
+    assert control.transcript.draft == ""
+    assert jobs == []
+
+    # Late set_draft after shutdown() is ignored and clears visible draft.
+    entry.private_field = False
+    session2 = control.begin()
+    session2.set_draft("pre-quit draft")
+    control.drain(session2)
+    assert control.transcript.draft == "pre-quit draft"
+    control.shutdown()
+    assert session2.closed is True
+    assert control.transcript.draft == ""
+    session2.set_draft("post-quit draft")
+    assert session2.get_draft() == ""
+    assert control.transcript.draft == ""
+
+
+def test_words_confirmed_false_fail_never_bypasses_overflow_or_private(tmp_path):
+    control, cleaner, entry, jobs = mode(tmp_path)
+    control.set_enabled(True)
+    session = control.begin()
+    session.overflow = True
+    session.receive("hello ")
+    control.finish(session, failed=False)
+    assert "too long" in (control.error or "")
+    cleaner.clean.assert_not_called()
+    assert jobs == []
+
+    session2 = control.begin()
+    entry.private_field = True
+    session2.set_draft("secret")
+    control.finish(session2, failed=False)
+    assert control.transcript.draft == ""
+    assert control.transcript.text == ""
+    assert "Password field" in (control.error or "")
+    assert jobs == []
+
+
 def test_unchanged_result_is_reported_without_claiming_corrections(tmp_path):
     control, cleaner, entry, jobs = mode(tmp_path)
     cleaner.clean.side_effect = None
@@ -847,3 +918,40 @@ def test_best_cleaner_and_comparison_share_prompt_candidates_without_duplicates(
     assert results["Claude"].diff == ((SAME, "Answer from Claude"),)
     assert results["Codex"].diff == ((SAME, "Answer from Codex"),)
     assert results["Claude"].picked is True
+
+
+def test_cleanup_mode_syncs_and_clears_entry_draft_and_tolerates_missing_method(
+    tmp_path,
+):
+    control, cleaner, entry, _jobs = mode(tmp_path)
+    session = control.begin()
+    session.set_draft("hello draft")
+    control.drain(session)
+    entry.update_draft.assert_called_with(session.token, "hello draft")
+
+    entry.private_field = True
+    control.drain(session)
+    entry.update_draft.assert_called_with(session.token, "")
+
+    entry.private_field = False
+    session2 = control.begin()
+    session2.set_draft("ending draft")
+    control.finish(session2)
+    entry.update_draft.assert_called_with(session2.token, "")
+
+    # Entry without update_draft (e.g., WindowsLikeEntry fake) works without error.
+    minimal = SimpleNamespace(
+        private_field=False,
+        memory=control.memory,
+        begin_passage=lambda **_kw: SimpleNamespace(sensitive=False, abandoned=False),
+        commit_passage=lambda *_args: True,
+        invalidate_passage=lambda *_args: None,
+        input_stopped=lambda *_args: None,
+        seal_passage=lambda *_args: None,
+        replace_passage=lambda *_args: Replacement.UNTOUCHED,
+    )
+    minimal_control = CleanupMode(cleaner, minimal, tmp_path / "cleanup-min", list)
+    s3 = minimal_control.begin()
+    s3.set_draft("ok")
+    minimal_control.drain(s3)
+    minimal_control.finish(s3)

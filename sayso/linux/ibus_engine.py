@@ -83,7 +83,9 @@ class Passage:
     engine: object | None
     sensitive: bool = False
     valid: bool = True
+    preview: bool = True
     original: str = ""
+    draft: str = ""
     preedit_active: bool = False
     released: bool = False  # the mic is off; final words may still be coming
     abandoned: bool = False  # the user moved on: add nothing more to the field
@@ -95,6 +97,24 @@ def _hide_preedit(engine) -> None:
     engine.update_preedit_text_with_mode(
         IBus.Text.new_from_string(""), 0, False, IBus.PreeditFocusMode.CLEAR
     )
+
+
+def _render_preedit(token: Passage) -> None:
+    """Show committed-pending original + draft, using CLEAR when draft-only."""
+    shown = token.original + token.draft
+    if shown:
+        token.preedit_active = True
+        mode = (
+            IBus.PreeditFocusMode.COMMIT
+            if token.original
+            else IBus.PreeditFocusMode.CLEAR
+        )
+        token.engine.update_preedit_text_with_mode(
+            IBus.Text.new_from_string(shown), len(shown), True, mode
+        )
+    elif token.preedit_active:
+        token.preedit_active = False
+        _hide_preedit(token.engine)
 
 
 def _commit(engine, text: str) -> None:
@@ -113,11 +133,13 @@ def _finish_raw(token: Passage, reason: str = "cancelled") -> None:
     if token.preedit_active and reason != "interaction":  # never log from a key press
         logger.info("Preview finalized reason=%s mic_off=%s", reason, token.released)
     token.valid = False
+    token.draft = ""
     if token.preedit_active and SaySoEngine.current is token.engine:
         token.preedit_active = False
         _hide_preedit(token.engine)
-        token.landed += token.original
-        _commit(token.engine, token.original)
+        if token.original:
+            token.landed += token.original
+            _commit(token.engine, token.original)
 
 
 def _native_finished(engine, reason: str) -> None:
@@ -127,11 +149,12 @@ def _native_finished(engine, reason: str) -> None:
         SaySoEngine.on_interaction()
     token = getattr(engine, "_passage", None)
     if isinstance(token, Passage):
-        if token.preedit_active:
-            token.landed += token.original
+        if token.preedit_active and token.original:
+            token.landed += token.original + token.draft
             logger.info(
                 "Preview ended by the app reason=%s mic_off=%s", reason, token.released
             )
+        token.draft = ""
         if token.valid:
             token.reason = reason
         if token.released and token.preedit_active:
@@ -279,15 +302,13 @@ class IBusTextEntry:
         """Schedules commit on the GTK main thread."""
         GLib.idle_add(self.commit, text)
 
-    def begin_passage(self, *, preview=True) -> Passage | None:
+    def begin_passage(self, *, preview=True) -> Passage:
         """Start visible native composition after activating our input method."""
-        if not preview:
-            return None
         if self._passage is not None:
             self.invalidate_passage(self._passage)
         engine = SaySoEngine.current
         sensitive = bool(getattr(engine, "_sensitive", False)) if engine else False
-        token = Passage(engine=engine, sensitive=sensitive)
+        token = Passage(engine=engine, sensitive=sensitive, preview=preview)
         self._passage = token
         token.valid = bool(
             engine is not None
@@ -309,6 +330,16 @@ class IBusTextEntry:
         engine = SaySoEngine.current
         if engine is not None and getattr(engine, "_sensitive", False):
             token.sensitive = True
+        if not token.preview:
+            token.draft = ""
+            if token.sensitive or engine is not token.engine:
+                self.invalidate_passage(token)
+            elif token.preedit_active:
+                token.preedit_active = False
+                _hide_preedit(token.engine)
+            self._type_words(token, text)
+            return not (token.sensitive or self.private_field)
+        token.draft = ""
         if engine is not token.engine or token.sensitive:
             self.invalidate_passage(token)
         if len(token.original) + len(text) > MAX_PASSAGE_CHARS:
@@ -317,14 +348,36 @@ class IBusTextEntry:
             self._type_words(token, text)
             return not (token.sensitive or self.private_field)
         token.original += text
-        token.preedit_active = True
-        engine.update_preedit_text_with_mode(
-            IBus.Text.new_from_string(token.original),
-            len(token.original),
-            True,
-            IBus.PreeditFocusMode.COMMIT,
-        )
+        _render_preedit(token)
         return True
+
+    def update_draft(self, token: Passage | None, draft: str) -> None:
+        """Render revisable intermediate draft words via IBus preedit only."""
+        if token is None:
+            return
+        engine = SaySoEngine.current
+        if engine is not None and getattr(engine, "_sensitive", False):
+            token.sensitive = True
+        if (
+            not token.valid
+            or not self._active
+            or token is not self._passage
+            or token.abandoned
+            or token.sensitive
+            or engine is not token.engine
+        ):
+            if (token.sensitive or engine is not token.engine) and (
+                token.valid or token.preedit_active
+            ):
+                _finish_raw(
+                    token, "private_field" if token.sensitive else "focus_changed"
+                )
+            return
+        bounded = draft[: max(0, MAX_PASSAGE_CHARS - len(token.original))]
+        if bounded == token.draft:
+            return
+        token.draft = bounded
+        _render_preedit(token)
 
     def _type_words(self, token: Passage, text: str) -> None:
         """Without a preview the words go straight in, and the passage says so."""
@@ -339,6 +392,7 @@ class IBusTextEntry:
     def discard_passage(self, token: Passage) -> None:
         """Drop the preview without entering it, so a restore cannot commit it."""
         token.valid = False
+        token.draft = ""
         if token.preedit_active:
             token.preedit_active = False
             _hide_preedit(token.engine)
@@ -365,6 +419,8 @@ class IBusTextEntry:
         if (
             token is not self._passage
             or not self._active
+            or not token.preview
+            or bool(token.draft)
             or not token.valid
             or not token.preedit_active
             or token.sensitive

@@ -1,12 +1,15 @@
 # SaySo
 
 A Qt Quick app with Material Dense controls for live dictation on Linux/GNOME.
-It streams your microphone to a Kyutai speech-to-text
-server and enters each word into the focused text field while you talk.
+It runs English speech-to-text locally on CPU via **TinyASR** (offline after a one-time
+~34 MiB model download) or streams your microphone to your own **Kyutai**
+speech-to-text server, entering words into the focused text field while you talk.
 
-**You need your own server:** a Kyutai `moshi-server`
-([delayed-streams-modeling](https://github.com/kyutai-labs/delayed-streams-modeling)),
-its address and an API key it accepts. SaySo has no built-in server.
+**No speech server required for fresh installs (Python `>=3.12`).** Fresh installs
+default to **English (Local TinyASR)** with an explicit first-run model download;
+existing setups with `stt.env` stay on **Remote Kyutai server**
+([delayed-streams-modeling](https://github.com/kyutai-labs/delayed-streams-modeling))
+with credentials untouched. You can switch between engines anytime in **Settings**.
 
 ## Install (Fedora, GNOME)
 
@@ -23,8 +26,10 @@ its address and an API key it accepts. SaySo has no built-in server.
    pipx ensurepath   # then open a new terminal, if `sayso` is not found
    ```
 
-3. Your server. Enter it under **Settings** in the app, or put it in
-   `~/.config/sayso/stt.env` (`chmod 600` it):
+3. Speech engine (optional server setup). Fresh installs default to **English (Local
+   TinyASR)** — click **Download models (~34 MiB)** on first use (or press `d` in
+   `sayso tui`). To use a **Remote Kyutai server** instead, choose it under
+   **Settings** or put its address and key in `~/.config/sayso/stt.env` (`chmod 600`):
 
    ```bash
    STT_SERVER_URL=https://stt.example.org:8001
@@ -95,12 +100,16 @@ Limits:
 
 ## Upgrading
 
-SaySo 0.9.0 contains one Qt app. Quit the old running app before installing or
-running desktop setup. From a checkout, `make install` explicitly installs current source
-and runs `sayso setup`; source `make run` does neither. Setup removes the obsolete
-SaySo D-Bus activation service and rewrites the desktop shortcut/autostart commands.
-Existing `~/.config/sayso` settings keep their formats and permissions; no keys need
-to be re-entered. Qt's runtime adds roughly 400 MB to the environment.
+SaySo 1.0.0 contains one Qt app with **Local TinyASR** (offline CPU) and **Remote
+Kyutai server**. It requires **Python `>=3.12`** (Python 3.11 users stay on `v0.9.0`).
+Quit the old running app before installing or running desktop setup. From a checkout,
+`make install` explicitly installs current source and runs `sayso setup`; source
+`make run` does neither. Setup removes the obsolete SaySo D-Bus activation service and
+rewrites the desktop shortcut/autostart commands. Existing `~/.config/sayso` settings
+keep their formats and permissions, and existing `stt.env` setups stay on **Remote
+Kyutai server** by default; no keys need to be re-entered. Qt's runtime adds roughly
+400 MB to the environment, and `tinyasr` brings transitive `av` libraries on disk (not
+loaded at startup).
 
 The owner accepted the running Qt Quick appearance on 2026-12-14. Automated
 core/offscreen checks and that visual acceptance do not certify every native typing,
@@ -175,6 +184,6 @@ make run                   # run Qt source; no installation
 
 `make test`, `make lint`, `make format`. The tests need the system `gi` bindings but no display.
 
-Release notes: [v0.9.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.9.0.md), [v0.8.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.8.0.md), [v0.7.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.7.0.md), [v0.6.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.6.0.md), [v0.5.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.5.0.md), [v0.4.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.4.0.md).
+Release notes: [v1.0.0](https://github.com/drusifer/sayso/blob/main/docs/releases/1.0.0.md), [v0.9.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.9.0.md), [v0.8.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.8.0.md), [v0.7.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.7.0.md), [v0.6.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.6.0.md), [v0.5.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.5.0.md), [v0.4.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.4.0.md).
 
 Licensed under [GPL-3.0](https://github.com/drusifer/sayso/blob/main/LICENSE) (GPL-3.0-only).

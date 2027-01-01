@@ -22,3 +22,22 @@ class TestTranscript(unittest.TestCase):
         transcript.clear()
         transcript.replace("gone")
         self.assertEqual(transcript.text, "")
+
+    def test_draft_is_separate_and_clears_on_replace_and_clear(self) -> None:
+        transcript = Transcript()
+        self.assertEqual(transcript.draft, "")
+        transcript.set_draft("pending words")
+        self.assertEqual(transcript.text, "")
+        self.assertEqual(transcript.draft, "pending words")
+        # replace() clears stale draft even when text is empty.
+        transcript.replace("ignored")
+        self.assertEqual(transcript.text, "")
+        self.assertEqual(transcript.draft, "")
+        transcript.add("final ")
+        transcript.set_draft("more")
+        transcript.replace("Final.")
+        self.assertEqual(transcript.text, "Final.")
+        self.assertEqual(transcript.draft, "")
+        transcript.set_draft("tail")
+        transcript.clear()
+        self.assertEqual(transcript.draft, "")

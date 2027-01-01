@@ -30,6 +30,7 @@ class SaySoTui(App):
         Binding("c", "cleanup", "Cleanup"),
         Binding("m", "model", "Model"),
         Binding("p", "compare", "Compare"),
+        Binding("d", "local_models", "Download models"),
         Binding("y", "copy_cleaned", "Copy cleaned"),
         Binding("o", "copy_output", "Copy output"),
         Binding("e", "copy_old", "Copy old", show=False),
@@ -78,7 +79,7 @@ class SaySoTui(App):
         self._last = state
         self.query_one("#status", Static).update(render.status_text(state))
         self.query_one("#options", Static).update(render.options_text(state))
-        self._fill("output", Text(state.transcript))
+        self._fill("output", render.output_text(state))
         self._fill("cleanup", render.cleanup_text(state))
         results = state.cleanup.comparison.results
         self._fill("compare", render.comparison_text(results))
@@ -113,6 +114,23 @@ class SaySoTui(App):
             names = list(cleanup.models)
             index = names.index(cleanup.model) if cleanup.model in names else -1
             self.show(self.presentation.set_model(names[(index + 1) % len(names)]))
+
+    def check_action(  # noqa: V105 - Textual framework hook
+        self, action: str, _parameters: tuple[object, ...]
+    ) -> bool | None:
+        if action == "local_models":
+            model = self.state.local_model
+            return model.engine == "local" and model.status != "ready"
+        return True
+
+    def action_local_models(self) -> None:
+        model = self.state.local_model
+        if model.engine != "local":
+            return
+        if model.status == "downloading":
+            self.show(self.presentation.cancel_download())
+        elif model.status in ("uncached", "error"):
+            self.show(self.presentation.download_models())
 
     def action_compare(self) -> None:
         self.show(

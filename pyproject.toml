@@ -4,16 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sayso"
-version = "0.9.0"
-description = "Live dictation for GNOME: streams your microphone to your own Kyutai speech-to-text server and types the words into the focused text field"
+version = "1.0.0"
+description = "Live dictation for desktop: runs English speech-to-text locally on CPU with TinyASR (offline after first download) or streams to your own Kyutai server"
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 authors = [{ name = "Drew" }]
-keywords = ["dictation", "speech-to-text", "voice", "gnome", "ibus", "kyutai"]
+keywords = ["dictation", "speech-to-text", "voice", "gnome", "ibus", "kyutai", "tinyasr", "offline"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: X11 Applications :: Qt",
     "Intended Audience :: End Users/Desktop",
     "Operating System :: POSIX :: Linux",
@@ -38,6 +38,8 @@ dependencies = [
     "PySide6-Addons>=6.8,<7",
     "desktop-notifier>=6,<7",
     "platformdirs>=4,<5",
+    # Local CPU STT (pre-1.0, capped per SEC-007; GPL-3.0-or-later, cp312-abi3 wheels).
+    "tinyasr>=0.3,<0.4",
     # Windows text entry: UI Automation and COM.
     "comtypes>=1.4,<2; sys_platform == 'win32'",
 ]

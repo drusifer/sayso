@@ -23,6 +23,11 @@ from tests.fakes import FakeKyutai, capture_process, wait_for
 
 
 class TestHelpers(unittest.TestCase):
+    def test_engine_kind_is_remote(self) -> None:
+        stt = StreamingSTT("http://unused", None, lambda _text: None)
+        self.assertEqual(StreamingSTT.engine_kind, "remote")
+        self.assertEqual(stt.engine_kind, "remote")
+
     def test_closed_receiver_does_not_count_as_final_marker_ack(self) -> None:
         stt = StreamingSTT("http://unused", None, lambda _text: None)
         stt._receive([])
