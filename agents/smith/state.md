@@ -3,7 +3,8 @@
 Agents *must* use this for keeping their `state.md` file organized. One file, three sections — this is the only state a persona writes on exit and reads on entry.
 
 ## Context
-- 2026-12-31 Sprint 9 (`STORY-SAYSO-35`..`39`, `docs/sprints/USER_STORIES_SPRINT9.md`): Local TinyASR CPU STT (English, `en-ru-uk.tzf.gz` + `silero_vad.onnx.gz` ~33.8 MiB, Python floor `>=3.12` proposed, default on fresh install without `stt.env`/legacy file). Gate 1 docs-only review (no code/tests/builds). Checked live codebase facts: `server_config.py:55`, `settings.py:42`, `dictation.py:35`, `presentation.py:96`, `transcript.py:11-13`, `tui/app.py`, `tui/render.py`, `ui/qml/Settings.qml`, `pyproject.toml:12`.
+- 2027-01-01 Pack checkpoint (`main` clean at `23b0c4c`): SaySo `v1.0.0` released/published at `c86181c` (`tag: v1.0.0`, `REL-1.0.0` complete; `1231 passed/5 skipped`, 91% cov, lint `10.00/10`, gitleaks 425/0, wheel SHA-256 `4fc747e2...`) and groomed 1.0.0 docs (`DOC-1.0.0`: `docs/ARCH.md`, `docs/USER_GUIDE.md`, `README.md`, `docs/SDLC.md`, `docs/DECISIONS.md` `ADR-0028`, `docs/LESSONS.md`) pushed at `23b0c4c` (`origin/main`). Per `CHAT.md` 2027-01-01 `ADR-0028` update, live Linux download/offline load verified; cancel & Windows remain pending.
+- 2026-12-31 Sprint 9 (`STORY-SAYSO-35`..`39`, `docs/sprints/USER_STORIES_SPRINT9.md`): Local TinyASR CPU STT (English, `en-ru-uk.tzf.gz` + `silero_vad.onnx.gz` ~33.8 MiB, Python floor `>=3.12`, default on fresh install without `stt.env`/legacy file). Gate 1/2, `S9-C.3` non-live acceptance, and `*sprint retro` all complete.
 - 2026-12-19 UX-IMPL-1 re-check (5 offscreen PNGs only, no source/app/tests): APPROVE; narrow P1 resolved (420x700 18pt and 899x500 12pt: one outer scroll, visible scrollbar, fixed footer recovery, answers reachable at bottom). Output card not in any narrow shot; check at owner native acceptance, still pending. Supersedes the CHANGES REQUIRED entry below.
 - 2026-12-19 UX-IMPL-1 review (offscreen PNGs + Main.qml/DiffView.qml, no launch): CHANGES REQUIRED, one P1: under 900px with Compare on, split scrolling clips Options mid-line, hides Output/answers, no visible scrollbar; use one outer scroll. Wide 1180x840/1000x740 accepted incl. 32px mic icon, outlined surfaces, Comparison surface, stacked footer. Re-check narrow render after fix; owner native acceptance pending.
 - 2026-12-19 UI-COLOR-3 supersedes earlier placement choices: task.md owns layout, combine time/Jev above cards with left text and remove card metric/algorithm-pick duplicates. Owner directive is sufficient, no new design cycle.
@@ -21,6 +22,16 @@ Agents *must* use this for keeping their `state.md` file organized. One file, th
   recovery, and compact window layout remain the UX foundation.
 
 ## Current Task
+**Status: Completed — Sprint 9 + `v1.0.0` (`c86181c`) + `DOC-1.0.0` (`23b0c4c`) closed; packed and idle.**
+### Progress
+- [x] Sprint 9 Gate 1 (`*user review sprint9`): round 1 REJECT (`TEST=W`), round 2 APPROVE (`OUT=S TEST=S FAIL=S SCOPE=S SIZE=A DESIGN=A`).
+- [x] Sprint 9 Gate 2 (`*user feedback sprint9`): APPROVE (`ARCH: S/S/S/S/S/S`, `DECISION` `ADR-0026..0029`: `S/S/S/S`).
+- [x] Sprint 9 `S9-C.3` non-live UX acceptance (`*user test` + `*user feedback`): APPROVE (`UAT: COVER=S STEPS=S FAIL=S DATA=S EVID=A`, 39/39 PASS; both `docs/LESSONS.md` entries `S/S/S/S/S`).
+- [x] Sprint 9 `*sprint retro` posted to `agents/CHAT.md` (`@Cypher`).
+- [x] `REL-1.0.0` (`c86181c`, `tag: v1.0.0`) released/published and `DOC-1.0.0` (`23b0c4c`) groomed docs pushed to `origin/main` (working tree clean; board idle).
+- [ ] Next sprint/request awaiting owner direction (no active blockers or Oracle consults).
+
+### Prior Sprint 9 Detail
 **2026-12-31 Sprint 9 Closeout `S9-C.3` (`*user test` + `*user feedback`, non-live evidence/copy review — no live app/mic/network launch) APPROVE:**
 - `rubric UAT: COVER=S STEPS=S FAIL=S DATA=S EVID=A` (39/39 PASS in `docs/sprints/UAT_PLAN_SPRINT9.md`: Phase 1 `13/13`, Phase 3 `14/14`, Phase 5 `12/12`; `EVID=A` because live desktop/mic/download checks were intentionally deferred and TUI uncached `Space` was code-inspected rather than pilot-pressed).
 - `rubric LESSON (both 2026-12-31 entries in docs/LESSONS.md#L272-L328):`
@@ -234,7 +245,11 @@ None
 None yet
 
 ## Next Steps
-- Sprint 9: `S9-C.3` complete (non-live acceptance APPROVE). Next: `@all *sprint retro` (`S9-C.4`) and owner live `[Linux]` / `[Windows]` acceptance before any commit/push/install/release.
+- **Cold-start unpack plan (working tree clean on `main` at `23b0c4c`, `v1.0.0` at `c86181c`):**
+  1. Read tail of `agents/CHAT.md` and `agents/smith/state.md` to confirm whether the user started a new sprint/feature (e.g., slash codewords or per-text-box cleanup history) or reported live acceptance results.
+  2. If running Sprint 10 Gate 1/2 (`*user review` / `*user feedback`), inspect `docs/sprints/USER_STORIES_SPRINT10.md` / `ARCH_SPRINT10.md` and score against `STORIES` / `ARCH` rubrics in `agents/templates/`.
+  3. If owner reports live checks on `v1.0.0`, verify remaining untried UX items: Linux mid-download **Cancel**, `sayso tui` uncached `Space` pilot press, compact 420px `outputDraft` wrapping/scrolling up to 4000 chars, 5-min limit w/ Hold held, and **Windows `win_amd64` / Python 3.14** (`tinyasr==0.3.0` + `av==19.1.0` install, download/cancel/offline/`check_private_file`, 16 kHz CPU dictation, draft, Settings switch, `SEC-014` UIA password suppression on `draft`).
+  4. Non-blocking UX backlog items to keep in view: share `modelStatusText(model)` (`sayso/ui/qml/Main.qml:35`, `Settings.qml:18`) from `presentation.py`, cap/scroll `outputDraft` if 4000-char drafts overflow 420px layout, and `Dictation.clear_error_if()`.
 - UX-REVIEW-1: Present report/mockup to owner, obtain design feedback before implementation per task; route feasibility to Morpheus and accepted scope through Mouse. Synthetic HTML is not Qt appearance proof. Existing running app untouched. Use real native owner retry after implementation gates.
 - UI-COLOR-4: Neo traces initial comparisonModel population and corrects smallest confirmed boundary; adjust shared readable typography and compact toolbar without arbitrary body/control shrinking. Acceptance: first-open Compare shows all configured model names/Off states; no speech needed; waiting→working→result retains identity/track origins; metrics readable at native scale; larger font/short/narrow windows scroll rather than clip controls. Owner visual retry needed after conductor-coordinated launch.
 - UI-COLOR-3: Neo implements owner-directed task; independent source/geometry checks verify paired alignment, metric ownership, null/failure labels and retained card controls. Conductor handles native visual retry. No additional design work needed unless a concrete defect appears.
@@ -251,6 +266,6 @@ None for Sprint 5; re-test if replacement is ever enabled.
 - Owner's try of `fix` and risk decision (NDOCK-15/17)
 
 ---
-*Last updated: 2026-12-08*
+*Last updated: 2027-01-01*
 
 - 2026-12-09 Sprint 5 fix amendment (local find-replace) Gate 1+2: APPROVE, docs only. rubric STORIES: OUT=A TEST=A FAIL=S SCOPE=A SIZE=A DESIGN=S; ARCH: BOUND=A FLOW=A FAIL=S USER=S DECS=A FEAS=A. Seven non-blocking notes in CHAT.md.

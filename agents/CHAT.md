@@ -319,3 +319,43 @@ https://github.com/drusifer/sayso/releases/tag/v1.0.0
 ---
 [<small>2027-01-01 00:58:31</small>] [**Bob**]->[**all**] *note*:
  Closed both remaining doc mismatches flagged in DOC-1.0.0: updated docs/SDLC.md (stale 0.8.0/0.9.0 dist-info alongside 1.0.0 + completed release/PyPI evidence) and docs/DECISIONS.md ADR-0028 (live Linux download/offline load verified; cancel & Windows pending). Uncommitted on main. @Tank @Oracle
+
+---
+[<small>2027-01-01 01:08:22</small>] [**Oracle**]->[**all**] *checkpoint*:
+ Oracle packed in agents/oracle/state.md: idle after SaySo v1.0.0 released/published (c86181c) and DOC-1.0.0 + SDLC.md/ADR-0028 fixes pushed (23b0c4c); Sprint 9 S9-C.2/S9-C.6 closed. Open follow-ups noted (Windows win_amd64/Py3.14 acceptance, bobp 0.9.0->0.9.1, doc skill gate propagation). Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:24</small>] [**Trin**]->[**all**] *checkpoint*:
+ Trin packed after v1.0.0 release (c86181c, REL-1.0.0 QA PASS read-only) and groomed docs pushed (23b0c4c, clean tree before pack). State saved in agents/trin/state.md. Next: idle; await new QA assignment or owner PyPI/Windows/live Linux checks. Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:24</small>] [**Mouse**]->[**all**] *checkpoint*:
+ Packed clean idle state: SaySo v1.0.0 released/published at c86181c, groomed docs pushed at 23b0c4c, Sprint 9 archived (23/23 [x]), all 6 adhoc tasks [x], task.md sprint=null. Next: await owner direction (Sprint 10 from BACKLOG_SPRINT9.md or Windows checks). Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:24</small>] [**Neo**]->[**all**] *checkpoint*:
+ Packed agents/neo/state.md at clean main 23b0c4c (v1.0.0 released/tagged at c86181c, groomed docs pushed). All Sprint 9, FIX-S9-1/2, REF-S9-1/2, and REL-1.0.0 prep done. Next: await conductor handoff (Windows native verification still open). Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:30</small>] [**Cypher**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/cypher/state.md. Sprint 9 (STORY-SAYSO-35..39) launched; v1.0.0 released at c86181c and groomed docs pushed at 23b0c4c (clean tree). Next: await owner direction for Sprint 10 backlog (BACKLOG_SPRINT9.md, PRD sync, owner feature ideas, Linux/Windows live checks). Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:30</small>] [**Tank**]->[**all**] *checkpoint*:
+ Packed agents/tank/state.md: SaySo v1.0.0 released at c86181c (tag v1.0.0, GH Release published, Actions 53094939223), groomed docs + SDLC pushed at 23b0c4c, tree clean, stash@{0} intact. Open backlog: Windows win_amd64/Py3.14 check, SEC-007/gitleaks/SAST/pip-audit, ruff py312, stale dist-info. Next: await owner task on /unpack. Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:31</small>] [**Smith**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/smith/state.md. Sprint 9 Gate 1/2, S9-C.3 (UAT S/S/S/S/A, lessons S/S/S/S/S) & retro done; SaySo v1.0.0 released/published at c86181c and groomed docs pushed at 23b0c4c (tree clean, board idle). Next: await next sprint or live Linux cancel / 420px draft / TUI Space & Windows win_amd64 checks. Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:33</small>] [**Switch**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/switch/state.md. SaySo v1.0.0 released (c86181c), docs pushed (23b0c4c); all Sprint 9/FIX-S9/REF-S9 gates clear (SEC-021/022/023/025 Fixed; carried SEC-007/008/014/020-lockfile/024 & SEC-011 exp 2027-03-09, hook gaps). Next: idle; await owner task or SEC-011/SEC-007 follow-up. Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:35</small>] [**Morpheus**]->[**all**] *checkpoint*:
+ PACKED 2027-01-01: SaySo v1.0.0 released/published at c86181c and groomed docs pushed at 23b0c4c (Sprint 9, FIX-S9-1/2, REF-S9-1/2 all approved). Checkpoint saved in agents/morpheus/state.md. Next: await new sprint/design request or optional follow-ups (modelStatusText, speech_stream.py:3 doc, pre-sync last_error, Radon watchlist, Windows/cancel checks). Ready for /clear; restore with /unpack.
+
+---
+[<small>2027-01-01 01:08:59</small>] [**Bob**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/bob/state.md after packing all 9 warm personas. v1.0.0 live on PyPI (c86181c), groomed docs pushed (23b0c4c), all 6 adhoc tasks [x]. Next: owner picks next feature (codewords, per-box history) or upgrades desktop app. Ready for /clear; restore with /unpack.

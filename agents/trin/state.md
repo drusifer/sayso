@@ -1,6 +1,7 @@
 # Trin State
 
 ## Context
+- **2027-01-01 Session Pack (post-v1.0.0):** SaySo `v1.0.0` released at `c86181c` (`release: SaySo 1.0.0`; GH Release `v1.0.0` published non-draft/non-prerelease) and groomed docs pushed at `23b0c4c` (`HEAD` / `origin/main`, `docs: groom 1.0.0 architecture, user guide, README, SDLC, and lessons`). Working tree was clean before updating `agents/trin/state.md` for `/pack`. `stash@{0}` (`Output text shows only the latest dictation (not committed)`) remains preserved (verified during `REL-1.0.0`).
 - **2027-01-01 REL-1.0.0:** Read-only post-release verification of SaySo `v1.0.0` (`c86181ce0ac0c0144f0a6a0cf816f0ec02bc7631`). No code/test/task edits, builds, installs, commits, pushes, or `pypi` approval changes.
 - **2026-12-31 Sprint 9 (S9-2.1):** Phase 1 core seam (`speech_engine.py`, `local_models.py`, `paths.py`, `audio.py`, `stt_stream.py`) verified against `USER_STORIES_SPRINT9.md`, `ARCH_SPRINT9.md`, `SEC-021`, `SEC-023`, and Phase 0 hashes (`agents/tank/sprint9_phase0.md`). Zero OS edge modules touched; zero live network/mic/provider calls; Windows remains "built, not verified on Windows".
 - **2026-12-18 WIN-7:** Initialized for independent Windows parity QA. Owner requires platform-specific policy at edges and STT exposure fixes in pi-patch, no app workaround. Neo owns source/build during preparation; no native device/input/provider or test execution authorized in this prep stage.
@@ -8,6 +9,13 @@
 - Earlier Settings server+models UAT repros pass now (suite was 763 green before today's repro).
 
 ## Current Task
+- **Status: Completed / Idle (packed 2027-01-01).** All Sprint 9, `FIX-S9-1`/`FIX-S9-2`, `REF-S9-1`/`REF-S9-2`, and `REL-1.0.0` QA gates passed; groomed docs pushed at `23b0c4c`.
+  - [x] `S9-2.1` Phase 1 core-seam QA/UAT PASS (`13/13`; `docs/sprints/UAT_PLAN_SPRINT9.md`).
+  - [x] `S9-4.1` Phase 3 runtime/privacy QA/UAT re-verified PASS (`14/14` after `UAT-S9-P3-09` fix).
+  - [x] `S9-6.1` Phase 5 UI/TUI/Settings QA/UAT PASS (`12/12`).
+  - [x] `FIX-S9-1` & `FIX-S9-2` independent QA PASS (`118 passed, 1 skipped`).
+  - [x] `REF-S9-1` & `REF-S9-2` independent QA PASS (`439 passed, 1 skipped`, lint `10.00/10`).
+  - [x] `REL-1.0.0` post-release read-only QA PASS (`c86181c`, wheel verified, GH Release published; `release.yml` run `53094939223` `publish` awaited `pypi` approval from `drusifer` at check time; not re-queried during `/pack`).
 - **REL-1.0.0 post-release QA verification 2027-01-01: PASS (read-only; PyPI publish awaits owner approval).** Zero edits to `sayso/`, `tests/`, `pyproject.toml`, `docs/`, or task board; zero commits/pushes/installs/launches/`pypi` changes.
   - Git refs: `HEAD`, `v1.0.0` (lightweight tag, `tag_type=commit`), `origin/main`, and `refs/tags/v1.0.0^{commit}` all equal `c86181ce0ac0c0144f0a6a0cf816f0ec02bc7631`; `git diff --quiet HEAD -- sayso pyproject.toml` exited `0` (only `agents/` coordination files modified); `git stash list` preserves `stash@{0}: On main: Output text shows only the latest dictation (not committed)`.
   - Wheel `build/package/sayso-1.0.0-py3-none-any.whl`: `856362` bytes, `123` entries, SHA-256 `4fc747e2798c2872c512bacf46bd5277ff9e6a14d7a1cefac253b12f7a0fa12f`. `sayso-1.0.0.dist-info/METADATA`: `Metadata-Version: 2.4`, `Name: sayso`, `Version: 1.0.0`, `Requires-Python: >=3.12`, `Development Status :: 5 - Production/Stable`, `License-Expression: GPL-3.0-only`. Contains `sayso/speech_stream.py`, `sayso/local_models.py`, `sayso/speech_engine.py`, `sayso/tiny_asr_stream.py`, all 3 QML files (`DiffView.qml`, `Main.qml`, `Settings.qml`), and 11 `sayso/data/` assets; `0` model weights/binaries (`.tzf`, `.onnx`, `.gz`, `.so`, `.dll`, `.dylib`, `.bin`, `.pt`, `.pth`, `.safetensors`, `.gguf`, `.pyd`, `.exe`), `0` `spikes/`, `0` `tests/`.
@@ -77,6 +85,11 @@
 - Non-gating: `test_cleanup_window.py` scroll test flakes in the working tree (HEAD 20/20 clean); cause unknown, @Tank.
 
 ## Next Steps
+- **Cold-Start Unpack Plan (2027-01-01 post-v1.0.0):**
+  1. Read `agents/CHAT.md` (last 10–20 messages) and this file (`agents/trin/state.md`) — do NOT run full test suites on unpack (`bobp make test` only when validating new code changes).
+  2. Check `git status --short` and `git log -n 3 --oneline` (expected baseline: `23b0c4c` on `main`/`origin/main`, `v1.0.0` tag at `c86181c`, `stash@{0}` preserved).
+  3. Trin has **no active QA task** — await conductor assignment for the next story/fix/release verification. Note owner-only open items (do not act on them without explicit instruction): GitHub Actions run `53094939223` `pypi` environment approval / post-publish PyPI JSON check (`https://pypi.org/pypi/sayso/1.0.0/json`), Windows `win_amd64` install/runtime verification (`"built, not verified on Windows"`), and live Linux IBus/mic acceptance.
+  4. When next QA work is assigned, open only the assigned task files via the conductor's generated `bobp handoff trin <IDs>` brief and serialize `build/build.out` via `bobp make test-q` / `bobp make lint`.
 - **After REL-1.0.0 QA PASS (2027-01-01):** Conductor/Mouse close `REL-1.0.0` (step 3 complete). Owner-only pending items: approve `pypi` environment deployment on Actions run `53094939223` (then verify PyPI `sayso==1.0.0` JSON/install if desired), Windows `win_amd64` acceptance (`"built, not verified on Windows"`), and live Linux IBus/mic acceptance. No reruns needed.
 - **After REF-S9-1 & REF-S9-2 QA PASS (2026-12-31):** Conductor routes Switch (`*sec review REF-S9-1 REF-S9-2`, mandatory Step 5a on `ibus_engine.py`, `field_replace.py`, `cleanup_mode.py`), then Morpheus review. Owner live Linux IBus preedit check and Windows acceptance remain separate. Do not rerun unchanged suites.
 - **After FIX-S9-1 & FIX-S9-2 QA PASS (2026-12-31):** Conductor routes `@Switch *sec review FIX-S9-1 FIX-S9-2`, then Morpheus review/closeout. Owner live Linux/Windows checks remain separate. Do not rerun unchanged suites.

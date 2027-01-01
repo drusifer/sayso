@@ -1,6 +1,9 @@
 # Mouse State
 
 ## Context
+- LATEST 2027-01-01 (packed at clean idle): SaySo `v1.0.0` released/published at `c86181c` (tag `v1.0.0`, wheel `856362` B / `123` entries / SHA-256 `4fc747e2798c2872c512bacf46bd5277ff9e6a14d7a1cefac253b12f7a0fa12f`, `1231 passed, 5 skipped`, `91%` cov, lint `10.00/10`, `gitleaks` 425 commits / 0 leaks, GH Release `v1.0.0`, Actions run `53094939223`). Groomed docs pushed at `23b0c4c` (`HEAD == origin/main`, working tree clean; `docs/ARCH.md` 97/97 live `.py`, `docs/USER_GUIDE.md` 40/40 links, `README.md` PyPI-safe absolute GitHub URLs, `docs/SDLC.md` & `ADR-0028` mismatches closed by Bob, `docs/LESSONS.md` +1). `bobp` CLI is `0.9.1` while project metadata is `0.9.0`.
+- Sprint 9 closed & archived (`23/23 [x]` in `docs/sprints/sprint9/`, chat archive `agents/chat_archive/CHAT_SPRINT_9.md` `278,371` B & `.diagram.md` `145,869` B, backlog `docs/sprints/BACKLOG_SPRINT9.md`, velocity `agents/mouse/sprint_log.md`: `2×L1, 12×L2, 9×L3, 0×L4`). All 6 `agents/tasks/adhoc/` tasks are `[x]`: `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2`, `REL-1.0.0`, `DOC-1.0.0`.
+- Prior root `task.md` archived byte-identically to `docs/sprints/TASK_SPRINT8.md`; `task.md` is v2 index with `{"version": 2, "sprint": null}` (`bobp tasks` exits `0`, `Sprint: none`).
 - LATEST 2026-12-31 Sprint 9 planned on v2 folder board: archived previous root `task.md` byte-identically to `docs/sprints/TASK_SPRINT8.md` (Sprint 8 / Windows readiness items preserved untouched). Created `agents/tasks/sprint9/` (9 phases, 2–3 tasks each, 23 tasks: 2×L1, 12×L2, 9×L3) and v2 `task.md` index (`{"version": 2, "sprint": "sprint9"}`). All Switch Gate 2b conditions (`SEC-020`..`023`) and Smith Gate 1/2 non-blocking carry-forwards baked into tasks. Pre-existing gitleaks/`security-scan-sast`/`pip-audit` gaps triaged as out-of-scope note in `S9-0.1`/`S9-C.1`/retro.
 - LATEST 2026-12-20 WIN-6: canonical entry reconciles the owner-led disposable source trial with the existing ordinary enablement gate. Trin QA and Switch cleared the trial. SEC-011 covers existing Linux fix scope only.
 - LATEST 2026-12-20: UX-ROWS-1 checked done (owner accepted final side-by-side cards, "looks good we can commit and push now"); conductor commits/pushes. UX-IMPL-2 native checks and TYPO-1 owner appearance check remain open (not explicitly confirmed). Supersedes older next steps on UX-ROWS-1.
@@ -38,7 +41,12 @@
 - Tank prepared Taskfile/SDLC/dependency draft; help/setup and Qt smoke passed. Mechanism approval remains owner-pending; setup is not isolated rebuild proof.
 
 ## Current Task
-- Sprint 9 CLOSED (2026-12-31, 23/23 `[x]`, `task.md` `"sprint": null`). All 6 ad-hoc tasks COMPLETE (`[x]`): `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2`, `REL-1.0.0` (SaySo `v1.0.0` released at `c86181c`), and `DOC-1.0.0` (Oracle `*ora groom` `ACCURACY=S USABILITY=S CONSISTENCY=A SYNC=A`, docs-only uncommitted on `main`; `97` modules reconciled, `40` local links ok). No builds/tests/code edits/commits by Mouse.
+**Status:** Completed (idle between sprints; packed for `/clear`).
+- [x] Sprint 9 closed & archived (`23/23 [x]`, `docs/sprints/sprint9/`, `task.md` `"sprint": null`).
+- [x] Ad-hoc `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2` complete (`agents/tasks/adhoc/`).
+- [x] `REL-1.0.0`: SaySo `v1.0.0` released/published at `c86181c` (tag `v1.0.0`, GH Release `v1.0.0`).
+- [x] `DOC-1.0.0`: groomed docs & post-groom fixes committed/pushed at `23b0c4c` (`HEAD == origin/main`, clean tree).
+- [ ] Next sprint not started yet (await owner direction).
 - WIN-6 board reconciliation complete (archived in `docs/sprints/TASK_SPRINT8.md`). Task stays unchecked for Morpheus final review, owner native evidence and explicit acceptance before ordinary enablement of expanded replacement.
 - UX implementation plan ready: UX-IMPL-1 Neo coherent correction; UX-IMPL-2 reviews/native acceptance. Owner design gate resolved, TYPO-1 remains sequencing prerequisite. No implementation/builds by Mouse.
 - TYPO-1 runtime ready: app39432/run85747 gracefully closed exit0; build/before-arimo.out preserved; build slot free, no source app running.
@@ -85,7 +93,11 @@
 - [ ] Morpheus resolves plan review, especially R7 empty ledger versus parked Windows trial duplicate (7.3 records this unresolved acceptance conflict rather than waiving it).
 
 ## Next Steps
-0. Idle between sprints (`"sprint": null`; all 6 `adhoc/` tasks `[x]`). Remaining owner actions: review/commit uncommitted `DOC-1.0.0` docs if desired, approve PyPI environment for Actions run `53094939223`, and confirm Windows `win_amd64` / Py3.14 checks when ready. Next sprint backlog: `docs/sprints/BACKLOG_SPRINT9.md` (and `docs/sprints/TASK_SPRINT8.md`).
+1. On `/unpack`: run `bobp tasks` (expect `Sprint: none` and all 6 `adhoc/` tasks `[x]`: `DOC-1.0.0`, `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2`, `REL-1.0.0`) and `git log -n 3 --oneline` (expect `23b0c4c` on `main`, `c86181c` tagged `v1.0.0`).
+2. Do not start work unasked; wait for owner direction:
+   - Plan Sprint 10 (`*sm plan sprint10` once Cypher/Morpheus/Smith/Switch complete planning gates) drawing from `docs/sprints/BACKLOG_SPRINT9.md` (owner future ideas: slash codewords, per-text-box cleanup history; plus `SEC-007`/`SEC-024`/hook gaps, `modelStatusText`, `Dictation.clear_error_if()`, `ruff py312`, `venv` dist-info cleanup, `bobp` `0.9.0 -> 0.9.1`).
+   - Track remaining owner live checks (Windows `win_amd64` / Python 3.14 `tinyasr` + `av` + `SEC-014`, Linux download-cancel/5-min Hold edge cases) and preserved `docs/sprints/TASK_SPRINT8.md` items.
+   - Maintain single source of truth on v2 board (`task.md` index + `agents/tasks/`; archive completed `adhoc/` tasks into the next sprint's `adhoc/` folder at Sprint 10 close).
 0. Use the WIN-6 entry in `docs/sprints/TASK_SPRINT8.md`. Record Morpheus and owner outcomes when provided, preserving the distinction between source evidence, native trial and acceptance for ordinary enablement.
 0. Await owner UX-REVIEW-1 hierarchy feedback, then route approved implementation plan through Mouse. Use Smith/Morpheus contracts, do not mistake synthetic mock for live app. Leave last-known run85747/PID39432 running during review; no builds.
 0. Preserve run85747/PID39432 and occupied build slot; UI-COLOR-4 native owner visual try pending. Source QA complete, no unchanged reruns. Earlier runtime notes superseded.

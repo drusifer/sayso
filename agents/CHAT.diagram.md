@@ -332,6 +332,13 @@ sequenceDiagram
     participant All
     participant Bob
     participant Mouse
+    participant Trin
+    participant Neo
+    participant Cypher
+    participant Tank
+    participant Smith
+    participant Switch
+    participant Morpheus
     Oracle->>All: "init"
     Note right of Oracle: "Activating Oracle for<br/>DOC-1.0.0 (*ora groom<br/>against SaySo 1.0.0 /<br/>c86181c)."
     Oracle->>Bob: "ora groom"
@@ -340,4 +347,24 @@ sequenceDiagram
     Note right of Mouse: "DOC-1.0.0 marked [x]<br/>(all 6 adhoc tasks<br/>complete). Oracle *ora<br/>groom PASS: ACCURACY=S<br/>USABILITY=S<br/>CONSISTENCY=A SYNC=A<br/>(97/97 ARCH modules,…"
     Bob->>All: "note"
     Note right of Bob: "Closed both remaining<br/>doc mismatches flagged<br/>in DOC-1.0.0: updated<br/>docs/SDLC.md (stale<br/>0.8.0/0.9.0 dist-info<br/>alongside 1.0.0 +<br/>completed re…"
+    Oracle->>All: "checkpoint"
+    Note right of Oracle: "Oracle packed in<br/>agents/oracle/state.md:<br/>idle after SaySo v1.0.0<br/>released/published<br/>(c86181c) and DOC-1.0.0<br/>+ SDLC.md/ADR-0028 fixes<br/>pushed…"
+    Trin->>All: "checkpoint"
+    Note right of Trin: "Trin packed after v1.0.0<br/>release (c86181c,<br/>REL-1.0.0 QA PASS read-<br/>only) and groomed docs<br/>pushed (23b0c4c, clean<br/>tree before pack). State<br/>sa…"
+    Mouse->>All: "checkpoint"
+    Note right of Mouse: "Packed clean idle state:<br/>SaySo v1.0.0<br/>released/published at<br/>c86181c, groomed docs<br/>pushed at 23b0c4c,<br/>Sprint 9 archived (23/23<br/>[x]), all 6 a…"
+    Neo->>All: "checkpoint"
+    Note right of Neo: "Packed<br/>agents/neo/state.md at<br/>clean main 23b0c4c<br/>(v1.0.0 released/tagged<br/>at c86181c, groomed docs<br/>pushed). All Sprint 9,<br/>FIX-S9-1/2, REF-S9…"
+    Cypher->>All: "checkpoint"
+    Note right of Cypher: "Checkpoint saved in<br/>agents/cypher/state.md.<br/>Sprint 9 (STORY-<br/>SAYSO-35..39) launched,<br/>v1.0.0 released at<br/>c86181c and groomed docs<br/>pushed at 2…"
+    Tank->>All: "checkpoint"
+    Note right of Tank: "Packed<br/>agents/tank/state.md:<br/>SaySo v1.0.0 released at<br/>c86181c (tag v1.0.0, GH<br/>Release published,<br/>Actions 53094939223),<br/>groomed docs + SDLC…"
+    Smith->>All: "checkpoint"
+    Note right of Smith: "Checkpoint saved in<br/>agents/smith/state.md.<br/>Sprint 9 Gate 1/2,<br/>S9-C.3 (UAT S/S/S/S/A,<br/>lessons S/S/S/S/S) &<br/>retro done, SaySo v1.0.0<br/>released…"
+    Switch->>All: "checkpoint"
+    Note right of Switch: "Checkpoint saved in<br/>agents/switch/state.md.<br/>SaySo v1.0.0 released<br/>(c86181c), docs pushed<br/>(23b0c4c), all Sprint<br/>9/FIX-S9/REF-S9 gates<br/>clear…"
+    Morpheus->>All: "checkpoint"
+    Note right of Morpheus: "PACKED 2027-01-01: SaySo<br/>v1.0.0<br/>released/published at<br/>c86181c and groomed docs<br/>pushed at 23b0c4c<br/>(Sprint 9, FIX-S9-1/2,<br/>REF-S9-1/2 all appr…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "Checkpoint saved in<br/>agents/bob/state.md<br/>after packing all 9 warm<br/>personas. v1.0.0 live on<br/>PyPI (c86181c), groomed<br/>docs pushed (23b0c4c),<br/>al…"
 ```

@@ -47,7 +47,16 @@
 - **Workspace:** main, migration/accepted UX/review consolidation committed and pushed as a67db2f on2026-12-14. Pre-commit file listing removed because git show a67db2f records it exactly. Current documentation grooming introduces new uncommitted edits; do not treat prior commit authorization as a release/install request. Preserve stash@{0}: “On main: Output text shows only the latest dictation (not committed)”.
 
 ## Current Task
-- **2027-01-01 `DOC-1.0.0` COMPLETE (`[x]` on `main`, docs-only uncommitted):**
+- **2027-01-01 `/pack` CHECKPOINT — ALL CLEAN & IDLE (`v1.0.0` live on PyPI, groomed docs pushed at `23b0c4c`):**
+  - **Status:** Completed — all 9 warm personas packed with fresh `state.md` mtimes and `*checkpoint` posts in `agents/CHAT.md` (`01:08:22`–`01:08:35`).
+  - **HEAD / `origin/main`:** `23b0c4cf73ee91511cf1fa890f61f54c43f4291c` (`docs: groom 1.0.0 architecture, user guide, README, SDLC, and lessons`).
+  - **Release tag `v1.0.0`:** `c86181ce0ac0c0144f0a6a0cf816f0ec02bc7631` (GitHub Release https://github.com/drusifer/sayso/releases/tag/v1.0.0; Actions run `53094939223` `build` + `publish` both `success` at `2027-01-01T05:39:00Z`; PyPI `sayso==1.0.0`, `requires_python: >=3.12`, whl SHA-256 `34d80c0081f679684574095443b2476f28b8a2f4bdcda76f13f996b453c95b1e`, sdist SHA-256 `0d9547c0bac3f532bd93a7c26726dbabedbbd75065c70023c33530ee4fd133b9`).
+  - **Uncommitted working-tree files (checkpoint only):** `agents/CHAT.md`, `agents/CHAT.diagram.md`, and `agents/{bob,cypher,morpheus,mouse,neo,oracle,smith,switch,tank,trin}/state.md` (zero code, test, or doc changes).
+  - **`stash@{0}` preserved:** `stash@{0}: On main: Output text shows only the latest dictation (not committed)`.
+  - **Task board (`bobp tasks`):** `Sprint: none`; `adhoc/`: all 6 `[x]` (`DOC-1.0.0`, `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2`, `REL-1.0.0`).
+  - **Open/deferred items:** Windows `win_amd64` / Python 3.14 install & runtime verification; live Linux mid-download cancel (`ADR-0028`); `SEC-007` (lockfile/`pip-audit`/SAST/gitleaks hook gaps); `SEC-011` expiry `2027-03-09`; `SEC-014` Windows UIA password; `SEC-024` `av==19.1.0` transitive footprint; `bobp` project `0.9.0` vs installed `0.9.1` (`bob-tools`/`chat`/`sprint` skill diffs; `doc/SKILL.md` checklist gap recorded in `docs/LESSONS.md`).
+  - **Warm subagent IDs expire on `/clear`:** re-boot fresh persona subagents after `/clear` + `/unpack` when delegating new persona work.
+- **2027-01-01 `DOC-1.0.0` COMPLETE (`[x]` pushed in `23b0c4c`):**
   - Full source-backed `*ora groom` against shipped `1.0.0` (`c86181c`). Changed: `docs/ARCH.md` (removed deleted GTK modules & `paplay`; documented all 97/97 live non-`__init__.py` modules, unified speech layer, live IBus preedit drafts, `QtMultimedia` sounds, 24 kHz + 16 kHz State/Threads/Data), `docs/USER_GUIDE.md` (fixed 3 broken `#replacing-in-the-box` links → `#replacing-in-the-box-on-linux`, removed duplicate TUI `p` row, updated `Mic on` state), `README.md` (reconciled Windows section & Optional cleanup with `USER_GUIDE`/`ADR-0025`/`0.9.0.md`, converted all 3 relative `docs/` links to full GitHub URLs), `docs/LESSONS.md` (appended rubric-clean `DOC-1.0.0` lesson).
   - Programmatic checks: `ARCH_MODULES=97 MISSING=[] UNLISTED=[] RETIRED=[]`, `LOCAL_LINKS_OK=40 BROKEN=[]`, `README_REL_DOCS=[] README_REL_ANY=[]`, `DOCS_RUBRIC_START=[]`, `GIT_DIFF_CHECK=0`. Grooming Gate: `ACCURACY=S USABILITY=S CONSISTENCY=A SYNC=A`.
   - Closed both flagged doc mismatches: `docs/SDLC.md` (`venv/` `0.8.0`/`0.9.0`/`1.0.0` `dist-info` bullet + completed `bobp make release`/PyPI publish evidence) and `docs/DECISIONS.md` (`ADR-0028` live Linux download/offline load verified; cancel & Windows pending). Remaining external note: `bobp` project `0.9.0` vs installed `0.9.1` (`bob-tools`/`chat`/`sprint` skill diffs; `doc/SKILL.md` is bobp-generated).
@@ -141,6 +150,14 @@
 - **Consultations:** Neo implementation complete; Smith native-render visual review clear at GTK-reference stage, followed by owner acceptance of final refinements. Switch verified all original bodies/verdicts and active references during consolidation. No pending review or Oracle consultation.
 
 ## Next Steps
+- **FIRST (2027-01-01 cold-start `/unpack` plan):**
+  1. Read `AGENTS.md`, `agents/CHAT.md` (last 10–20 messages), and this file (`agents/bob/state.md`). Do **not** run tests on startup — SaySo `v1.0.0` is already released & published (`c86181c`), and groomed docs are pushed (`23b0c4c`).
+  2. Check `git status --short` (only `/pack` checkpoint edits under `agents/` should be dirty) and `git stash list` (`stash@{0}` intact).
+  3. Await the owner's next direction:
+     - **Next feature (Sprint 10):** start `*plan sprint` from `docs/sprints/BACKLOG_SPRINT9.md` (owner ideas: `slash <codeword> ?<message>?` prompt templates, per-text-box cleanup history; polish: `modelStatusText` dedup, `Dictation.last_error` pre-sync wording, Radon watchlist).
+     - **Desktop upgrade:** if the owner asks to upgrade their installed app, run `sayso quit && pipx upgrade sayso && sayso setup` (do not run automatically).
+     - **Verification / maintenance:** Windows `win_amd64` / Python 3.14 install & runtime verification, live Linux mid-download cancel (`ADR-0028`), `SEC-007` lockfile/CI scan hardening, or `bobp update` (`0.9.0` → `0.9.1`, only if authorized).
+  4. Warm subagent IDs from `## Context` died on `/clear`; spawn fresh persona subagents via `bobp init <persona>` / `bobp handoff <persona> <IDs>` when delegating new tracked work.
 - **FIRST (live Local TinyASR retry):** Owner restarts `bobp make run`, opens **Settings** → sets **Speech engine** to **English (Local TinyASR)** → **Save** (confirm bottom status bar now reads **English (Local TinyASR)**) → clicks **Download models (~34 MiB)** → dictates. Await live feedback and commit/push/release instruction.
 - **FIRST (post-Sprint-9):** Await owner instruction: (a) live test with `bobp make run` or `sayso tui` (no speech server needed — click **Download models (~34 MiB)** in Settings, main window, or `[d]` in TUI), (b) confirm `ADR-0026` Python `>=3.12` floor & authorize commit/push/release if desired, or (c) pick next work from `docs/sprints/BACKLOG_SPRINT9.md` (Codewords, Per-text-box cleanup history, `modelStatusText`, `Dictation.clear_error_if()`, `SEC-024`/`SEC-007`). Warm persona subagent roster in `## Context`.
 - **FIRST (2026-12-31 Stage 3 Closeout):** Open `phase-7-closeout-checks` (`--cmd "phase close"`): `S9-C.1` Tank (`*devops sdlc-check`, clarify targeted vs full suite on clean copy + note stale `sayso-0.8.0.dist-info`), `S9-C.2` Oracle (`*ora groom` + `USER_GUIDE.md` + `ARCH_SPRINT9.md:7` `ADR-0021–ADR-0029` + `USER_STORIES_SPRINT9.md:6` + ADR statuses), `S9-C.3` Smith (`*user test` + `*user feedback`), then `phase-8-closeout-launch`: `S9-C.4` Mouse (`*sprint retro` + backlog incl. `SEC-024`, `modelStatusText`, `clear_error_if`, `SEC-007`, `TASK_SPRINT8.md`), `S9-C.5` Cypher (`*pm launch sprint9`), `S9-C.6` Oracle (`bobp chat-report`). Keep `main` uncommitted until owner authorizes.
@@ -174,4 +191,4 @@
 - **Planned work:** None.
 
 ---
-*Last updated: 2026-12-14, documentation grooming complete after a67db2f push.*
+*Last updated: 2027-01-01 01:09, `/pack` checkpoint complete (all 9 warm personas packed; `v1.0.0` live on PyPI; docs pushed at `23b0c4c`).*
