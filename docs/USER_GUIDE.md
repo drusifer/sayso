@@ -169,7 +169,7 @@ press starts it in the background and turns the mic on.
 
 | State | What it means |
 |---|---|
-| Mic on | The mic is open and connected to the server; words appear as you speak |
+| Mic on | The mic is open and connected to the server (or loaded locally with Local TinyASR); words appear as you speak |
 | Mic off | The mic is closed; the connection may still be delivering final words |
 
 Only one speech connection runs at a time. If you start again before the previous
@@ -293,7 +293,7 @@ the desktop's own sounds:
 |---|---|
 | Connected (`network-connectivity-established`) | Ready: speak now |
 | Disconnected (`network-connectivity-lost`) | Mic off, and the final words have arrived |
-| Volume change (`audio-volume-change`) | Cleanup improved the text. If nothing changed, the underline just disappears, silently. After a [`fix`](#replacing-in-the-box): the change was sent, check it |
+| Volume change (`audio-volume-change`) | Cleanup improved the text. If nothing changed, the underline just disappears, silently. After a [`fix`](#replacing-in-the-box-on-linux): the change was sent, check it |
 | Attention (`window-attention`) | Something failed: mic did not open, connection failed or dropped (once per outage), released before ready, final words not confirmed, cleanup not applied, or a `fix` correction waiting for you to paste |
 
 The app bundles no sounds; if a system file or Qt playback backend is unavailable, it stays silent. A
@@ -334,7 +334,7 @@ that passage for you to paste yourself. Cleanup never copies by itself (only a
 
 Some applications cannot show an inline preview. They receive ordinary raw words,
 which SaySo then removes with BackSpace and retypes cleaned, under the same risk as
-[replacing in the box](#replacing-in-the-box). Support is not promised for
+[replacing in the box on Linux](#replacing-in-the-box-on-linux). Support is not promised for
 every editor, terminal or Electron application. Password/private input contexts
 reported by IBus skip cleanup.
 
@@ -411,7 +411,7 @@ find and replace: `fix smeshion to session` (or `fix smeshion with session`).
 SaySo finds the words in your box closest to `smeshion` and swaps them for
 `session`, leaving everything else as it was. **No model is asked:** nothing you say or
 have written leaves your computer for a `fix`. Where it safely can, it
-[changes the text in your box](#replacing-in-the-box) by pressing BackSpace and typing
+[changes the text in your box](#replacing-in-the-box-on-linux) by pressing BackSpace and typing
 again; otherwise it hands you the result to paste.
 
 To use it:
@@ -757,7 +757,6 @@ Super+Z while another app has focus.
 |---|---|
 | Space | Start or stop the mic |
 | `h` / `c` / `p` | Hold to talk / Cleanup / Compare on or off |
-| `p` | Compare on or off |
 | `m` | Next cleanup model |
 | `d` | Download local models / Cancel download (shown only for Local TinyASR when not ready) |
 | `y` | Copy the cleaned text or answer |

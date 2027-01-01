@@ -326,3 +326,37 @@ light.
   `sayso/tiny_asr_stream.py` (`_open_model`).
 - **Applies when:** evaluating or integrating a native Python wheel, downloader, or
   model loader whose runtime surface exceeds what SaySo uses.
+
+## [2027-01-01] Audit ARCH.md, link anchors, and PyPI README URLs before scoring *ora groom S
+
+> **Tags:** #Documentation #QualityGates #Release #Oracle #Bob
+
+### Context
+After SaySo `v1.0.0` (`c86181c`) shipped, an owner docs audit found deleted GTK modules
+and `paplay` still listed in `docs/ARCH.md` (while Sprint 6–9 modules such as
+`speech_stream.py`, `tiny_asr_stream.py`, `local_models.py`, and `win/` were missing),
+three broken `#replacing-in-the-box` links and a duplicate TUI `p` row in
+`docs/USER_GUIDE.md`, and stale Windows replacement copy plus bare relative `docs/`
+links in `README.md`.
+
+### Observation and Cause
+Three gaps combined: (1) Sprint 9 closeout (`S9-C.2`) scoped grooming narrowly to new
+prose and deferred pre-existing broken links while still scoring Grooming Gate `S`;
+(2) manual onboarding-path inspection missed deleted/added `sayso/` modules, broken
+`#heading` anchors, and relative `README.md` links that break on PyPI; and
+(3) `REL-1.0.0` edited top-level docs without a post-edit pre-release Oracle gate.
+
+### Rule
+Run `*ora groom` against the live repository tree at sprint close **and** after final
+pre-release doc edits. Programmatically verify that (a) every `.py` module named in
+`docs/ARCH.md` exists in `sayso/` with zero retired module/tool claims, (b) every local
+Markdown link and `#heading` anchor resolves cleanly, (c) `README.md` uses full GitHub
+URLs for `docs/` (PyPI-safe), and (d) zero rubric check blocks appear outside
+`agents/templates/`. Never score Grooming Gate `S` while deferring known broken links
+or stale top-level docs.
+
+### Evidence and Scope
+- **References:** `DOC-1.0.0`; `docs/ARCH.md`; `docs/USER_GUIDE.md`; `README.md`;
+  `docs/releases/1.0.0.md`; `agents/CHAT.md` (2027-01-01).
+- **Applies when:** running sprint-close or pre-release `*ora groom` (and evaluating
+  whether doc-groom procedures should become a standing gate in `.agents/skills/doc/`).

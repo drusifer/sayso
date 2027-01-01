@@ -897,7 +897,7 @@ SaySo must support both 16 kHz Local TinyASR and 24 kHz Remote Kyutai with a sin
 
 ## ADR-0028: Explicit, cancellable, SHA-256-verified local model downloader (`offline=True` runtime)
 
-*   **Status**: Accepted / Implemented in Sprint 9 (Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved; live Linux/Windows owner acceptance pending)
+*   **Status**: Accepted / Implemented in Sprint 9 (Smith Gate 2, Switch Gate 2b, and Sprint 9 review approved; live Linux download and offline load verified by owner for `v1.0.0`; live Linux mid-download cancel and Windows remain pending)
 *   **Deciders**: Morpheus, Smith (Gate 1 explicit-trigger decision)
 *   **Date**: 2026-12-31
 *   **Related**: [ARCH_SPRINT9.md](sprints/ARCH_SPRINT9.md), [USER_STORIES_SPRINT9.md](sprints/USER_STORIES_SPRINT9.md) (`STORY-SAYSO-36`, `STORY-SAYSO-37`)

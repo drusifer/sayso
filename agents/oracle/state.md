@@ -1,6 +1,7 @@
 # Oracle State
 
 ## Context
+- 2027-01-01 `DOC-1.0.0` (`*ora groom` against shipped SaySo `1.0.0` / `c86181c`, docs-only uncommitted on `main`): Reconciled `docs/ARCH.md` (97/97 live non-`__init__.py` `.py` files listed; 0 deleted GTK modules/`TranscriptView`/`vadjustment`/`scroll_mark_onscreen`/`paplay` claims left; added `SpeechStream`/`SpeechBackend`/`SpeechChoice`, IBus preedit draft `CLEAR`/`COMMIT` Cleanup ON/OFF, `WinTextEntry.update_draft` no-op, `QtMultimedia` sounds, `State`/`Threads`/`Data and diagnostics` for 24 kHz Kyutai + 16 kHz Local TinyASR), fixed 3 `#replacing-in-the-box` links + duplicate TUI `p` row + Mic-on wording in `docs/USER_GUIDE.md`, reconciled `README.md` Windows/`Optional cleanup` wording with `ADR-0025`/`v0.9.0`/`USER_GUIDE.md` and converted all relative `docs/` links to absolute GitHub URLs, and appended 1 lesson in `docs/LESSONS.md`.
 - 2026-12-31 Sprint 9 `S9-C.6` (`*ora report SPRINT_9`): Generated `agents/chat_archive/CHAT_SPRINT_9.md` (278,371 B) and `agents/chat_archive/CHAT_SPRINT_9.diagram.md` (145,869 B) via `bobp chat-report --moniker SPRINT_9 --summary "Sprint 9: Local TinyASR standalone CPU dictation"`; `agents/CHAT.md` reset.
 - 2026-12-31 Sprint 9 `S9-C.2` (`*ora groom`): Updated `docs/USER_GUIDE.md` (Local TinyASR setup/offline reuse, Settings **Speech engine** & **Cleanup models**, `sayso tui` `[d]`, 5-min limit, Troubleshooting, Upgrading), fixed `docs/sprints/ARCH_SPRINT9.md:7` (`ADR-0021`–`ADR-0029`) and `docs/sprints/USER_STORIES_SPRINT9.md:6` (`Approved / Implemented in Sprint 9`), updated `ADR-0026`..`0029` statuses in `docs/DECISIONS.md` (`Accepted / Implemented in Sprint 9`; `ADR-0026` keeps owner release-confirmation note on Python `>=3.12`), and recorded 2 Sprint 9 lessons in `docs/LESSONS.md`.
 - 2026-12-31 Sprint 9: Recorded draft `ADR-0026` through `ADR-0029` from `docs/sprints/ARCH_SPRINT9.md` into `docs/DECISIONS.md` as `Proposed` (later updated in `S9-C.2`).
@@ -13,6 +14,7 @@
 - Flagged main.setup copy_config-before-guard ordering to Neo for implementation correction; no app edits by Oracle.
 
 ## Current Task
+- `DOC-1.0.0` (`*ora groom`, docs-only uncommitted) COMPLETE (2027-01-01): Reconciled `docs/ARCH.md`, `docs/USER_GUIDE.md`, `README.md`, and `docs/LESSONS.md` against `v1.0.0` (`c86181c`); `docs/releases/1.0.0.md`, `docs/DECISIONS.md`, and `docs/SDLC.md` audited read-only. Zero edits to `sayso/`, `tests/`, `pyproject.toml`, `Makefile`, or `.agents/`; zero tests/builds/commits/pushes/tags/installs/launches; `stash@{0}` intact. Discrepancies flagged (untouched): `ADR-0028` status still pending live Linux/Windows (vs `ADR-0027`/`0029` live Linux verified — download/cancel wasn't called out separately); `docs/SDLC.md` known-gap line still references `sayso-0.9.0.dist-info` alongside `0.8.0` (Tank-owned); `bobp` project `0.9.0` vs installed `0.9.1`.
 - Sprint 9 `S9-C.6` (`*ora report SPRINT_9`) COMPLETE (2026-12-31): Archived Sprint 9 chat report to [CHAT_SPRINT_9.md](../chat_archive/CHAT_SPRINT_9.md) and diagram to [CHAT_SPRINT_9.diagram.md](../chat_archive/CHAT_SPRINT_9.diagram.md); reset `agents/CHAT.md`. No product code/tests/builds/commits touched.
 - Sprint 9 `S9-C.2` (`*ora groom`) COMPLETE (2026-12-31): Docs/ADRs/lessons groomed; zero live rubric blocks; `bobp diff .` clean (note: project set up with `bobp 0.8.1`, installed `0.9.0`; no `bobp/templates/` tree in repo). Passed `SDLC` rubric (`TRUE=S WHOLE=S CLEAN=S CLASS=S CHECK=S GAPS=S`), `DECISION` rubric (`ADR-0026`..`0029`: `WHY=S OPTS=S CONS=S STATE=S`), and Grooming Gate (`ACCURACY=S USABILITY=S CONSISTENCY=S SYNC=S`). Flagged `README.md` top blurb (still Kyutai-only) as optional pre-release follow-up. No product code/tests/builds/commits touched.
 - Sprint 9 `*ora record decision` COMPLETE (2026-12-31): Appended `ADR-0026`..`ADR-0029` to `docs/DECISIONS.md` (superseded by `S9-C.2` status update).
@@ -37,7 +39,8 @@
 - Earlier Oracle rename/groom work preserved; no chat archive/report invoked.
 
 ## Next Steps
-- Sprint 9: Hand off `S9-C.6` to `@Mouse *sm review` for final Sprint Close folder archival (`docs/sprints/sprint9/`, `task.md` `"sprint": null`). Optional pre-release backlog: update `README.md` top blurb (Kyutai-only), fix 3 `#replacing-in-the-box` anchors in `docs/USER_GUIDE.md`, and align `bobp` 0.8.1→0.9.0.
+- `DOC-1.0.0`: Return to `@Bob` with Grooming Gate verdict and flagged follow-ups (owner decides whether to commit docs changes on `main`; Bob decides any `.agents/skills/doc/SKILL.md` gate update; Tank owns `docs/SDLC.md` `0.9.0` dist-info wording; confirm `ADR-0028` live Linux download/cancel status before flipping it).
+- Sprint 9: Hand off `S9-C.6` completed (closed). Optional: align `bobp` `0.9.0`→`0.9.1`.
 - Sprint 9: `S9-C.2` completed (`USER_GUIDE.md`, `ARCH_SPRINT9.md:7`, `USER_STORIES_SPRINT9.md:6`, `ADR-0026`..`0029`, 2 lessons).
 - Sprint 9: Earlier Gate 2 / Gate 2b handoff completed (`S9-C.2` closed doc/ADR updates).
 - COMPARE-1 documentation complete; parent reconciles task/review status. No further tests/builds or native/provider actions needed for this prose change.

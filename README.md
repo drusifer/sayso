@@ -55,7 +55,7 @@ the window. Words are entered through SaySo's own IBus input method, which it sw
 while you dictate and switches off afterwards. See the
 [user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md).
 
-A terminal view of the same app is available with `sayso tui` (needs `pip install 'sayso[tui]'`); see the [user guide](docs/USER_GUIDE.md#terminal-ui-optional).
+A terminal view of the same app is available with `sayso tui` (needs `pip install 'sayso[tui]'`); see the [user guide](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#terminal-ui-optional).
 
 ## Windows (from source, early)
 
@@ -71,7 +71,9 @@ bobp make setup
 bobp make run
 ```
 
-Enter your server address and API key under **Settings**. Then click into a text field and
+Fresh installs without `stt.env` default to **English (Local TinyASR)** (click **Download
+models (~34 MiB)** on first use), or choose **Remote Kyutai server** and enter your
+server address and API key under **Settings**. Then click into a text field and
 press **F9** to start or stop, or turn on **Hold to talk** and hold it. F9 is taken from
 every app while SaySo runs. `venv\Scripts\sayso quit` closes it. Settings and the log are
 in `%LOCALAPPDATA%\sayso`.
@@ -81,7 +83,7 @@ default Python location is `%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe`
 for another installation pass `SYSTEM_PY="C:/path/to/python.exe"`. Setup preserves
 an existing venv interpreter. Task and mise are not build prerequisites. Windows
 `bootstrap`, desktop install and release targets are unsupported. See
-[SDLC](docs/SDLC.md) for prerequisites and `bobp make test-q ARGS="..."` for focused checks.
+[SDLC](https://github.com/drusifer/sayso/blob/main/docs/SDLC.md) for prerequisites and `bobp make test-q ARGS="..."` for focused checks.
 
 Limits:
 
@@ -92,10 +94,19 @@ Limits:
   still requires a safe target; secure/unavailable desktop detection stops capture.
   The latest retention change awaits independent review and native retry.
 - Windows does not let SaySo type into apps that run as administrator.
-- Windows types raw dictation without an inline preview. Cleanup and prompt results use
-  explicit copy recovery; `fix` offers a correction based on remembered dictation.
-  Check the result and remove the old/spoken text yourself before pasting. Destructive
-  replacement remains disabled pending separate acceptance.
+- Windows types raw dictation via `SendInput` without an inline preview (Local TinyASR
+  drafts appear in **Output text** and `sayso tui` only). Focused-field in-place
+  replacement is enabled on source trial ([ADR-0025](https://github.com/drusifer/sayso/blob/main/docs/DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux),
+  [v0.9.0](https://github.com/drusifer/sayso/blob/main/docs/releases/0.9.0.md)): for
+  cleanup and `prompt`, SaySo removes its typed words with BackSpace and retypes (or
+  pastes and restores the clipboard for newlines/tabs) — keep the cursor at the end
+  when the app cannot report text before the cursor; for `fix`, SaySo edits a readable,
+  writable plain-text UI Automation control's whole value when verified, else offers a
+  correction from remembered dictation to copy and paste. Ordinary enablement beyond the
+  source trial remains pending acceptance.
+- Windows `win_amd64` / Python 3.14 install and runtime verification for Local TinyASR
+  (`tinyasr==0.3.0` / `av==19.1.0`) and `SEC-014` password-field draft silence remain
+  pending owner verification.
 - There is no installer or Start menu entry yet.
 
 ## Upgrading
@@ -135,11 +146,12 @@ The window has separate **Hold to talk** and **Cleanup** switches. Cleanup start
 off and remembers your choice. When enabled, words appear as a live inline preview
 while you speak; after stopping, the chosen **Cleanup model** cleans up what you said
 (or, if the dictation starts with the standalone word `prompt`, evaluates the rest as a
-prompt) and the result is inserted once. Text already in the document is not deleted.
-Start with `fix` and say `fix OLD to NEW`: SaySo finds the words closest to OLD in
-your text and gives you a corrected copy to paste. No model is asked for a `fix`.
-Applications that cannot show the preview keep ordinary raw dictation, with explicit
-copying of the cleaned result or answer from the window.
+prompt) and the result is inserted once. Start with `fix` and say `fix OLD to NEW`: SaySo finds
+the words closest to OLD in your text and replaces them where safely supported (on trial
+per [ADR-0025](https://github.com/drusifer/sayso/blob/main/docs/DECISIONS.md#adr-0025-trial-in-place-replacement-on-windows-and-linux)
+and Linux `SEC-011`) or gives you a corrected copy to paste. No model is asked for a `fix`.
+Applications that cannot show the preview keep ordinary raw dictation, replacing in place
+where eligible or offering the cleaned result/answer to copy from the window.
 
 | Cleanup model | Needs |
 |---|---|
@@ -155,7 +167,7 @@ copying of the cleaned result or answer from the window.
 
 Equal full-precision Jev scores prefer the earliest completed response, including
 identical answers. Enabled comparisons keep local metadata-only timing/score history
-with no automatic deletion; see [comparison history and text handling](docs/USER_GUIDE.md#text-handling).
+with no automatic deletion; see [comparison history and text handling](https://github.com/drusifer/sayso/blob/main/docs/USER_GUIDE.md#text-handling).
 
 **Where your text goes.** With Cleanup on, your transcript, your names list and (in
 cleanup mode only — never for a prompt, and a `fix` sends nothing) any text box context go to the model providers

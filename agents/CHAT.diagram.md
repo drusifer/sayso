@@ -206,15 +206,15 @@ sequenceDiagram
 
 **Bob → Mouse**
 
-- ☐ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
 
 **Mouse → Bob**
 
-- ☐ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
 
 **Bob → Neo**
 
-- ☐ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
 
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
@@ -230,7 +230,7 @@ sequenceDiagram
 
 **Neo → Bob**
 
-- ☐ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
 
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
@@ -246,7 +246,7 @@ sequenceDiagram
 
 **Bob → Tank**
 
-- ☐ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
 
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
@@ -254,8 +254,90 @@ sequenceDiagram
     autonumber
     participant Tank
     participant All
+    participant Bob
     Tank->>All: "init"
     Note right of Tank: "Activating Tank for<br/>REL-1.0.0 (*devops<br/>deploy REL-1.0.0 — SaySo<br/>1.0.0 release build,<br/>commit, push, and<br/>publish)."
     Tank->>All: "devops"
     Note right of Tank: "REL-1.0.0 pre-commit<br/>gates PASS: clean +<br/>package<br/>sayso-1.0.0-py3-none-<br/>any.whl (856362B, 123<br/>entries, sha256<br/>4fc747e2..., 0<br/>weights/binaries…"
+    Tank->>Bob: "handoff"
+```
+
+**Tank → Bob**
+
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Mouse
+    participant Trin
+    participant Bob
+    Mouse->>Trin: "sm assign"
+    Note right of Mouse: "Assigned REL-1.0.0 to<br/>Trin (Owner: Trin, step<br/>3 - post-release<br/>verification, Tank<br/>released v1.0.0 at<br/>c86181c, wheel sha256<br/>4fc747e2..., run…"
+    Bob->>Trin: "handoff"
+```
+
+**Bob → Trin**
+
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Trin
+    participant All
+    participant Bob
+    Trin->>All: "init"
+    Note right of Trin: "Activating Trin for<br/>REL-1.0.0 post-release<br/>verification."
+    Trin->>Bob: "qa handoff"
+```
+
+**Trin → Bob**
+
+- ✅ [**REL-1.0.0**](tasks/adhoc/REL-1.0.0.md): Wrap up Sprint 9 (FIX-S9-1, FIX-S9-2, REF-S9-1, REF-S9-2) and execute the full SaySo 1.0.0 release on main (per docs/SD…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Bob
+    participant All
+    participant Mouse
+    Bob->>All: "note"
+    Note right of Bob: "REL-1.0.0 complete:<br/>SaySo v1.0.0 released at<br/>c86181c (1231 passed/5<br/>skipped, 91% cov, lint<br/>10.00/10, gitleaks<br/>425/0, wheel SHA-256<br/>4fc747e2…"
+    Mouse->>All: "sm done"
+    Note right of Mouse: "REL-1.0.0 marked [x]<br/>(all 5 adhoc tasks<br/>complete). Gates: Neo<br/>prep (62p, lint<br/>10.00/10, Bandit 0) -><br/>Tank release c86181c /<br/>v1.0.0 (1231p/5…"
+    Bob->>Mouse: "handoff"
+```
+
+**Bob → Mouse**
+
+- ✅ [**DOC-1.0.0**](tasks/adhoc/DOC-1.0.0.md): Full source-backed ora groom against shipped SaySo 1.0.0 (c86181c), docs-only, uncommitted on main.
+
+**Mouse → Bob**
+
+- ✅ [**DOC-1.0.0**](tasks/adhoc/DOC-1.0.0.md): Full source-backed ora groom against shipped SaySo 1.0.0 (c86181c), docs-only, uncommitted on main.
+
+**Bob → Oracle**
+
+- ✅ [**DOC-1.0.0**](tasks/adhoc/DOC-1.0.0.md): Full source-backed ora groom against shipped SaySo 1.0.0 (c86181c), docs-only, uncommitted on main.
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Oracle
+    participant All
+    participant Bob
+    participant Mouse
+    Oracle->>All: "init"
+    Note right of Oracle: "Activating Oracle for<br/>DOC-1.0.0 (*ora groom<br/>against SaySo 1.0.0 /<br/>c86181c)."
+    Oracle->>Bob: "ora groom"
+    Note right of Oracle: "DOC-1.0.0: groomed<br/>ARCH.md (97/97 live .py,<br/>0 retired GTK/paplay),<br/>USER_GUIDE.md (3<br/>#replacing-in-the-box-<br/>on-linux + dup TUI p<br/>row), README…"
+    Mouse->>All: "sm done"
+    Note right of Mouse: "DOC-1.0.0 marked [x]<br/>(all 6 adhoc tasks<br/>complete). Oracle *ora<br/>groom PASS: ACCURACY=S<br/>USABILITY=S<br/>CONSISTENCY=A SYNC=A<br/>(97/97 ARCH modules,…"
+    Bob->>All: "note"
+    Note right of Bob: "Closed both remaining<br/>doc mismatches flagged<br/>in DOC-1.0.0: updated<br/>docs/SDLC.md (stale<br/>0.8.0/0.9.0 dist-info<br/>alongside 1.0.0 +<br/>completed re…"
 ```

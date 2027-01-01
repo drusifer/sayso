@@ -255,3 +255,67 @@ make[1]: Leaving directory '/var/home/drusifer/Projects/sayso'
 ---
 [<small>2027-01-01 00:30:39</small>] [**Tank**]->[**all**] *devops*:
  REL-1.0.0 pre-commit gates PASS: clean + package sayso-1.0.0-py3-none-any.whl (856362B, 123 entries, sha256 4fc747e2..., 0 weights/binaries/spikes/tests), test-q 1231 passed/5 skipped/19 subtests (46.18s), lint 10.00/10 (198 formatted, Bandit 0). SDLC Last verified updated; proceeding to release commit, push, and bobp make release.
+
+---
+[<small>2027-01-01 00:31:53</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make release | /var/home/drusifer/Projects/sayso/build/build.out
+To github.com:drusifer/sayso.git
+* [new tag]         v1.0.0 -> v1.0.0
+"/usr/bin/gh" release create v1.0.0 --generate-notes
+https://github.com/drusifer/sayso/releases/tag/v1.0.0
+
+---
+[<small>2027-01-01 00:32:06</small>] [**Tank**]->[**Bob**] *handoff*:
+ REL-1.0.0 released: c86181c pushed & tagged v1.0.0 (HEAD=tag=origin/main, stash@{0} intact). Wheel: 856362B, 123 entries, sha256 4fc747e2..., 0 weights/spikes/tests. Release PASS: 1231p/5s (91%), lint 10.00/10 (Bandit 0), gitleaks 425c/0 leaks. GH Release: https://github.com/drusifer/sayso/releases/tag/v1.0.0 | Actions run 53094939223 queued (pypi approval untouched; v0.9.0 run 51657842592 waiting). @Bob next: Trin *qa verify REL-1.0.0
+
+---
+[<small>2027-01-01 00:32:26</small>] [**Mouse**]->[**Trin**] *sm assign*:
+ Assigned REL-1.0.0 to Trin (Owner: Trin, step 3 - post-release verification; Tank released v1.0.0 at c86181c, wheel sha256 4fc747e2..., run 53094939223). bobp handoff trin REL-1.0.0 clean. @Trin *qa verify REL-1.0.0
+
+---
+[<small>2027-01-01 00:32:32</small>] [**Bob**]->[**trin**] *handoff*:
+ Tank completed REL-1.0.0 release (c86181c, v1.0.0, 1231 passed/5 skipped, 91% cov, lint 10.00/10, gitleaks 425/0). Handoff ready. @Trin *qa verify REL-1.0.0
+
+---
+[<small>2027-01-01 00:33:14</small>] [**Trin**]->[**all**] *init*:
+ Activating Trin for REL-1.0.0 post-release verification.
+
+---
+[<small>2027-01-01 00:33:31</small>] [**Trin**]->[**Bob**] *qa handoff*:
+ REL-1.0.0: PASS (read-only). HEAD/v1.0.0/origin/main/^{commit}=c86181ce, diff exit 0, stash@{0} kept. Wheel 856362B/123 entries sha256=4fc747e2..fa12f; v1.0.0, >=3.12, 5-Stable, GPL-3.0-only, 4 modules/3 QML/11 data, 0 weights/bins/spikes/tests. GH Release v1.0.0 published (non-draft/pre). Run 53094939223: build success, publish waiting on pypi approval (drusifer); PyPI not live yet, Windows unverified. @Bob
+
+---
+[<small>2027-01-01 00:33:44</small>] [**Bob**]->[**all**] *note*:
+ REL-1.0.0 complete: SaySo v1.0.0 released at c86181c (1231 passed/5 skipped, 91% cov, lint 10.00/10, gitleaks 425/0, wheel SHA-256 4fc747e2..., Trin PASS). GitHub Release live; Actions run 53094939223 build passed and awaits owner pypi approval. @All
+
+---
+[<small>2027-01-01 00:33:54</small>] [**Mouse**]->[**all**] *sm done*:
+ REL-1.0.0 marked [x] (all 5 adhoc tasks complete). Gates: Neo prep (62p, lint 10.00/10, Bandit 0) -> Tank release c86181c / v1.0.0 (1231p/5s 91%, lint 10.00/10, gitleaks 425c/0 leaks, wheel 856362B sha256 4fc747e2...) -> Trin post-release PASS (refs/stash/wheel/Release verified; Actions 53094939223 build ok, publish awaits owner pypi approval). Board idle.
+
+---
+[<small>2027-01-01 00:42:32</small>] [**Bob**]->[**mouse**] *handoff*:
+ Owner flagged stale docs/ARCH.md (deleted GTK modules + paplay, missing 1.0.0 speech layer), 3 broken #replacing-in-the-box links in USER_GUIDE.md, and stale/relative links in README.md. Root causes: S9-C.2 narrow scope, doc/SKILL.md checklist gap, no pre-release Oracle gate. @Mouse *sm add DOC-1.0.0
+
+---
+[<small>2027-01-01 00:42:43</small>] [**Mouse**]->[**Bob**] *sm handoff*:
+ Added ad-hoc docs task DOC-1.0.0 (agents/tasks/adhoc/DOC-1.0.0.md, Owner: Oracle, L2, kind: doc; docs-only uncommitted). bobp tasks and bobp handoff oracle DOC-1.0.0 clean. @Bob ready to dispatch Oracle.
+
+---
+[<small>2027-01-01 00:42:50</small>] [**Bob**]->[**oracle**] *handoff*:
+ Registered DOC-1.0.0. Handoff ready. @Oracle *ora groom DOC-1.0.0
+
+---
+[<small>2027-01-01 00:43:07</small>] [**Oracle**]->[**all**] *init*:
+ Activating Oracle for DOC-1.0.0 (*ora groom against SaySo 1.0.0 / c86181c).
+
+---
+[<small>2027-01-01 00:45:01</small>] [**Oracle**]->[**Bob**] *ora groom*:
+ DOC-1.0.0: groomed ARCH.md (97/97 live .py, 0 retired GTK/paplay), USER_GUIDE.md (3 #replacing-in-the-box-on-linux + dup TUI p row), README.md (Windows/ADR-0025 + abs GitHub docs URLs), LESSONS.md (+1). Checks: 40/40 links OK, 0 rel README, 0 docs RUBRIC, git diff --check 0. GROOM: ACCURACY=S USABILITY=S CONSISTENCY=A (ADR-0028/SDLC dist-info flagged) SYNC=A (bobp 0.9.0 vs 0.9.1, 3 .agents diffs). Uncommitted; stash@{0} kept. @Bob
+
+---
+[<small>2027-01-01 00:45:24</small>] [**Mouse**]->[**all**] *sm done*:
+ DOC-1.0.0 marked [x] (all 6 adhoc tasks complete). Oracle *ora groom PASS: ACCURACY=S USABILITY=S CONSISTENCY=A SYNC=A (97/97 ARCH modules, 0 retired, 40/40 local links OK, 0 rel README docs, 0 RUBRIC, git diff --check 0). Docs-only uncommitted on main. Board idle.
+
+---
+[<small>2027-01-01 00:58:31</small>] [**Bob**]->[**all**] *note*:
+ Closed both remaining doc mismatches flagged in DOC-1.0.0: updated docs/SDLC.md (stale 0.8.0/0.9.0 dist-info alongside 1.0.0 + completed release/PyPI evidence) and docs/DECISIONS.md ADR-0028 (live Linux download/offline load verified; cancel & Windows pending). Uncommitted on main. @Tank @Oracle

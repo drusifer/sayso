@@ -38,7 +38,7 @@
 - Tank prepared Taskfile/SDLC/dependency draft; help/setup and Qt smoke passed. Mechanism approval remains owner-pending; setup is not isolated rebuild proof.
 
 ## Current Task
-- Sprint 9 CLOSED (2026-12-31, 23/23 `[x]`, `task.md` `"sprint": null`). Ad-hoc `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2` all `[x]`. `REL-1.0.0`: Neo release prep done (`62 passed`, lint `10.00/10`, Bandit `0`); reassigned to `Owner: Tank` (`step: "2 - release build & publish"`; `Trin` next). No builds/tests/code edits/commits by Mouse.
+- Sprint 9 CLOSED (2026-12-31, 23/23 `[x]`, `task.md` `"sprint": null`). All 6 ad-hoc tasks COMPLETE (`[x]`): `FIX-S9-1`, `FIX-S9-2`, `REF-S9-1`, `REF-S9-2`, `REL-1.0.0` (SaySo `v1.0.0` released at `c86181c`), and `DOC-1.0.0` (Oracle `*ora groom` `ACCURACY=S USABILITY=S CONSISTENCY=A SYNC=A`, docs-only uncommitted on `main`; `97` modules reconciled, `40` local links ok). No builds/tests/code edits/commits by Mouse.
 - WIN-6 board reconciliation complete (archived in `docs/sprints/TASK_SPRINT8.md`). Task stays unchecked for Morpheus final review, owner native evidence and explicit acceptance before ordinary enablement of expanded replacement.
 - UX implementation plan ready: UX-IMPL-1 Neo coherent correction; UX-IMPL-2 reviews/native acceptance. Owner design gate resolved, TYPO-1 remains sequencing prerequisite. No implementation/builds by Mouse.
 - TYPO-1 runtime ready: app39432/run85747 gracefully closed exit0; build/before-arimo.out preserved; build slot free, no source app running.
@@ -85,7 +85,7 @@
 - [ ] Morpheus resolves plan review, especially R7 empty ledger versus parked Windows trial duplicate (7.3 records this unresolved acceptance conflict rather than waiving it).
 
 ## Next Steps
-0. Track `REL-1.0.0` (`Tank` release build & publish → `Trin` post-release verification), reassigning `Owner:` as each gate advances. Otherwise idle between sprints (`"sprint": null`).
+0. Idle between sprints (`"sprint": null`; all 6 `adhoc/` tasks `[x]`). Remaining owner actions: review/commit uncommitted `DOC-1.0.0` docs if desired, approve PyPI environment for Actions run `53094939223`, and confirm Windows `win_amd64` / Py3.14 checks when ready. Next sprint backlog: `docs/sprints/BACKLOG_SPRINT9.md` (and `docs/sprints/TASK_SPRINT8.md`).
 0. Use the WIN-6 entry in `docs/sprints/TASK_SPRINT8.md`. Record Morpheus and owner outcomes when provided, preserving the distinction between source evidence, native trial and acceptance for ordinary enablement.
 0. Await owner UX-REVIEW-1 hierarchy feedback, then route approved implementation plan through Mouse. Use Smith/Morpheus contracts, do not mistake synthetic mock for live app. Leave last-known run85747/PID39432 running during review; no builds.
 0. Preserve run85747/PID39432 and occupied build slot; UI-COLOR-4 native owner visual try pending. Source QA complete, no unchanged reruns. Earlier runtime notes superseded.
@@ -109,4 +109,4 @@
 3. Mouse posts phase marker, then Neo executes Phase 1 only; each phase follows Trin UAT, Switch security, Morpheus review.
 4. U checks remain open until owner performs them. No commit/push/install/run/real preview/live tests without owner's request.
 
-*Last updated: 2026-12-31*
+*Last updated: 2027-01-01*

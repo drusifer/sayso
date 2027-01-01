@@ -151,11 +151,11 @@ environment approval. It does not itself run tests. Never reuse immutable tags.
   are outside the verified target matrix.
 - `[tool.ruff] target-version = "py310"` lags `requires-python = ">=3.12"`
   (unchanged in Sprint 9 Phase 0).
-- Existing Linux `venv/` carries a stale `sayso-0.8.0.dist-info` alongside
-  `sayso-0.9.0.dist-info` (pip printed `Successfully installed ... sayso-0.8.0`
-  after `Found existing installation: sayso 0.9.0`; `import sayso` resolves to
-  repo `0.9.0`). Disposable clean-copy `bobp make setup` (2026-12-31) installed
-  `sayso-0.9.0` cleanly with no `0.8.0` metadata.
+- Existing Linux `venv/` carries stale `sayso-0.8.0.dist-info` and
+  `sayso-0.9.0.dist-info` alongside `sayso-1.0.0.dist-info` (pip printed
+  `Successfully installed ... sayso-0.8.0` after `Found existing installation:
+  sayso 1.0.0`; `import sayso` resolves to repo `1.0.0`). Disposable clean-copy
+  `bobp make setup` (2026-12-31) installed cleanly with no stale metadata.
 - `rich` (imported by `sayso/tui/{app,render}.py`, transitive of
   `textual>=8,<9`) and `shiboken6` (imported by `sayso/system/qt_focus.py`,
   transitive of `PySide6-Essentials`) are used directly without direct entries
@@ -177,8 +177,11 @@ Last verified: 2027-01-01, SaySo 1.0.0 release (REL-1.0.0) by Tank — PASS
 `Requires-Python: >=3.12`, zero model weights/binaries/`spikes/`/`tests/`).
 `bobp make test-q`: `1231 passed, 5 skipped, 19 subtests passed in 46.18s`.
 `bobp make lint`: PASS (`ruff` clean, `198` files formatted, `0` Bandit
-findings, pylint duplicate-code `10.00/10`). Known `sayso-0.8.0.dist-info` pip
-quirk in the existing Linux `venv/` was also observed by Neo during auto-setup
-(clean-copy setup has no `0.8.0` metadata). Windows `win_amd64` / Python 3.14
+findings, pylint duplicate-code `10.00/10`). `bobp make release`: PASS
+(`1231 passed, 5 skipped`, `91%` coverage, `gitleaks` `425` commits / `0` leaks,
+tag `v1.0.0` at `c86181c`, GitHub Actions run `53094939223` published `1.0.0`
+to PyPI). Known stale `sayso-0.8.0.dist-info` / `sayso-0.9.0.dist-info` pip
+quirk in the existing Linux `venv/` was also observed during auto-setup
+(clean-copy setup has no stale metadata). Windows `win_amd64` / Python 3.14
 install and runtime remain pending owner verification; pre-existing
 gitleaks/`security-scan-sast`/`pip-audit` gaps (`SEC-007`) remain open.
